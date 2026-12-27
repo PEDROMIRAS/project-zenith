@@ -309,14 +309,34 @@ def read_gltf(path):
                 yield node["name"], points, get(at["NORMAL"]).astype(float), get(at["TEXCOORD_0"]).astype(float), get(part["indices"]).reshape(-1, 3).astype(int), w
 
 
-# Carries it to another body: joints, neck and head go to theirs and the space between bends smoothly, so that pieces
-# worn one on top of another stay so.
+# How much thicker than its own body the suit is made, for a strong one: from one joint to another, where, and how much.
+BRAWN = [("pelvis", "neck_01", 0.2, 1.0), ("pelvis", "neck_01", 0.42, 1.04), ("pelvis", "neck_01", 0.68, 1.2)]
+for _side in ["_l", "_r"]:
+    BRAWN += [(a + _side, b + _side, along, more) for a, b, along, more in [
+        ("upperarm", "lowerarm", 0.25, 1.32), ("upperarm", "lowerarm", 0.6, 1.36), ("lowerarm", "hand", 0.3, 1.26), ("lowerarm", "hand", 0.75, 1.1),
+        ("thigh", "calf", 0.35, 1.18), ("thigh", "calf", 0.7, 1.16), ("calf", "foot", 0.3, 1.15), ("calf", "foot", 0.75, 1.04)]]
+
+
+# Carries it to another body: joints, neck and head go to theirs, trunk and limbs take the thickness of BRAWN, and the
+# space between bends smoothly, so that pieces worn one on top of another stay so.
 def suit(asset, body, places):
     head = BONES.index("Head")
     _, old, _, _, _, w = max(read_gltf(glob.glob(packs + "/x_universal-base-characters/*/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf")[0]), key=lambda m: len(m[1]))
     pelvis = BONES.index("pelvis")
     size = (places[pelvis][1] - body[:, 1].min()) / PLACE[pelvis][1]
     skull, other = old[w[:, head] > 0.5], body[WEIGHTS[:len(body), head] > 0.5]
+
+    # Four points around a limb, on the original and on the new body.
+    def girth(a, b, along, more):
+        a, b = BONES.index(a), BONES.index(b)
+        way = PLACE[b] - PLACE[a]
+        middle, long = PLACE[a] + way * along, np.linalg.norm(way)
+        flesh = w[:, a] > 0.5 if a != pelvis else w[:, [i for i, bone in enumerate(BONES) if bone.startswith(("pelvis", "spine"))]].sum(1) > 0.5
+        near = old[(np.abs((old - middle) @ way) < 0.1 * long * long) & flesh] - middle
+        across = np.cross(way / long, [0, 0, 1.0])
+        across /= np.linalg.norm(across)
+        ring = np.array([side * edge(near @ side) for side in [across, np.cross(across, way / long)] for edge in [np.min, np.max]])
+        return middle + ring, places[a] + (places[b] - places[a]) * along + ring * size * more
 
     def marks(points, w, places, skull):
         middle = (places[BONES.index("neck_01")] + places[head]) / 2
@@ -326,11 +346,22 @@ def suit(asset, body, places):
         air = lambda r: np.array(r) + (np.array(r) - np.mean(r, 0)) * 0.06 * (points is body)
         return np.concatenate([places, air(ring(neck, middle[1])), air(ring(skull, skull[:, 1].max() * 0.4 + places[head][1] * 0.6)), [[0, skull[:, 1].max() + 0.06 * (points is body), skull[:, 2].mean()]]])
     was, now = marks(old, w, PLACE, skull), marks(body, WEIGHTS[:len(body)], places, other)
+    rings = [girth(*brawn) for brawn in BRAWN]
+    was, now = np.concatenate([was] + [r[0] for r in rings]), np.concatenate([now] + [r[1] for r in rings])
     _, once = np.unique(was.round(4), axis=0, return_index=True)
     was, now = was[once], now[once]
     distances = lambda p: np.linalg.norm(p[:, None] - was[None], axis=2)
     bend = np.linalg.solve(distances(was), now - was * size)
-    for name, points, n, uv, faces, w in read_gltf(glob.glob(packs + "/x_modular-character-outfits-fantasy/*/Exports/glTF (Godot-Unreal)/Outfits/%s.gltf" % asset)[0]):
+    pieces = list(read_gltf(glob.glob(packs + "/x_modular-character-outfits-fantasy/*/Exports/glTF (Godot-Unreal)/Outfits/%s.gltf" % asset)[0]))
+    cloth = next(p for p in pieces if p[0].endswith("_Body"))
+    for name, points, n, uv, faces, w in pieces:
+        if name.endswith("_Belts"):
+            # They move with the cloth right under them: with bones of their own they sink in it.
+            w = cloth[5][[np.linalg.norm(cloth[1] - p, axis=1).argmin() for p in points]]
+        elif name.endswith("_Pauldron"):
+            # It stays over the shoulder when the arm hangs, instead of turning all the way with it.
+            w = np.zeros_like(w)
+            w[:, [BONES.index("clavicle_l"), BONES.index("upperarm_l")]] = 0.5
         yield name[len(asset) - 6:].strip("_"), points * size + distances(points) @ bend, n, uv, faces, w
 
 
