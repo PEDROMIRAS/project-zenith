@@ -243,7 +243,7 @@ func _pips(row: HBoxContainer, full: int, total: int, size: Vector2, color: Colo
 
 
 func _process(delta: float) -> void:
-	status.visible = not full_screen and is_instance_valid(player) and not in_menu
+	status.visible = not full_screen and is_instance_valid(player) and player.is_inside_tree() and not in_menu
 	if not status.visible:
 		return
 	_pips(hearts, player.health, Game.max_health(), Vector2(34, 13), BLOOD)
