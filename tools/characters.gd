@@ -14,6 +14,16 @@ const CLIPS := {
 		LayToIdle = "rise", Zombie_Idle_Loop = "z_idle", Zombie_Scratch = "z_claw", Zombie_Walk_Fwd_Loop = "z_walk", OverhandThrow = "throw", Idle_Shield_Break = "stagger" },
 }
 
+# The pack folds the chest over the belly and looks at the ground in every clip. Degrees that each bone bows on its
+# parent to stand tall: the chest opens, the neck and the eyes stay ahead and the arms hang as they did.
+const TALL := { spine_03 = -20.0, neck_01 = 14.0, Head = -2.0, upperarm_l = 20.0, upperarm_r = 20.0 }
+# Some clips stoop even more than that.
+const TALLER := {
+	Jog_Fwd_Loop = { spine_02 = -8.0, Head = 4.0 },
+	Sprint_Loop = { spine_02 = -18.0, Head = 7.0 },
+	Sword_Idle = { spine_03 = -8.0, Head = -5.0, upperarm_l = 8.0, upperarm_r = 8.0 },
+}
+
 
 func _initialize() -> void:
 	rng.seed = 7
@@ -40,7 +50,9 @@ func animations() -> void:
 	var library := AnimationLibrary.new()
 	for pack in CLIPS:
 		var folder := "x_universal-animation-library%s/Universal Animation Library%s[Standard]/Unreal-Godot/UAL%d_Standard.glb" % ["" if pack == 1 else "-2", "" if pack == 1 else " 2", pack]
-		var player: AnimationPlayer = read(packs + folder).find_children("*", "AnimationPlayer")[0]
+		var scene := read(packs + folder)
+		var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer")[0]
+		var skeleton: Skeleton3D = scene.find_children("*", "Skeleton3D")[0]
 		for source in CLIPS[pack]:
 			var clip: Animation = player.get_animation(source).duplicate()
 			clip.loop_mode = Animation.LOOP_LINEAR if source.ends_with("_Loop") or source == "Sword_Idle" else Animation.LOOP_NONE
@@ -50,9 +62,22 @@ func animations() -> void:
 					clip.remove_track(i)
 				else:
 					clip.track_set_path(i, NodePath("Skeleton3D:" + clip.track_get_path(i).get_concatenated_subnames()))
+			# The withered do stoop.
+			if not source.begins_with("Zombie"):
+				straighten(clip, skeleton, TALL)
+			straighten(clip, skeleton, TALLER.get(source, {}))
 			clip.optimize()
 			library.add_animation(CLIPS[pack][source], clip)
 	ResourceSaver.save(library, "res://models/animations.res", ResourceSaver.FLAG_COMPRESS)
+
+
+func straighten(clip: Animation, skeleton: Skeleton3D, bows: Dictionary) -> void:
+	for bone: String in bows:
+		var parent := skeleton.get_bone_global_rest(skeleton.get_bone_parent(skeleton.find_bone(bone))).basis.orthonormalized()
+		var bow := Quaternion(parent.inverse() * Vector3.RIGHT, deg_to_rad(bows[bone]))
+		var track := clip.find_track(NodePath("Skeleton3D:" + bone), Animation.TYPE_ROTATION_3D)
+		for key in clip.track_get_key_count(track):
+			clip.track_set_key_value(track, key, bow * clip.track_get_key_value(track, key))
 
 
 # One of the people of tools/people.py. Their garments are already on the skeleton of the animations.

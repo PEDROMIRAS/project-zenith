@@ -16,17 +16,20 @@ func _initialize() -> void:
 	var neighbours := current_scene.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Villager"))
 	var everyone: bool = neighbours.size() == neighbours[0].PEOPLE.size()
 
-	# Nobody stoops: a body whose back does not turn where the animations expect leans forward.
+	# Nobody stoops: neither the whole back leans, nor the chest folds over, nor the eyes go to the ground.
 	var upright := true
 	for who in ["hero", "alba"] + neighbours[0].PEOPLE.keys():
 		var model: Puppet = load("res://models/%s.tscn" % who).instantiate()
 		root.add_child(model)
-		model.animation.play("idle", 0.0)
-		model.animation.seek(0.5, true)
-		var back: Vector3 = model.skeleton.get_bone_global_pose(model.skeleton.find_bone("neck_01")).origin - model.skeleton.get_bone_global_pose(model.skeleton.find_bone("pelvis")).origin
-		if rad_to_deg(atan2(back.z, back.y)) > 10.0:
-			upright = false
-			print(who, " leans ", rad_to_deg(atan2(back.z, back.y)))
+		for clip in ["idle", "walk", "sprint"]:
+			model.animation.play(clip, 0.0)
+			model.animation.seek(0.3, true)
+			var back: Vector3 = model.skeleton.get_bone_global_pose(model.skeleton.find_bone("neck_01")).origin - model.skeleton.get_bone_global_pose(model.skeleton.find_bone("pelvis")).origin
+			var stoop := { back = rad_to_deg(atan2(back.z, back.y)), chest = _bow(model.skeleton, "spine_03"), head = _bow(model.skeleton, "Head") }
+			var most := { back = 22.0, chest = 35.0, head = 8.0 } if clip == "sprint" else { back = 9.0, chest = 10.0, head = 8.0 }
+			if stoop.keys().any(func(part: String) -> bool: return stoop[part] > most[part]):
+				upright = false
+				print(who, " stoops in ", clip, " ", stoop)
 		model.free()
 
 	# Everyone stands on the ground, and no route crosses a wall or leaves the ground.
@@ -98,6 +101,12 @@ func _initialize() -> void:
 	var checks := { everyone = everyone, upright = upright, grounded = grounded, clear = clear, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
 	print(checks)
 	quit(0 if checks.values().all(func(ok: bool) -> bool: return ok) else 1)
+
+
+# Degrees that a bone bows forward from how it is at rest.
+func _bow(skeleton: Skeleton3D, bone: String) -> float:
+	var i := skeleton.find_bone(bone)
+	return rad_to_deg(asin(-(skeleton.get_bone_global_pose(i).basis * skeleton.get_bone_global_rest(i).basis.inverse() * Vector3.BACK).normalized().y))
 
 
 func _frames(count: int) -> void:

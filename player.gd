@@ -87,7 +87,7 @@ func on_back() -> Transform3D:
 	var bone: Transform3D = model.skeleton.get_bone_global_rest(model.skeleton.find_bone("spine_03"))
 	# Hilt over the right shoulder, blade down across the back.
 	var blade := Vector3(0.45, -0.88, 0.0).normalized()
-	return bone.affine_inverse() * Transform3D(Basis(blade.cross(Vector3.BACK), blade, Vector3.BACK), Vector3(-0.17, 1.62, -0.17))
+	return bone.affine_inverse() * Transform3D(Basis(blade.cross(Vector3.BACK), blade, Vector3.BACK), Vector3(-0.17, 1.62, -0.13))
 
 
 func _physics_process(delta: float) -> void:
