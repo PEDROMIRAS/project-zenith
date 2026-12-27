@@ -12,7 +12,9 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso:** nada a medias (27 de diciembre de 2026).
+**En curso:** nada a medias (27 de diciembre de 2026). Lo último fue una revisión de todo el proyecto: encontró 14 cosas y no se ha arreglado ninguna todavía.
+
+**Para seguir:** [Revisión del 27 de diciembre](#revisión-del-27-de-diciembre-de-2026). Propuesto empezar por los puntos 1 a 6, con sus pruebas; falta que quien dirige el juego lo confirme.
 
 **Siguiente, propuesto y sin empezar:**
 
@@ -27,6 +29,43 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
   - En el PC el juego usa hasta 1,3 GB de memoria de vídeo: es mucho para un navegador.
   - Faltan la configuración de exportación y las plantillas de exportación de Godot.
   - Pendiente de decidir: descargar las plantillas y preparar una versión de prueba.
+
+## Revisión del 27 de diciembre de 2026
+
+Las 10 pruebas pasan. Los fallos están comprobados con el juego en marcha, salvo donde se dice otra cosa. Al arreglar uno, se marca aquí. Los números de línea son los de ese día.
+
+**Hay que arreglar**
+
+- [ ] **1. Opciones bloqueadas que se compran con la E** (`ui.gd:501`). El ratón o las flechas señalan una opción en gris y la E la pulsa. Con 3 de luz se duerme en la taberna y quedan −7; con 0, Alba cura del todo y anuncia «Vigor aumentado» sin subir nada. Arreglo probado: añadir `and not get_viewport().gui_get_focus_owner().disabled`.
+- [ ] **2. La partida vieja se borra antes de lo que dice el aviso** (`ui.gd:719`, `npc.gd:50`). Dice «cuando descanses», pero también se guarda al hablar con Alba por primera vez. Arreglo: que diga «La partida guardada se perderá».
+- [ ] **3. Cerrar un diálogo con clic da un espadazo, y la rueda del ratón salta frases** (`ui.gd:493`). Arreglo probado: atender solo al botón izquierdo y al soltarlo, `event.button_index == MOUSE_BUTTON_LEFT and not event.pressed`.
+- [ ] **4. El puntero se queda visible al empezar a jugar**, hasta el primer clic (`_start()`, `ui.gd:741`). Arreglo: llamar a `_point()` después de `full_screen = false`. Visto en el estado del juego, no en pantalla.
+- [ ] **5. Si falla el último paso de guardar, no avisa** (`save()`, `game.gd:207`). Arreglo probado: si `rename_absolute` no devuelve `OK`, mostrar el aviso que ya existe.
+
+**Conviene arreglar**
+
+- [ ] **6. La pausa del golpe final al jefe se corta** (`hit_stop()`, `game.gd:257`): dura 4 imágenes en vez de 21, porque la pausa corta del espadazo cancela la larga. Arreglo probado: que mande la más larga y que solo la última devuelva el tiempo a su ritmo.
+- [ ] **7. Ninguna prueba abre la pantalla de título ni pulsa la E sobre una opción bloqueada.** Por eso no se vieron el 1, el 4 y el 12. Sin ventana, Godot no dice si el puntero está capturado: el 4 hay que mirarlo jugando.
+- [ ] **8. Las pruebas escriben en los ajustes de verdad** (`ajustes.cfg`; `game.gd:239` y `251`). Hoy guardan los mismos valores. Arreglo: otro archivo en las pruebas, como con la partida.
+- [ ] **9. Cerrar la ventana con la X no guarda.** Visto en el código, sin reproducir. Arreglo: guardar al cerrar, solo si se está jugando y con vida.
+- [ ] **10. Effekseer y Voxel Tools no se usan** y ocupan 283 de los 341 MB de `addons/`. **Por decidir:** la regla protege los archivos de otros sistemas; falta saber si vale también para complementos enteros sin uso. Borrarlos no encoge el historial de Git.
+
+**Estaría bien**
+
+- [ ] **11. Tab abre el inventario pero no lo cierra** (`ui.gd:479`): salta entre botones. Arreglo: atender esa tecla en `_input`.
+- [ ] **12. Doble clic en «Continuar» carga el valle dos veces.** Arreglo: empezar `_start()` con `if not in_menu: return`.
+- [ ] **13. Una criatura hiere a quien está 60 m más abajo, en la taberna** (`enemy.gd:42`): mide la distancia sin la altura. Difícil que pase: la más cercana empieza a unos 100 m. Arreglo: `distance_to`.
+- [ ] **14. Sobra código:** `reach_check()` en `tools/world.gd` (ya lo comprueba `test_world.gd`), el sonido `crash` y doce animaciones (`jog`, `slash`, `punch`, `cast`, `kneel`, `stroll`, `hold`, `interact`, `drink`, `water`, `throw`, `knockback`).
+
+**Detalles menores:** no se recuerda la pantalla completa; Esc no hace nada en «¿Empezar de nuevo?»; dormir dos veces seguidas dice que la vida máxima aumenta y no lo hace; los colores de los botones están escritos dos veces en `_theme()`; 69 KB de recursos sin usar en `props/` (estandarte, taburete, hiedra y algunos materiales).
+
+**Para repetirlo:** `audit.gd` (1 a 3, 5, 6, 11 y 13) y `audit_title.gd` (4 y 12), en `project-zenith-recursos/scripts`. Usan la partida de prueba, y al principio de cada uno pone qué debe salir cuando esté arreglado. No van a la vez que `tools/test.sh`.
+
+```sh
+godot --headless --fixed-fps 60 --path . --script ../project-zenith-recursos/scripts/audit.gd
+```
+
+**Sin revisar:** `tools/people.py` y `tools/bake_plants.py`; el resto de `tools/`, por encima. No se abrió el juego en pantalla ni se volvió a medir la fluidez.
 
 ## Lo que ha pedido quien dirige el juego
 
