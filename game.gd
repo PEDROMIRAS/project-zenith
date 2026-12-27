@@ -12,20 +12,23 @@ const BED_PLACE := Vector3(12.8, -59.9, -15.6)
 const UNDERGROUND := -30.0
 # What each level costs; whoever sells it is written in villager.gd and npc.gd.
 const UPGRADES := {
-	life = { title = "Vigor", effect = "Un punto más de vida", costs = [60, 120, 200] },
+	life = { title = "Vigor", effect = "Más vida máxima", costs = [60, 120, 200] },
 	sword = { title = "Filo de la espada", effect = "Cada golpe hace más daño", costs = [80, 200] },
 	flasks = { title = "Frasco de savia", effect = "Un trago más entre descansos", costs = [40, 80, 140] },
 	charm = { title = "Amuleto de ámbar", effect = "Las criaturas sueltan la mitad más de luz", costs = [90] },
 }
 # What can be carried. Those with a price are sold by the villagers; size is how big they are drawn on the ground.
+# What those that heal do is told by effect().
 const ITEMS := {
-	apple = { title = "Manzana del valle", effect = "Cura 1 de vida", text = "Pequeña y ácida. Las últimas del huerto de Elio.", heals = 1, price = 6, size = 2.2 },
-	stew = { title = "Guiso de Bruna", effect = "Cura 3 de vida", text = "Aún humea. Nadie pregunta qué lleva, y nadie deja nada en el cuenco.", heals = 3, price = 15, size = 1.0 },
+	apple = { title = "Manzana del valle", text = "Pequeña y ácida. Las últimas del huerto de Elio.", heals = 1, price = 6, size = 2.2 },
+	stew = { title = "Guiso de Bruna", text = "Aún humea. Nadie pregunta qué lleva, y nadie deja nada en el cuenco.", heals = 3, price = 15, size = 1.0 },
 	oil = { title = "Aceite de brasa", effect = "La espada hace 1 más de daño durante un minuto", text = "Nerea lo destila de corteza quemada. No lo acerques a la cara.", price = 25, size = 1.6 },
 	amber = { title = "Ámbar vivo", effect = "Al romperlo libera 40 de luz", text = "Una gota de luz que el árbol lloró y nadie recogió.", light = 40, size = 1.8 },
 	medallion = { title = "Medio sol de bronce", effect = "Un recuerdo", keepsake = true, text = "Partido por la mitad con un solo golpe. Encaja en tu palma como si la conociera.", size = 1.4 },
 	letter = { title = "Carta sin firma", effect = "Un recuerdo", keepsake = true, text = "«Si lees esto, es que has vuelto a olvidar. Empieza por Alba. No le digas que lo sabes.» La letra es tuya.", size = 2.0 },
 }
+# The items used with the keys 1 to 4, in that order.
+const QUICK := ["apple", "stew", "oil", "amber"]
 const DREAMS := [
 	["Un bosque de oro. Tienes las manos hundidas en la corteza, y no duele.", "Una voz sin boca dice tu nombre. Al despertar solo recuerdas que lo decía con cariño."],
 	["Cinco figuras de pie ante un altar vacío. Una eres tú. Nadie reza.", "«Si dejáis de nombrarme —dice el altar—, tendré que comer otra cosa.»"],
@@ -114,6 +117,12 @@ func spend_item(item: String) -> bool:
 	if items[item] == 0:
 		items.erase(item)
 	return true
+
+
+# What an item does; life is told as a part of the whole, as in its bar.
+func effect(item: String) -> String:
+	var about: Dictionary = ITEMS[item]
+	return "Cura un %d %% de la vida" % roundi(100.0 * about.heals / max_health()) if about.has("heals") else about.effect
 
 
 # Light left by a creature.

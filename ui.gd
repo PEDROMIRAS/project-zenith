@@ -10,6 +10,8 @@ const DIM := Color("a89f8e")
 const INK := Color(0.035, 0.035, 0.05, 0.88)
 const BLOOD := Color("a8322c")
 const LETTERS_PER_SECOND := 55.0
+# How long the bar of life is for each point of it: more life is a longer bar.
+const POINT_LENGTH := 44
 const TITLE_FONT := preload("res://fonts/Cinzel.ttf")
 const TEXT_FONT := preload("res://fonts/AlegreyaSans-Medium.ttf")
 const BOLD_FONT := preload("res://fonts/AlegreyaSans-Bold.ttf")
@@ -27,8 +29,13 @@ var area := ""
 var shown_light := 0.0
 
 var status := Control.new()
-var hearts := HBoxContainer.new()
+var life := ProgressBar.new()
+# Behind the life: what the last blows took, which takes longer to go.
+var lost_life := ProgressBar.new()
+var life_text: Label
 var flasks := HBoxContainer.new()
+var quick := HBoxContainer.new()
+var minimap := preload("res://minimap.gd").new()
 var light_label: Label
 var objective: Label
 var prompt: PanelContainer
@@ -45,6 +52,8 @@ var hint: Label
 var options := VBoxContainer.new()
 var menu := ColorRect.new()
 var menu_box := VBoxContainer.new()
+# Figures as tall as capitals.
+var figures := FontVariation.new()
 # What the inventory tells about the chosen item.
 var details := VBoxContainer.new()
 var item_model := MeshInstance3D.new()
@@ -150,20 +159,40 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 # --- status
 
 func _status() -> void:
+	figures.base_font = BOLD_FONT
+	figures.opentype_features = { TextServerManager.get_primary_interface().name_to_tag("lnum"): 1 }
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 10)
 	left.position = Vector2(32, 28)
 	status.add_child(left)
-	hearts.add_theme_constant_override("separation", 4)
+	var frame := _box(Color(0, 0, 0, 0.65), 4)
+	frame.set_expand_margin_all(2)
+	lost_life.add_theme_stylebox_override("background", frame)
+	lost_life.add_theme_stylebox_override("fill", _box(Color("e8c9a0"), 0))
+	life.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+	life.add_theme_stylebox_override("fill", _box(BLOOD, 0))
+	for bar: ProgressBar in [lost_life, life]:
+		bar.step = 0.0
+		bar.show_percentage = false
+	left.add_child(lost_life)
+	lost_life.add_child(life)
+	life.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	life_text = _label(life, "", 17, PAPER, figures)
+	life_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	life_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	life_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	flasks.add_theme_constant_override("separation", 7)
-	left.add_child(hearts)
 	left.add_child(flasks)
+	_quick()
+
+	status.add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	minimap.position += Vector2(-36 - minimap.RADIUS, 34 + minimap.RADIUS)
 
 	objective = _label(status, "", 20)
 	objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	objective.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	objective.offset_right = -32
-	objective.offset_top = 26
 	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	light_label = _label(status, "", 30, GOLD, TITLE_FONT)
@@ -205,11 +234,42 @@ func _status() -> void:
 	boss_box.offset_bottom = -44
 	boss_box.hide()
 	_label(boss_box, "La Bestia del Templo", 24, PAPER, TITLE_FONT)
-	boss_bar.custom_minimum_size = Vector2(620, 14)
+	boss_bar.custom_minimum_size = Vector2(570, 14)
 	boss_bar.show_percentage = false
 	boss_bar.add_theme_stylebox_override("background", _box(Color(0, 0, 0, 0.65), 0))
 	boss_bar.add_theme_stylebox_override("fill", _box(Color("8d3bb0"), 0))
 	boss_box.add_child(boss_bar)
+
+
+# The items that have a key of their own, always in the same place.
+func _quick() -> void:
+	status.add_child(quick)
+	quick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	quick.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	quick.offset_left = 32
+	quick.offset_bottom = -28
+	quick.add_theme_constant_override("separation", 8)
+	for i in Game.QUICK.size():
+		var slot := Panel.new()
+		slot.custom_minimum_size = Vector2(66, 66)
+		slot.add_theme_stylebox_override("panel", _box(INK, 4))
+		quick.add_child(slot)
+		var model := MeshInstance3D.new()
+		_fit(model, Game.QUICK[i])
+		var view := _stage(model, 192)
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		slot.add_child(view)
+		var picture := TextureRect.new()
+		picture.texture = view.get_texture()
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		slot.add_child(picture)
+		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_label(slot, str(i + 1), 17, GOLD, figures).position = Vector2(6, 1)
+		var count := _label(slot, "", 19, PAPER, figures)
+		count.name = "Count"
+		count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
+		count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		count.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 
 func _wound(root: Control) -> void:
@@ -228,25 +288,32 @@ func _wound(root: Control) -> void:
 	wound.modulate.a = 0.0
 
 
-# Draws a row of diamonds or drops, full first; only touched when something changes.
-func _pips(row: HBoxContainer, full: int, total: int, size: Vector2, color: Color) -> void:
-	if row.get_meta("shown", Vector2i(-1, -1)) == Vector2i(full, total):
+# Draws the flasks, full first; only touched when something changes.
+func _pips(full: int, total: int) -> void:
+	if flasks.get_meta("shown", Vector2i(-1, -1)) == Vector2i(full, total):
 		return
-	row.set_meta("shown", Vector2i(full, total))
-	for child in row.get_children():
+	flasks.set_meta("shown", Vector2i(full, total))
+	for child in flasks.get_children():
 		child.queue_free()
 	for i in total:
 		var pip := Panel.new()
-		pip.custom_minimum_size = size
+		pip.custom_minimum_size = Vector2(13, 19)
 		var box := StyleBoxFlat.new()
-		box.bg_color = color if i < full else Color(0, 0, 0, 0.55)
+		box.bg_color = Color("e0a83c") if i < full else Color(0, 0, 0, 0.55)
 		box.border_color = Color(GOLD, 0.8 if i < full else 0.4)
 		box.set_border_width_all(1)
-		box.skew = Vector2(0.35, 0) if size.x > size.y else Vector2.ZERO
-		box.set_corner_radius_all(0 if size.x > size.y else 6)
-		box.anti_aliasing = true
+		box.set_corner_radius_all(6)
 		pip.add_theme_stylebox_override("panel", box)
-		row.add_child(pip)
+		flasks.add_child(pip)
+
+
+func _bars(delta: float) -> void:
+	lost_life.custom_minimum_size = Vector2(POINT_LENGTH * Game.max_health(), 22)
+	life.max_value = Game.max_health()
+	lost_life.max_value = life.max_value
+	life.value = move_toward(life.value, player.health, 14.0 * delta)
+	life_text.text = "%d %%" % roundi(100.0 * life.ratio)
+	lost_life.value = maxf(life.value, move_toward(lost_life.value, life.value, 1.6 * delta))
 
 
 func _process(delta: float) -> void:
@@ -255,8 +322,15 @@ func _process(delta: float) -> void:
 	status.visible = not full_screen and is_instance_valid(player) and player.is_inside_tree() and not in_menu
 	if not status.visible:
 		return
-	_pips(hearts, player.health, Game.max_health(), Vector2(34, 13), BLOOD)
-	_pips(flasks, player.flasks, Game.max_flasks(), Vector2(13, 19), Color("e0a83c"))
+	_bars(delta)
+	_pips(player.flasks, Game.max_flasks())
+	quick.visible = not in_dialogue
+	for i in Game.QUICK.size():
+		var carried: int = Game.items.get(Game.QUICK[i], 0)
+		quick.get_child(i).modulate.a = 1.0 if carried else 0.4
+		quick.get_child(i).get_node("Count").text = str(carried)
+	minimap.visible = not in_dialogue and player.global_position.y > Game.UNDERGROUND
+	objective.offset_top = 2 * minimap.RADIUS + 52 if minimap.visible else 26.0
 	if shown_light != Game.light:
 		shown_light = move_toward(shown_light, Game.light, maxf(30.0, absf(shown_light - Game.light) * 4.0) * delta)
 	light_label.text = "✦ %d" % roundi(shown_light)
@@ -264,13 +338,18 @@ func _process(delta: float) -> void:
 	var pulse := 0.3 + 0.12 * sin(Time.get_ticks_msec() * 0.005) if player.health == 1 else 0.0
 	wound.modulate.a = move_toward(wound.modulate.a, pulse, delta * 1.6)
 
+	var beast: Node3D = get_tree().get_first_node_in_group("quest_target")
+	minimap.goal = player.get_node_or_null("../NPC")
 	match Game.quest:
 		Game.Quest.NOT_STARTED:
 			objective.text = "Habla con la guardiana de la aldea"
 		Game.Quest.ACTIVE:
-			objective.text = "Vuelve con Alba" if get_tree().get_nodes_in_group("quest_target").is_empty() else "Derrota a la bestia del templo"
+			objective.text = "Derrota a la bestia del templo" if beast else "Vuelve con Alba"
+			if beast:
+				minimap.goal = beast
 		Game.Quest.COMPLETED:
 			objective.text = ""
+			minimap.goal = null
 
 	talker = null if in_dialogue else _nearest_talker()
 	prompt.visible = talker != null
@@ -457,23 +536,13 @@ func _menu(root: Control) -> void:
 	_details()
 
 
-# A small world of its own where the chosen item turns.
-func _details() -> void:
-	menu.add_child(details)
-	details.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	details.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	details.grow_vertical = Control.GROW_DIRECTION_BOTH
-	details.offset_right = -110
-	details.custom_minimum_size.x = 440
-	var frame := SubViewportContainer.new()
-	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	details.add_child(frame)
+# A small world of its own, lit for looking at an item.
+func _stage(model: MeshInstance3D, size: int) -> SubViewport:
 	var view := SubViewport.new()
-	view.size = Vector2i(320, 320)
+	view.size = Vector2i(size, size)
 	view.own_world_3d = true
 	view.transparent_bg = true
 	view.msaa_3d = Viewport.MSAA_4X
-	frame.add_child(view)
 	var camera := Camera3D.new()
 	# From afar: up close the materials dissolve.
 	camera.position.z = 8.0
@@ -488,7 +557,32 @@ func _details() -> void:
 	lamp.light_color = Color("ffdca8")
 	lamp.light_energy = 1.5
 	view.add_child(lamp)
-	view.add_child(item_model)
+	view.add_child(model)
+	return view
+
+
+# Shows an item centred, as large as any other.
+func _fit(model: MeshInstance3D, item: String) -> void:
+	model.mesh = load("res://props/meshes/item_%s.res" % item)
+	var bounds := model.mesh.get_aabb()
+	model.scale = Vector3.ONE * 0.8 / bounds.get_longest_axis_size()
+	# Tilted, to see what is in a bowl.
+	model.rotation_degrees.x = 25
+	model.position = -(model.basis * bounds.get_center())
+
+
+# What the inventory tells about the chosen item.
+func _details() -> void:
+	menu.add_child(details)
+	details.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	details.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	details.grow_vertical = Control.GROW_DIRECTION_BOTH
+	details.offset_right = -110
+	details.custom_minimum_size.x = 440
+	var frame := SubViewportContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	details.add_child(frame)
+	frame.add_child(_stage(item_model, 320))
 	item_text = _label(details, "", 22)
 	item_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	item_text.custom_minimum_size = Vector2(440, 150)
@@ -537,7 +631,7 @@ func inventory(back := close_menu) -> void:
 		worn.append("Amuleto de ámbar")
 	if Game.comfort:
 		worn.append("Sueño reparador")
-	_label(menu_box, "Vida %d   ·   Daño %d   ·   Tragos %d" % [Game.max_health(), Game.damage(), player.flasks], 21, GOLD)
+	_label(menu_box, "Vida %d %%   ·   Daño %d   ·   Tragos %d" % [roundi(100.0 * player.health / Game.max_health()), Game.damage(), player.flasks], 21, GOLD)
 	_label(menu_box, "   ·   ".join(worn), 19, DIM)
 	if Game.items.is_empty():
 		_label(menu_box, "No llevas nada. Los vecinos venden, y el valle esconde.", 21)
@@ -559,11 +653,8 @@ func _usable(item: String) -> bool:
 
 func _show_item(item: String) -> void:
 	var about: Dictionary = Game.ITEMS[item]
-	item_model.mesh = load("res://props/meshes/item_%s.res" % item)
-	var bounds := item_model.mesh.get_aabb()
-	item_model.scale = Vector3.ONE * 0.8 / bounds.get_longest_axis_size()
-	item_model.position = -bounds.get_center() * item_model.scale.x
-	item_text.text = "%s\n\n%s%s" % [about.text, about.effect, "\nPulsa para usar" if _usable(item) else ""]
+	_fit(item_model, item)
+	item_text.text = "%s\n\n%s%s" % [about.text, Game.effect(item), "\nPulsa para usar" if _usable(item) else ""]
 
 
 func pause_menu() -> void:
@@ -618,7 +709,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio o Mayús", "Rodar"], ["F", "Beber del frasco"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio o Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)
@@ -711,7 +802,7 @@ func sleeping() -> void:
 	await fade(1.0, 1.4)
 	await say("Sueñas", Game.dream())
 	await _reopen(Game.sleep)
-	toast("Has dormido bien: un punto más de vida")
+	toast("Has dormido bien: tu vida máxima aumenta")
 
 
 func resting(change: Callable) -> void:

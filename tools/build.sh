@@ -31,3 +31,6 @@ sed -i 's/^compress\/normal_map=.*/compress\/normal_map=1/' props/textures/*norm
 "$GODOT" --headless --path . --import
 "$GODOT" --headless --path . --script tools/props.gd
 "$GODOT" --headless --path . --script tools/world.gd
+# The picture of the minimap: this one opens a window.
+"$GODOT" --path . --script tools/map.gd
+"$GODOT" --headless --path . --import

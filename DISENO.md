@@ -78,6 +78,7 @@ Los enemigos son criaturas corrompidas por las raíces *(propuesta)*. La primera
 - **Conversaciones:** la cámara se acerca a la cara de quien habla, los labios siguen las palabras y cada vecino tiene su expresión (alegre, seria o triste); al sanar el árbol, todos sonríen.
 - **Escenario:** plantas, rocas y suelos sacados de escaneos reales; casas de piedra y entramado de madera; luz cálida de tarde y niebla suave.
 - **Cámara:** baja, sigue al jugador con suavidad y gira con el ratón. En momentos clave enfoca lo importante.
+- **Pantalla:** la vida es una barra continua con su porcentaje, más larga cuanto mayor es la vida máxima; debajo, los tragos. Los objetos que se usan tienen cada uno su tecla, siempre la misma. El minimapa enseña el camino y a quién hay cerca, pero no los objetos escondidos.
 
 ## Combate
 

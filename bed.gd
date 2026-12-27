@@ -10,6 +10,6 @@ func invitation() -> String:
 
 func interact() -> void:
 	var blocked := [0] if Game.light < PRICE else []
-	if await UI.choose("El cuarto de Bruna", "Sábanas limpias y una vela. Dormir cura, guarda la partida y da un punto más de vida hasta que caigas. Las criaturas vuelven.", ["Dormir   ✦ %d" % PRICE, "Ahora no"], blocked) == 0:
+	if await UI.choose("El cuarto de Bruna", "Sábanas limpias y una vela. Dormir cura, guarda la partida y aumenta tu vida máxima hasta que caigas. Las criaturas vuelven.", ["Dormir   ✦ %d" % PRICE, "Ahora no"], blocked) == 0:
 		Game.light -= PRICE
 		UI.sleeping()

@@ -221,7 +221,7 @@ func _attend() -> void:
 			var about: Dictionary = Game.ITEMS[item]
 			if Game.light < about.price:
 				blocked.append(offers.size())
-			offers.append("%s   ✦ %d   (%s)" % [about.title, about.price, about.effect.to_lower()])
+			offers.append("%s   ✦ %d   (%s)" % [about.title, about.price, Game.effect(item).to_lower()])
 			sales.append(_sell_item.bind(item))
 		var answer: int = await UI.choose(person.name, text, offers + ["Hablar", "Hasta luego"], blocked)
 		if answer > sales.size():

@@ -115,8 +115,12 @@ func _physics_process(delta: float) -> void:
 			attack(direction)
 		elif Input.is_action_just_pressed("drink"):
 			_open_flask()
-		elif direction != Vector3.ZERO:
-			facing = direction.normalized()
+		else:
+			if direction != Vector3.ZERO:
+				facing = direction.normalized()
+			for i in Game.QUICK.size():
+				if Input.is_action_just_pressed("quick_%d" % (i + 1)):
+					use(Game.QUICK[i])
 
 	var motion := direction * SPEED
 	if dodge > 0.0:
@@ -227,6 +231,9 @@ func _open_flask() -> void:
 # Using something from the bag takes as long as a drink, and a blow interrupts it the same way.
 func use(item: String) -> void:
 	if health <= 0:
+		return
+	if not Game.items.has(item):
+		UI.toast("No llevas «%s»" % Game.ITEMS[item].title)
 		return
 	if Game.ITEMS[item].has("heals") and health >= Game.max_health():
 		UI.toast("No tienes heridas que curar")

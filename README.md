@@ -16,6 +16,7 @@ RPG de acción en 3D hecho con Godot 4.8.
 | Clic izquierdo o J | Atacar; mantén o repite para encadenar tres golpes |
 | Espacio o Mayús | Rodar: mientras ruedas no te pueden herir |
 | F | Beber del frasco |
+| 1 a 4 | Usar manzana, guiso, aceite o ámbar sin abrir el inventario |
 | I o Tab | Inventario |
 | E | Hablar, recoger, abrir puertas y continuar |
 | Esc | Pausa, ajustes y controles |
@@ -32,7 +33,9 @@ En la aldea se gasta la luz:
 | Iria | Carro del mercado | Amuleto: las criaturas sueltan más luz. Vende manzanas |
 | Bruna | Taberna El Rescoldo | Vende guiso y alquila la cama |
 
-Dormir en la taberna cura y guarda como el descanso con Alba, y además da un punto de vida hasta que caigas. Desde entonces despiertas allí, hasta que descanses en otro sitio.
+Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta la vida máxima hasta que caigas. Desde entonces despiertas allí, hasta que descanses en otro sitio.
+
+El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada.
 
 En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento: si te golpean antes, no se gasta, pero tampoco hace efecto.
 
@@ -54,6 +57,7 @@ El diseño completo del juego está en [DISENO.md](DISENO.md).
 - [x] Descanso, guardado, muerte con luz recuperable y mejoras
 - [x] Escenario realista y aldea con vecinos, rutinas y tiendas
 - [x] Inventario, objetos, interior de la taberna y sueños
+- [x] Minimapa, uso rápido de objetos y vida en porcentaje
 - [ ] Primer poder del árbol y camino hacia la segunda región
 - [ ] Versión web
 
