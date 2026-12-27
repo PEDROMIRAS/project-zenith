@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://props/beam.tres" id="1_xkm5e"]
+[ext_resource type="Material" path="res://props/glow.tres" id="2_r68qb"]
+[ext_resource type="Material" path="res://props/iron.tres" id="3_ffg1u"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_5dpdv"]
+height = 4.0
+radius = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_0325w"]
+material = ExtResource("1_xkm5e")
+size = Vector3(0.18, 3.4, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wh3as"]
+material = ExtResource("1_xkm5e")
+size = Vector3(0.9, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dvvoo"]
+material = ExtResource("2_r68qb")
+size = Vector3(0.3, 0.42, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_py4ot"]
+material = ExtResource("3_ffg1u")
+size = Vector3(0.42, 0.1, 0.42)
+
+[node name="Lamp" type="StaticBody3D" unique_id=1409866887]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1892614525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_5dpdv")
+
+[node name="Post" type="MeshInstance3D" parent="." unique_id=2116783235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_0325w")
+
+[node name="Arm" type="MeshInstance3D" parent="." unique_id=1956504367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 3.1, 0)
+mesh = SubResource("BoxMesh_wh3as")
+
+[node name="Lantern" type="MeshInstance3D" parent="." unique_id=1098953566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.7, 0)
+mesh = SubResource("BoxMesh_dvvoo")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=1883993455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.96, 0)
+mesh = SubResource("BoxMesh_py4ot")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1399659898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.5, 0.3)
+light_color = Color(1, 0.67058825, 0.34117648, 1)
+light_energy = 1.6
+omni_range = 9.0

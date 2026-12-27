@@ -18,18 +18,18 @@ func _initialize() -> void:
 		await physics_frame
 	var moved := player.position.x > 1.0
 
-	# The east wall must stop the player.
-	player.position = Vector3(18, 0, 10)
+	# The eastern cliff must stop the player.
+	player.position = Vector3(40, 1, 10)
 	for i in 120:
 		await physics_frame
-	var blocked := player.position.x < 19.5 and player.is_on_floor()
+	var blocked := player.position.x < 70.0 and player.is_on_floor()
 
 	key = key.duplicate()
 	key.pressed = false
 	Input.parse_input_event(key)
 	await physics_frame
 
-	var enemy: CharacterBody3D = main.get_node("Enemy")
+	var enemy: CharacterBody3D = main.get_node("Creature1")
 	player.position = Vector3(0, 0, 10)
 	enemy.position = Vector3(1.2, 0, 10)
 	player.facing = Vector3.LEFT

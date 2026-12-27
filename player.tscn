@@ -1,12 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://player.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/player.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/player.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/slash.svg" id="3"]
+[ext_resource type="Script" path="res://camera_rig.gd" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 1.9
+
+[sub_resource type="SphereShape3D" id="camera_shape"]
+radius = 0.4
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1")
@@ -16,15 +20,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("shape")
 
 [node name="Sprite3D" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
 pixel_size = 0.04
 billboard = 2
-alpha_cut = 1
+alpha_cut = 2
 texture_filter = 0
 texture = ExtResource("2")
+hframes = 15
+vframes = 3
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.755, 0.656, 0, -0.656, 0.755, 0, 8, 8)
+[node name="CameraRig" type="SpringArm3D" parent="."]
+process_mode = 3
+transform = Transform3D(1, 0, 0, 0, 0.951, 0.309, 0, -0.309, 0.951, 0, 2.1, 0)
+collision_mask = 2
+shape = SubResource("camera_shape")
+spring_length = 15.8
+script = ExtResource("4")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.8)
+fov = 45.0
 
 [node name="Slash" type="Sprite3D" parent="."]
 visible = false

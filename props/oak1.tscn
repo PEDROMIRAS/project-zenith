@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak1.res" id="1_68pw0"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_864e3"]
+height = 6.0
+radius = 0.45
+
+[node name="Oak1" type="StaticBody3D" unique_id=132616965]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1751032751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("CylinderShape3D_864e3")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1573469729]
+mesh = ExtResource("1_68pw0")

@@ -1,0 +1,55 @@
+extends StaticBody3D
+
+# The land is withered up to this distance from the tree.
+const BLIGHT := 72.0
+# How far the healing wave travels.
+const RADIUS := 100.0
+const RESTORE_TIME := 6.0
+# Width of the soft border in the shader; starting behind it withers the tree itself too.
+const EDGE := 3.0
+const DEAD_MIST := Color(0.2, 0.12, 0.32)
+const LIVE_MIST := Color(0.66, 0.74, 0.78)
+
+var restored := false
+var radius := -EDGE
+
+@onready var withering: ShaderMaterial = $Withering.material_override
+@onready var environment: Environment = get_world_3d().environment
+
+
+func _ready() -> void:
+	withering.set_shader_parameter("center", global_position)
+	withering.set_shader_parameter("blight", BLIGHT)
+	withering.set_shader_parameter("max_radius", RADIUS)
+
+
+func _process(_delta: float) -> void:
+	if not restored and get_tree().get_nodes_in_group("quest_target").is_empty():
+		_restore()
+	# Sky and mist darken as the camera enters the withered land.
+	var offset := get_viewport().get_camera_3d().global_position - global_position
+	var gloom := 1.0 - smoothstep(BLIGHT - 25.0, BLIGHT + 10.0, Vector2(offset.x, offset.z).length())
+	gloom *= clampf(1.0 - radius / RADIUS, 0.0, 1.0)
+	environment.fog_light_color = LIVE_MIST.lerp(DEAD_MIST, gloom)
+	withering.set_shader_parameter("gloom", gloom)
+	withering.set_shader_parameter("radius", radius)
+
+
+func _restore() -> void:
+	restored = true
+	$Canopy.show()
+	$Canopy.scale = Vector3.ONE * 0.01
+	$Motes.emitting = true
+	var camera_rig := get_viewport().get_camera_3d().get_parent()
+	if global_position.distance_to(camera_rig.global_position) < BLIGHT:
+		camera_rig.show_place(global_position, deg_to_rad(12), 3.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property($Canopy, "scale", Vector3.ONE, 2.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property($Light, "light_energy", 3.0, 2.0)
+	tween.tween_property(self, "radius", RADIUS, RESTORE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for root in get_tree().get_nodes_in_group("dark_roots"):
+		# Each root dies as the wave reaches it.
+		var delay := RESTORE_TIME * sqrt(minf(global_position.distance_to(root.global_position) / RADIUS, 1.0))
+		tween.tween_property(root, "scale", Vector3.ONE * 0.01, 0.6).set_delay(delay)
+		tween.tween_callback(root.queue_free).set_delay(delay + 0.6)
+	tween.chain().tween_callback($Withering.hide)

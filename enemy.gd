@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const BODY_RADIUS := 0.4
 const SPEED := 3.0
 const SIGHT := 8.0
 const REACH := 1.3
@@ -42,7 +43,7 @@ func _physics_process(delta: float) -> void:
 			velocity.z = direction.z * SPEED
 
 	# White while stunned, yellow to warn that an attack is coming.
-	$Sprite3D.modulate = Color(3, 3, 3) if stun > 0.0 else Color.YELLOW if windup > 0.0 else Color.WHITE
+	$Sprite3D.set_instance_shader_parameter("glow", Color(1, 1, 1, 0.8) if stun > 0.0 else Color(1, 0.75, 0.2, 0.4) if windup > 0.0 else Color.TRANSPARENT)
 	velocity += get_gravity() * delta
 	move_and_slide()
 

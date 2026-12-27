@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://enemy.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/enemy.svg" id="2"]
+[ext_resource type="Shader" path="res://creature.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("3")
+shader_parameter/sheet = ExtResource("2")
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -16,8 +21,6 @@ shape = SubResource("shape")
 
 [node name="Sprite3D" type="Sprite3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+material_override = SubResource("material")
 pixel_size = 0.04
-billboard = 2
-alpha_cut = 1
-texture_filter = 0
 texture = ExtResource("2")

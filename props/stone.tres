@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/bricks.png" id="1_w4kty"]
+
+[resource]
+albedo_color = Color(0.56078434, 0.54509807, 0.5019608, 1)
+albedo_texture = ExtResource("1_w4kty")
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+texture_filter = 2
+distance_fade_mode = 2
+distance_fade_min_distance = 11.0
+distance_fade_max_distance = 15.0

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/root2.res" id="1_ei0ss"]
+
+[node name="Root2" type="Node3D" unique_id=74376795 groups=["dark_roots"]]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1534724963]
+mesh = ExtResource("1_ei0ss")

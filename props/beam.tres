@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/bark.png" id="1_j11nd"]
+
+[resource]
+albedo_color = Color(0.27450982, 0.21176471, 0.16470589, 1)
+albedo_texture = ExtResource("1_j11nd")
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+texture_filter = 2
+distance_fade_mode = 2
+distance_fade_min_distance = 11.0
+distance_fade_max_distance = 15.0
