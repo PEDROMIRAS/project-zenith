@@ -133,6 +133,10 @@ def pose(points):
         a, b = GROUPS[info["head"]["cube_name"]][0]
         at[{"head": "Head", "Root": "root"}.get(bone, bone)] = points[a:b + 1].mean(0)
     to = dict(zip(BONES, PLACE))
+    # The animations bend the back where their own skeleton does: with other pivots the same turns make everybody stoop.
+    back, theirs = at["neck_01"] - at["pelvis"], to["neck_01"] - to["pelvis"]
+    for bone in ["spine_01", "spine_02", "spine_03"]:
+        at[bone] = at["pelvis"] + least_turn(theirs, back) @ (to[bone] - to["pelvis"]) * np.linalg.norm(back) / np.linalg.norm(theirs)
     turns = [np.eye(3)] * len(BONES)
     new = [np.zeros(3)] * len(BONES)
     for i, bone in enumerate(BONES):

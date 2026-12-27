@@ -33,7 +33,6 @@ var life := ProgressBar.new()
 # Behind the life: what the last blows took, which takes longer to go.
 var lost_life := ProgressBar.new()
 var life_text: Label
-var flasks := HBoxContainer.new()
 var quick := HBoxContainer.new()
 var minimap := preload("res://minimap.gd").new()
 var light_label: Label
@@ -161,10 +160,6 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 func _status() -> void:
 	figures.base_font = BOLD_FONT
 	figures.opentype_features = { TextServerManager.get_primary_interface().name_to_tag("lnum"): 1 }
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
-	left.position = Vector2(32, 28)
-	status.add_child(left)
 	var frame := _box(Color(0, 0, 0, 0.65), 4)
 	frame.set_expand_margin_all(2)
 	lost_life.add_theme_stylebox_override("background", frame)
@@ -174,15 +169,16 @@ func _status() -> void:
 	for bar: ProgressBar in [lost_life, life]:
 		bar.step = 0.0
 		bar.show_percentage = false
-	left.add_child(lost_life)
+	status.add_child(lost_life)
+	lost_life.position = Vector2(32, 28)
 	lost_life.add_child(life)
 	life.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	life_text = _label(life, "", 17, PAPER, figures)
+	life_text.add_theme_constant_override("outline_size", 5)
+	life_text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	life_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	life_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	life_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	flasks.add_theme_constant_override("separation", 7)
-	left.add_child(flasks)
 	_quick()
 
 	status.add_child(minimap)
@@ -234,28 +230,34 @@ func _status() -> void:
 	boss_box.offset_bottom = -44
 	boss_box.hide()
 	_label(boss_box, "La Bestia del Templo", 24, PAPER, TITLE_FONT)
-	boss_bar.custom_minimum_size = Vector2(570, 14)
+	boss_bar.custom_minimum_size = Vector2(550, 14)
 	boss_bar.show_percentage = false
 	boss_bar.add_theme_stylebox_override("background", _box(Color(0, 0, 0, 0.65), 0))
 	boss_bar.add_theme_stylebox_override("fill", _box(Color("8d3bb0"), 0))
 	boss_box.add_child(boss_bar)
 
 
-# The items that have a key of their own, always in the same place.
+# The flask and the items that have a key of their own, always in the same place.
 func _quick() -> void:
 	status.add_child(quick)
 	quick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	quick.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	quick.offset_left = 32
 	quick.offset_bottom = -28
-	quick.add_theme_constant_override("separation", 8)
-	for i in Game.QUICK.size():
+	quick.add_theme_constant_override("separation", 6)
+	for item: String in Game.QUICK:
 		var slot := Panel.new()
-		slot.custom_minimum_size = Vector2(66, 66)
+		slot.custom_minimum_size = Vector2(58, 58)
 		slot.add_theme_stylebox_override("panel", _box(INK, 4))
 		quick.add_child(slot)
+		# Fills up while the item is being used.
+		var fill := ColorRect.new()
+		fill.name = "Fill"
+		fill.color = Color(GOLD, 0.45)
+		slot.add_child(fill)
+		fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var model := MeshInstance3D.new()
-		_fit(model, Game.QUICK[i])
+		_fit(model, item)
 		var view := _stage(model, 192)
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		slot.add_child(view)
@@ -264,8 +266,8 @@ func _quick() -> void:
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		slot.add_child(picture)
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_label(slot, str(i + 1), 17, GOLD, figures).position = Vector2(6, 1)
-		var count := _label(slot, "", 19, PAPER, figures)
+		_label(slot, InputMap.action_get_events(Game.QUICK[item])[0].as_text_physical_keycode(), 16, GOLD, figures).position = Vector2(5, 0)
+		var count := _label(slot, "", 17, PAPER, figures)
 		count.name = "Count"
 		count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
 		count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -288,25 +290,6 @@ func _wound(root: Control) -> void:
 	wound.modulate.a = 0.0
 
 
-# Draws the flasks, full first; only touched when something changes.
-func _pips(full: int, total: int) -> void:
-	if flasks.get_meta("shown", Vector2i(-1, -1)) == Vector2i(full, total):
-		return
-	flasks.set_meta("shown", Vector2i(full, total))
-	for child in flasks.get_children():
-		child.queue_free()
-	for i in total:
-		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(13, 19)
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color("e0a83c") if i < full else Color(0, 0, 0, 0.55)
-		box.border_color = Color(GOLD, 0.8 if i < full else 0.4)
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(6)
-		pip.add_theme_stylebox_override("panel", box)
-		flasks.add_child(pip)
-
-
 func _bars(delta: float) -> void:
 	lost_life.custom_minimum_size = Vector2(POINT_LENGTH * Game.max_health(), 22)
 	life.max_value = Game.max_health()
@@ -323,12 +306,14 @@ func _process(delta: float) -> void:
 	if not status.visible:
 		return
 	_bars(delta)
-	_pips(player.flasks, Game.max_flasks())
 	quick.visible = not in_dialogue
 	for i in Game.QUICK.size():
-		var carried: int = Game.items.get(Game.QUICK[i], 0)
-		quick.get_child(i).modulate.a = 1.0 if carried else 0.4
-		quick.get_child(i).get_node("Count").text = str(carried)
+		var item: String = Game.QUICK.keys()[i]
+		var slot := quick.get_child(i)
+		var carried: int = player.flasks if item == "flask" else Game.items.get(item, 0)
+		slot.modulate.a = 1.0 if carried else 0.4
+		slot.get_node("Count").text = "%d/%d" % [carried, Game.max_flasks()] if item == "flask" else str(carried)
+		slot.get_node("Fill").anchor_top = player.drink / player.DRINK_TIME if player.drink > 0.0 and player.dose == item else 1.0
 	minimap.visible = not in_dialogue and player.global_position.y > Game.UNDERGROUND
 	objective.offset_top = 2 * minimap.RADIUS + 52 if minimap.visible else 26.0
 	if shown_light != Game.light:

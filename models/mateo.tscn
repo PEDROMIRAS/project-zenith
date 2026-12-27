@@ -27,13 +27,13 @@ bind/1/bone = 1
 bind/1/pose = Transform3D(1, 0, 0, 0, 0.95946497, 0.28182796, 0, -0.28182796, 0.95946497, 8.621193e-20, -0.9125402, 0.2609737)
 bind/2/name = &""
 bind/2/bone = 2
-bind/2/pose = Transform3D(1, 0, 0, 0, 0.9948303, 0.10155166, 0, -0.10155166, 0.9948303, -1.7242386e-19, -1.0277758, 0.13009864)
+bind/2/pose = Transform3D(1, 0, 0, 0, 0.9948303, 0.10155166, 0, -0.10155166, 0.9948303, 6.7666534e-20, -1.0652097, 0.06665817)
 bind/3/name = &""
 bind/3/bone = 3
-bind/3/pose = Transform3D(1, 0, 0, 0, 0.9997461, 0.022533717, 0, -0.022533717, 0.9997461, 8.621193e-20, -1.1021266, 0.04296079)
+bind/3/pose = Transform3D(1, 0, 0, 0, 0.9997461, 0.022533717, 0, -0.022533717, 0.9997461, 5.1702885e-20, -1.1684948, -0.026340248)
 bind/4/name = &""
 bind/4/bone = 4
-bind/4/pose = Transform3D(1, 0, 0, 0, 0.9744617, -0.22455396, 0, 0.22455396, 0.9744617, 3.4484772e-19, -1.1400435, -0.22106232)
+bind/4/pose = Transform3D(1, 0, 0, 0, 0.9744617, -0.22455396, 0, 0.22455396, 0.9744617, 3.16208e-20, -1.2492064, -0.34546804)
 bind/5/name = &""
 bind/5/bone = 5
 bind/5/pose = Transform3D(1, 0, 0, 0, 0.9571259, 0.28967226, 0, -0.28967226, 0.9571259, 0, -1.4345781, 0.42280322)
@@ -215,10 +215,10 @@ bind/64/name = &""
 bind/64/bone = 64
 bind/64/pose = Transform3D(-1.0000001, -4.016756e-15, 1.6986575e-14, -2.8975676e-15, 2.735969e-07, 1.0000002, 1.7534761e-14, 1.0000004, -2.252954e-07, -0.115160495, -0.1522434, -0.02252538)
 
-[node name="Mateo" type="Node3D" unique_id=20230868]
+[node name="Mateo" type="Node3D" unique_id=1353867946]
 script = ExtResource("1_dmtvw")
 
-[node name="Skeleton3D" type="Skeleton3D" parent="." unique_id=1610557898]
+[node name="Skeleton3D" type="Skeleton3D" parent="." unique_id=613579514]
 transform = Transform3D(0.98214185, 0, 0, 0, 0.98214185, 0, 0, 0, 0.98214185, 0, 0, 0)
 bones/0/name = "root"
 bones/0/parent = -1
@@ -238,33 +238,33 @@ bones/1/scale = Vector3(1, 1, 1)
 bones/1/skin_scale = Vector3(1, 1, 1)
 bones/2/name = "spine_01"
 bones/2/parent = 1
-bones/2/rest = Transform3D(1, 0, 0, 0, 0.98312485, 0.18293571, 0, -0.18293571, 0.98312485, 2.586358e-19, 0.07409202, -0.054946404)
+bones/2/rest = Transform3D(1, 0, 0, 0, 0.98312485, 0.18293571, 0, -0.18293571, 0.98312485, 1.8545396e-20, 0.122499906, 0.0005754804)
 bones/2/enabled = true
-bones/2/position = Vector3(2.586358e-19, 0.07409202, -0.054946404)
+bones/2/position = Vector3(1.8545396e-20, 0.122499906, 0.0005754804)
 bones/2/rotation = Quaternion(-0.0918562, 0, 0, 0.9957723)
 bones/2/scale = Vector3(1, 1, 1)
 bones/2/skin_scale = Vector3(1, 1, 1)
 bones/3/name = "spine_02"
 bones/3/parent = 2
-bones/3/rest = Transform3D(1, 0, 0, 0, 0.996866, 0.07910865, 0, -0.07910865, 0.996866, -2.586358e-19, 0.06749818, 8.4753745e-05)
+bones/3/rest = Transform3D(1, 0, 0, 0, 0.996866, 0.07910865, 0, -0.07910865, 0.996866, 1.5963647e-20, 0.101706676, 0.00047782247)
 bones/3/enabled = true
-bones/3/position = Vector3(-2.586358e-19, 0.06749818, 8.4753745e-05)
+bones/3/position = Vector3(1.5963647e-20, 0.101706676, 0.00047782247)
 bones/3/rotation = Quaternion(-0.039585352, 0, 0, 0.9992162)
 bones/3/scale = Vector3(1, 1, 1)
 bones/3/skin_scale = Vector3(1, 1, 1)
 bones/4/name = "spine_03"
 bones/4/parent = 3
-bones/4/rest = Transform3D(1, 0, 0, 0, 0.9691542, 0.24645521, 0, -0.24645521, 0.9691542, -2.586358e-19, 0.05723337, -0.023765367)
+bones/4/rest = Transform3D(1, 0, 0, 0, 0.9691542, 0.24645521, 0, -0.24645521, 0.9691542, 2.0082084e-20, 0.12732127, 0.0005981626)
 bones/4/enabled = true
-bones/4/position = Vector3(-2.586358e-19, 0.05723337, -0.023765367)
+bones/4/position = Vector3(2.0082084e-20, 0.12732127, 0.0005981626)
 bones/4/rotation = Quaternion(-0.12418901, 0, 0, 0.99225855)
 bones/4/scale = Vector3(1, 1, 1)
 bones/4/skin_scale = Vector3(1, 1, 1)
 bones/5/name = "neck_01"
 bones/5/parent = 4
-bones/5/rest = Transform3D(1, 0, 0, 0, 0.8676354, -0.4972009, 0, 0.4972009, 0.8676354, 3.4484772e-19, 0.3148654, 0.12537214)
+bones/5/rest = Transform3D(1, 0, 0, 0, 0.8676354, -0.4972009, 0, 0.4972009, 0.8676354, 3.16208e-20, 0.2057025, 0.00096641993)
 bones/5/enabled = true
-bones/5/position = Vector3(3.4484772e-19, 0.3148654, 0.12537214)
+bones/5/position = Vector3(3.16208e-20, 0.2057025, 0.00096641993)
 bones/5/rotation = Quaternion(0.25725916, 0, 0, 0.96634245)
 bones/5/scale = Vector3(1, 1, 1)
 bones/5/skin_scale = Vector3(1, 1, 1)
@@ -278,9 +278,9 @@ bones/6/scale = Vector3(1, 1, 1)
 bones/6/skin_scale = Vector3(1, 1, 1)
 bones/7/name = "clavicle_l"
 bones/7/parent = 4
-bones/7/rest = Transform3D(0.44090962, 0.8975514, 0.0005464256, -0.20151737, 0.09839928, 0.97452986, 0.87463677, -0.42978978, 0.22425729, 0.022986654, 0.2362935, 0.12456863)
+bones/7/rest = Transform3D(0.44090962, 0.8975514, 0.0005464256, -0.20151737, 0.09839928, 0.97452986, 0.87463677, -0.42978978, 0.22425729, 0.022986654, 0.12713058, 0.00016289942)
 bones/7/enabled = true
-bones/7/position = Vector3(0.022986654, 0.2362935, 0.12456863)
+bones/7/position = Vector3(0.022986654, 0.12713058, 0.00016289942)
 bones/7/rotation = Quaternion(-0.5287374, -0.32910195, -0.41380808, 0.66399664)
 bones/7/scale = Vector3(1, 1.0000001, 1)
 bones/7/skin_scale = Vector3(1, 1, 1)
@@ -470,9 +470,9 @@ bones/30/scale = Vector3(1, 1, 1)
 bones/30/skin_scale = Vector3(1, 1, 1)
 bones/31/name = "clavicle_r"
 bones/31/parent = 4
-bones/31/rest = Transform3D(0.44090962, -0.8975514, -0.0005464256, 0.20151737, 0.09839928, 0.97452986, -0.87463677, -0.42978978, 0.22425729, -0.022986654, 0.2362935, 0.12456863)
+bones/31/rest = Transform3D(0.44090962, -0.8975514, -0.0005464256, 0.20151737, 0.09839928, 0.97452986, -0.87463677, -0.42978978, 0.22425729, -0.022986654, 0.12713058, 0.00016289942)
 bones/31/enabled = true
-bones/31/position = Vector3(-0.022986654, 0.2362935, 0.12456863)
+bones/31/position = Vector3(-0.022986654, 0.12713058, 0.00016289942)
 bones/31/rotation = Quaternion(-0.5287374, 0.32910195, 0.41380808, 0.66399664)
 bones/31/scale = Vector3(1, 1.0000001, 1)
 bones/31/skin_scale = Vector3(1, 1, 1)
@@ -741,7 +741,7 @@ bones/64/rotation = Quaternion(1.4901161e-08, 4.3711495e-08, 1.3559501e-14, 1)
 bones/64/scale = Vector3(1, 1, 1)
 bones/64/skin_scale = Vector3(1, 1, 1)
 
-[node name="Body" type="MeshInstance3D" parent="Skeleton3D" unique_id=542526142]
+[node name="Body" type="MeshInstance3D" parent="Skeleton3D" unique_id=1225369387]
 mesh = ExtResource("2_22wjg")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -752,7 +752,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Mouth" type="MeshInstance3D" parent="Skeleton3D" unique_id=1509402667]
+[node name="Mouth" type="MeshInstance3D" parent="Skeleton3D" unique_id=1157402277]
 mesh = ExtResource("3_5wc20")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -763,12 +763,12 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Eyes" type="MeshInstance3D" parent="Skeleton3D" unique_id=710221317]
+[node name="Eyes" type="MeshInstance3D" parent="Skeleton3D" unique_id=1149804340]
 mesh = ExtResource("4_2oqe0")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
 
-[node name="Teeth" type="MeshInstance3D" parent="Skeleton3D" unique_id=49350739]
+[node name="Teeth" type="MeshInstance3D" parent="Skeleton3D" unique_id=645041602]
 mesh = ExtResource("5_3641m")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -779,7 +779,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Tongue" type="MeshInstance3D" parent="Skeleton3D" unique_id=1835366952]
+[node name="Tongue" type="MeshInstance3D" parent="Skeleton3D" unique_id=1011410491]
 mesh = ExtResource("6_eg2nd")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -790,7 +790,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Lashes" type="MeshInstance3D" parent="Skeleton3D" unique_id=841439366]
+[node name="Lashes" type="MeshInstance3D" parent="Skeleton3D" unique_id=569617783]
 mesh = ExtResource("7_q6que")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -801,7 +801,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Brows" type="MeshInstance3D" parent="Skeleton3D" unique_id=226081186]
+[node name="Brows" type="MeshInstance3D" parent="Skeleton3D" unique_id=1533309285]
 mesh = ExtResource("8_xedne")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -812,27 +812,27 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Trousers" type="MeshInstance3D" parent="Skeleton3D" unique_id=2112609801]
+[node name="Trousers" type="MeshInstance3D" parent="Skeleton3D" unique_id=1546629188]
 mesh = ExtResource("9_eghfc")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
 
-[node name="Boots" type="MeshInstance3D" parent="Skeleton3D" unique_id=1270725826]
+[node name="Boots" type="MeshInstance3D" parent="Skeleton3D" unique_id=1125592957]
 mesh = ExtResource("10_xe67o")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
 
-[node name="Shirt" type="MeshInstance3D" parent="Skeleton3D" unique_id=994000604]
+[node name="Shirt" type="MeshInstance3D" parent="Skeleton3D" unique_id=1098479807]
 mesh = ExtResource("11_aqf4x")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
 
-[node name="Hair" type="MeshInstance3D" parent="Skeleton3D" unique_id=1477113772]
+[node name="Hair" type="MeshInstance3D" parent="Skeleton3D" unique_id=325033318]
 mesh = ExtResource("12_fts85")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
 
-[node name="Beard" type="MeshInstance3D" parent="Skeleton3D" unique_id=610607239]
+[node name="Beard" type="MeshInstance3D" parent="Skeleton3D" unique_id=100728388]
 mesh = ExtResource("13_racj7")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -843,7 +843,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Moustache" type="MeshInstance3D" parent="Skeleton3D" unique_id=1853645548]
+[node name="Moustache" type="MeshInstance3D" parent="Skeleton3D" unique_id=1545897178]
 mesh = ExtResource("14_08v6x")
 skin = SubResource("Skin_sj11i")
 skeleton = NodePath("..")
@@ -854,5 +854,5 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1460486059]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1306177105]
 libraries/ = ExtResource("15_xorre")

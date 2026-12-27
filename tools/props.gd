@@ -893,7 +893,7 @@ func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float, y := 
 
 # What the player can carry.
 func items() -> void:
-	for m in [["apple_skin", Color("7d1f17"), 0.4, 0.0], ["amber", Color("d9761a"), 0.1, 0.5], ["bronze", Color("a8763a"), 0.35, 0.0], ["broth", Color("7a4420"), 0.3, 0.0]]:
+	for m in [["apple_skin", Color("7d1f17"), 0.4, 0.0], ["amber", Color("d9761a"), 0.1, 0.5], ["bronze", Color("a8763a"), 0.35, 0.0], ["broth", Color("7a4420"), 0.3, 0.0], ["sap", Color("d99a2b"), 0.15, 0.35]]:
 		var skin := StandardMaterial3D.new()
 		skin.albedo_color = m[1]
 		skin.roughness = m[2]
@@ -919,6 +919,10 @@ func items() -> void:
 	put(stew, fantasy + "Pot_1.gltf", Transform3D.IDENTITY, TRIM)
 	tube(stew, "broth", [Vector3(0, 0.12, 0), Vector3(0, 0.15, 0), Vector3(0, 0.152, 0)], [0.17, 0.17, 0.001], 16)
 	commit("item_stew", stew)
+	var flask := Pile.new()
+	put(flask, fantasy + "Potion_1.gltf", Transform3D.IDENTITY, { "Props": "sap" })
+	tube(flask, "fir_bark", [Vector3(0, 0.118, 0), Vector3(0, 0.15, 0), Vector3(0, 0.151, 0)], [0.025, 0.025, 0.001], 10)
+	commit("item_flask", flask)
 	for pair in [["oil", "Potion_2"], ["letter", "Scroll_1"]]:
 		var pile := Pile.new()
 		put(pile, fantasy + pair[1] + ".gltf", Transform3D.IDENTITY, { "Page": "plaster", "Banner": "trim_cloth", "Furniture": "trim_furniture", "Metal": "trim_metal", "Props": "trim_props" })

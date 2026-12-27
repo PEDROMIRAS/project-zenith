@@ -37,7 +37,7 @@ Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta 
 
 El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada.
 
-En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento: si te golpean antes, no se gasta, pero tampoco hace efecto.
+En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento, y puedes seguir corriendo mientras tanto: si te golpean antes, no se gasta, pero tampoco hace efecto.
 
 En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
 

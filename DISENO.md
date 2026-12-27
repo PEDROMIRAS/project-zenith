@@ -58,7 +58,7 @@ Cada pueblo debe sentirse habitado: oficios a la vista, rutinas y comentarios al
 
 ## Objetos y sueños
 
-- **Consumibles:** manzana, guiso, aceite para la espada y ámbar. Usarlos lleva tiempo, así que no salvan de una pelea mal llevada.
+- **Consumibles:** manzana, guiso, aceite para la espada y ámbar. Usarlos lleva un momento, pero no detiene: se puede andar y correr mientras tanto, y una tecla pulsada durante un golpe o una voltereta espera su turno. Un golpe recibido los interrumpe, así que no salvan de una pelea mal llevada.
 - **Recuerdos:** objetos que cuentan quién era el protagonista. Hay dos en el prado: medio sol de bronce, junto al lago, y una carta de su puño y letra, tras el árbol: «Empieza por Alba. No le digas que lo sabes».
 - **Sueños:** cada noche en una cama devuelve un fragmento del pasado. Hay tres; cada región debería añadir los suyos.
 
@@ -78,7 +78,7 @@ Los enemigos son criaturas corrompidas por las raíces *(propuesta)*. La primera
 - **Conversaciones:** la cámara se acerca a la cara de quien habla, los labios siguen las palabras y cada vecino tiene su expresión (alegre, seria o triste); al sanar el árbol, todos sonríen.
 - **Escenario:** plantas, rocas y suelos sacados de escaneos reales; casas de piedra y entramado de madera; luz cálida de tarde y niebla suave.
 - **Cámara:** baja, sigue al jugador con suavidad y gira con el ratón. En momentos clave enfoca lo importante.
-- **Pantalla:** la vida es una barra continua con su porcentaje, más larga cuanto mayor es la vida máxima; debajo, los tragos. Los objetos que se usan tienen cada uno su tecla, siempre la misma. El minimapa enseña el camino y a quién hay cerca, pero no los objetos escondidos.
+- **Pantalla:** la vida es una barra continua con su porcentaje, más larga cuanto mayor es la vida máxima. El frasco y los objetos que se usan tienen cada uno su tecla, siempre la misma, y su hueco se llena mientras se usan. El minimapa enseña el camino y a quién hay cerca, pero no los objetos escondidos.
 
 ## Combate
 

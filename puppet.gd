@@ -7,6 +7,11 @@ const VOWELS := { "a": [1.0, 0.0], "e": [0.6, 0.0], "i": [0.35, 0.0], "o": [0.55
 const ACCENTS := { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u" }
 const LIPS := "mpbv .,:;…¿?¡!\n"
 const LETTERS_PER_SECOND := 15.0
+# Where the wrist goes to use something, from the joint of the head, and where the elbow points, from the chest.
+const TO_MOUTH := Vector3(0.08, -0.09, 0.2)
+const TO_CHEST := Vector3(0.1, -0.36, 0.34)
+const TO_ELBOW := Vector3(0.7, -0.5, 0.35)
+const IN_FIST := Transform3D(Vector3(-0.876, -0.375, 0.303), Vector3(-0.009, 0.64, 0.768), Vector3(-0.482, 0.67, -0.564), Vector3(0, 0.08, 0.03))
 
 var overlay := ShaderMaterial.new()
 var glowing := false
@@ -16,6 +21,10 @@ var shapes := { open = 0.0, round = 0.0, joy = 0.0, stern = 0.0, sorrow = 0.0 }
 var mood := ""
 var words := ""
 var said := 0.0
+# The left arm when it uses something, made the first time, and what it holds.
+var arm: TwoBoneIK3D
+var wrist: Node3D
+var used: MeshInstance3D
 
 @onready var animation: AnimationPlayer = $AnimationPlayer
 @onready var skeleton: Skeleton3D = $Skeleton3D
@@ -100,6 +109,43 @@ func glow(color: Color) -> void:
 		glowing = color.a > 0.0
 		for mesh in skeleton.find_children("*", "MeshInstance3D", true, false):
 			mesh.material_overlay = overlay if glowing else null
+
+
+# Raises something in the left hand while the rest of the body carries on; with null the hand goes back.
+# To be called every frame.
+func use(thing: Mesh, delta: float, to_mouth := true) -> void:
+	if thing and arm == null:
+		_make_arm()
+	if arm == null:
+		return
+	if thing and used.mesh != thing:
+		used.mesh = thing
+		var bounds := thing.get_aabb()
+		used.transform = IN_FIST.scaled_local(Vector3.ONE * minf(1.0, 0.13 / bounds.get_longest_axis_size())).translated_local(-bounds.get_center())
+		var head := skeleton.get_bone_global_rest(skeleton.find_bone("Head"))
+		wrist.position = head.affine_inverse() * (head.origin + (TO_MOUTH if to_mouth else TO_CHEST))
+	arm.influence = move_toward(arm.influence, 1.0 if thing else 0.0, delta * 7.0)
+	arm.active = arm.influence > 0.0
+	used.visible = arm.influence > 0.3
+
+
+func _make_arm() -> void:
+	arm = TwoBoneIK3D.new()
+	arm.influence = 0.0
+	skeleton.add_child(arm)
+	arm.setting_count = 1
+	arm.set_root_bone_name(0, "upperarm_l")
+	arm.set_middle_bone_name(0, "lowerarm_l")
+	arm.set_end_bone_name(0, "hand_l")
+	wrist = Node3D.new()
+	used = MeshInstance3D.new()
+	var elbow := Node3D.new()
+	var chest := skeleton.get_bone_global_rest(skeleton.find_bone("spine_03"))
+	hold(elbow, "spine_03", chest.affine_inverse() * Transform3D(Basis.IDENTITY, chest.origin + TO_ELBOW))
+	hold(wrist, "Head")
+	arm.set_target_node(0, arm.get_path_to(wrist))
+	arm.set_pole_node(0, arm.get_path_to(elbow))
+	hold(used, "hand_l", IN_FIST)
 
 
 func hold(thing: Node3D, bone: String, where := Transform3D.IDENTITY) -> void:

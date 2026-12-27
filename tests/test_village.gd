@@ -16,6 +16,19 @@ func _initialize() -> void:
 	var neighbours := current_scene.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Villager"))
 	var everyone: bool = neighbours.size() == neighbours[0].PEOPLE.size()
 
+	# Nobody stoops: a body whose back does not turn where the animations expect leans forward.
+	var upright := true
+	for who in ["hero", "alba"] + neighbours[0].PEOPLE.keys():
+		var model: Puppet = load("res://models/%s.tscn" % who).instantiate()
+		root.add_child(model)
+		model.animation.play("idle", 0.0)
+		model.animation.seek(0.5, true)
+		var back: Vector3 = model.skeleton.get_bone_global_pose(model.skeleton.find_bone("neck_01")).origin - model.skeleton.get_bone_global_pose(model.skeleton.find_bone("pelvis")).origin
+		if rad_to_deg(atan2(back.z, back.y)) > 10.0:
+			upright = false
+			print(who, " leans ", rad_to_deg(atan2(back.z, back.y)))
+		model.free()
+
 	# Everyone stands on the ground, and no route crosses a wall or leaves the ground.
 	var terrain: Node = current_scene.get_node("Terrain3D")
 	var grounded := true
@@ -82,7 +95,7 @@ func _initialize() -> void:
 	for one in neighbours:
 		changes = changes and not one.person.after.is_empty() and not one.person.after_barks.is_empty()
 
-	var checks := { everyone = everyone, grounded = grounded, clear = clear, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
+	var checks := { everyone = everyone, upright = upright, grounded = grounded, clear = clear, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
 	print(checks)
 	quit(0 if checks.values().all(func(ok: bool) -> bool: return ok) else 1)
 

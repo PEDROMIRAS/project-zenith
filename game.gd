@@ -27,8 +27,8 @@ const ITEMS := {
 	medallion = { title = "Medio sol de bronce", effect = "Un recuerdo", keepsake = true, text = "Partido por la mitad con un solo golpe. Encaja en tu palma como si la conociera.", size = 1.4 },
 	letter = { title = "Carta sin firma", effect = "Un recuerdo", keepsake = true, text = "«Si lees esto, es que has vuelto a olvidar. Empieza por Alba. No le digas que lo sabes.» La letra es tuya.", size = 2.0 },
 }
-# The items used with the keys 1 to 4, in that order.
-const QUICK := ["apple", "stew", "oil", "amber"]
+# What has a key of its own, in the order of the screen, and its action.
+const QUICK := { flask = "drink", apple = "quick_1", stew = "quick_2", oil = "quick_3", amber = "quick_4" }
 const DREAMS := [
 	["Un bosque de oro. Tienes las manos hundidas en la corteza, y no duele.", "Una voz sin boca dice tu nombre. Al despertar solo recuerdas que lo decía con cariño."],
 	["Cinco figuras de pie ante un altar vacío. Una eres tú. Nadie reza.", "«Si dejáis de nombrarme —dice el altar—, tendré que comer otra cosa.»"],

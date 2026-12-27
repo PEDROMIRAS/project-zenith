@@ -19,7 +19,11 @@ const DODGE_TIME := 0.42
 const DODGE_COOLDOWN := 0.7
 const MERCY_TIME := 0.8
 const STAGGER_TIME := 0.32
-const DRINK_TIME := 0.85
+const DRINK_TIME := 0.6
+# How fast one walks while using something.
+const DRINK_PACE := 0.75
+# A key pressed in the middle of a blow, a roll or another drink waits this long for its turn.
+const MEMORY := 0.6
 const DRINK_HEALS := 3
 const OIL_TIME := 60.0
 # The sword goes to the back when nothing has threatened for this long.
@@ -36,8 +40,10 @@ var dodge_cooldown := 0.0
 var mercy := 0.0
 var stagger := 0.0
 var drink := 0.0
-# The item being used, or empty for the flask.
+# The item being used, and the one that waits.
 var dose := ""
+var wish := ""
+var wish_time := 0.0
 var oil := 0.0
 var armed := 0.0
 # The blow being given, as one of COMBO, and the second of its clip.
@@ -97,6 +103,11 @@ func _physics_process(delta: float) -> void:
 	stagger -= delta
 	armed -= delta
 	since_swing += delta
+	wish_time -= delta
+	for item: String in Game.QUICK:
+		if Input.is_action_just_pressed(Game.QUICK[item]):
+			wish = item
+			wish_time = MEMORY
 	if oil > 0.0:
 		oil -= delta
 		if oil <= 0.0:
@@ -110,17 +121,14 @@ func _physics_process(delta: float) -> void:
 		elif not swing.is_empty():
 			_swing(direction, delta)
 		elif drink > 0.0:
-			_drink(delta)
+			_drink(direction, delta)
+		elif wish_time > 0.0:
+			wish_time = 0.0
+			use(wish)
 		elif Input.is_action_pressed("attack"):
 			attack(direction)
-		elif Input.is_action_just_pressed("drink"):
-			_open_flask()
-		else:
-			if direction != Vector3.ZERO:
-				facing = direction.normalized()
-			for i in Game.QUICK.size():
-				if Input.is_action_just_pressed("quick_%d" % (i + 1)):
-					use(Game.QUICK[i])
+		elif direction != Vector3.ZERO:
+			facing = direction.normalized()
 
 	var motion := direction * SPEED
 	if dodge > 0.0:
@@ -130,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	elif not swing.is_empty():
 		motion = facing * swing.lunge if not struck and not _touching() else Vector3.ZERO
 	elif drink > 0.0:
-		motion *= 0.35
+		motion *= DRINK_PACE
 	_slide(motion, delta)
 	_animate(delta)
 
@@ -170,7 +178,7 @@ func _swing(direction: Vector3, delta: float) -> void:
 		var recovery: String = swing.recovery
 		swing = {}
 		since_swing = 0.0
-		if queued or Input.is_action_pressed("attack"):
+		if wish_time <= 0.0 and (queued or Input.is_action_pressed("attack")):
 			attack(direction)
 		elif direction == Vector3.ZERO and recovery:
 			model.act(recovery, 1.4)
@@ -221,52 +229,51 @@ func _roll(direction: Vector3) -> void:
 	Sound.play("roll")
 
 
-func _open_flask() -> void:
-	if flasks <= 0:
-		UI.toast("No te quedan tragos. Descansa junto a Alba.")
-	elif health < Game.max_health():
-		_begin_dose("")
-
-
-# Using something from the bag takes as long as a drink, and a blow interrupts it the same way.
+# The flask or something from the bag. It takes a moment without stopping the legs, and a blow or a roll interrupts it.
 func use(item: String) -> void:
 	if health <= 0:
 		return
-	if not Game.items.has(item):
+	if item == "flask" and flasks <= 0:
+		UI.toast("No te quedan tragos. Descansa junto a Alba.")
+	elif item != "flask" and not Game.items.has(item):
 		UI.toast("No llevas «%s»" % Game.ITEMS[item].title)
-		return
-	if Game.ITEMS[item].has("heals") and health >= Game.max_health():
+	elif _heals(item) and health >= Game.max_health():
 		UI.toast("No tienes heridas que curar")
-		return
-	_begin_dose(item)
+	else:
+		dose = item
+		swing = {}
+		queued = false
+		drink = DRINK_TIME
+		Sound.play("drink")
 
 
-func _begin_dose(item: String) -> void:
-	dose = item
-	swing = {}
-	drink = DRINK_TIME
-	model.act("drink", 1.33 / DRINK_TIME)
-	Sound.play("drink")
+func _heals(item: String) -> int:
+	return DRINK_HEALS if item == "flask" else Game.ITEMS[item].get("heals", 0)
 
 
 # The healing comes at the end: a blow before that wastes the moment but not the flask.
-func _drink(delta: float) -> void:
+func _drink(direction: Vector3, delta: float) -> void:
 	drink -= delta
-	if drink <= 0.0:
-		var heals := DRINK_HEALS
-		if dose == "":
-			flasks -= 1
-		elif Game.spend_item(dose):
-			heals = Game.ITEMS[dose].get("heals", 0)
-			Game.light += Game.ITEMS[dose].get("light", 0)
-			if dose == "oil":
-				oil = OIL_TIME
-				armed = ARMED_TIME
-		else:
-			return
-		health = mini(health + heals, Game.max_health())
-		Sound.play("heal")
-		Game.sparks(global_position + Vector3.UP, Color("ffc860"), 24, 3.0)
+	if direction != Vector3.ZERO:
+		facing = direction.normalized()
+	if Input.is_action_just_pressed("attack"):
+		queued = true
+	if drink > 0.0:
+		return
+	if dose == "flask":
+		flasks -= 1
+	elif Game.spend_item(dose):
+		Game.light += Game.ITEMS[dose].get("light", 0)
+		if dose == "oil":
+			oil = OIL_TIME
+			armed = ARMED_TIME
+	else:
+		return
+	health = mini(health + _heals(dose), Game.max_health())
+	Sound.play("heal")
+	Game.sparks(global_position + Vector3.UP, Color("ffc860"), 24, 3.0)
+	if queued:
+		attack(direction)
 
 
 func take_damage(amount: int, from := Vector3.INF) -> void:
@@ -300,7 +307,12 @@ func _animate(delta: float) -> void:
 	sheathed.visible = not sword.visible
 	$Trail.cutting = not swing.is_empty() and swing_time < swing.hit + 0.16
 	model.glow(Color(1, 0.3, 0.25, 0.55 * clampf(stagger / STAGGER_TIME, 0.0, 1.0)))
-	if dodge > 0.0 or stagger > 0.0 or drink > 0.0 or not swing.is_empty():
+	if drink > 0.0:
+		# Only what heals goes to the mouth.
+		model.use(load("res://props/meshes/item_%s.res" % dose), delta, _heals(dose) > 0)
+	else:
+		model.use(null, delta)
+	if dodge > 0.0 or stagger > 0.0 or not swing.is_empty():
 		return
 	var pace := Vector2(velocity.x, velocity.z).length()
 	if pace > 0.4:

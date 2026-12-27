@@ -34,6 +34,30 @@ func _initialize() -> void:
 	game.items = { stew = 1, oil = 1 }
 	await _press("quick_3")
 	var each_its_own: bool = player.oil > 0.0 and game.items == { stew = 1 }
+
+	# One can run while using something, which goes from the hand to the mouth.
+	player.health = 1
+	game.items = { apple = 3 }
+	player.position = Vector3(0, 0, 22)
+	var start := player.position
+	Input.action_press("move_right")
+	Input.action_press("quick_1")
+	await _frames(24)
+	Input.action_release("quick_1")
+	var runs: bool = player.drink > 0.0 and player.position.distance_to(start) > 1.0 and player.model.animation.assigned_animation == "sprint"
+	var skull: Skeleton3D = player.model.skeleton
+	var head := skull.global_transform * skull.get_bone_global_pose(skull.find_bone("Head")).origin
+	var lifts: bool = player.model.used.visible and player.model.used.global_position.distance_to(head) < 0.3
+	Input.action_release("move_right")
+	await _frames(40)
+	# Pressed during a roll or a blow, it waits for its end.
+	var waits: bool = player.health == 2
+	for clumsy: Callable in [player._roll.bind(Vector3.RIGHT), player.attack]:
+		clumsy.call()
+		await _press("quick_1")
+		await _frames(30)
+	waits = waits and player.health == 4 and game.items.is_empty() and not player.model.used.visible
+
 	var told: bool = game.effect("apple") == "Cura un 20 % de la vida"
 
 	# Whatever the camera looks at is above the centre of the map.
@@ -55,7 +79,7 @@ func _initialize() -> void:
 
 	var results := {
 		full = full, trails = trails, hurt = hurt, longer = longer, ate = ate, needs_one = needs_one, each_its_own = each_its_own,
-		told = told, ahead = ahead, guides = guides, true_size = true_size, hides_inside = hides_inside,
+		runs = runs, lifts = lifts, waits = waits, told = told, ahead = ahead, guides = guides, true_size = true_size, hides_inside = hides_inside,
 	}
 	print(results)
 	quit(1 if false in results.values() else 0)
