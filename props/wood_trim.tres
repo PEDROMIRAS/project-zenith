@@ -1,14 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/wood_trim.webp" id="1_kxkqj"]
-[ext_resource type="Texture2D" path="res://props/textures/wood_trim_normal.webp" id="2_h71k1"]
+[ext_resource type="Texture2D" path="res://props/textures/wood_trim.webp" id="1_h71k1"]
+[ext_resource type="Texture2D" path="res://props/textures/wood_trim_normal.webp" id="2_21xam"]
+[ext_resource type="Texture2D" path="res://props/textures/wood_trim_rough.webp" id="3_1g0kr"]
 
 [resource]
-albedo_color = Color(0.62, 0.56, 0.52, 1)
-albedo_texture = ExtResource("1_kxkqj")
-roughness = 0.9
+albedo_texture = ExtResource("1_h71k1")
+roughness_texture = ExtResource("3_1g0kr")
 normal_enabled = true
-normal_texture = ExtResource("2_h71k1")
+normal_texture = ExtResource("2_21xam")
 distance_fade_mode = 2
 distance_fade_min_distance = 0.6
 distance_fade_max_distance = 3.2

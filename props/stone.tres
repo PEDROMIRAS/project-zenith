@@ -1,14 +1,15 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/stone.webp" id="1_v8euf"]
-[ext_resource type="Texture2D" path="res://props/textures/stone_normal.webp" id="2_m8t6h"]
+[ext_resource type="Texture2D" path="res://props/textures/stone.webp" id="1_m8t6h"]
+[ext_resource type="Texture2D" path="res://props/textures/stone_normal.webp" id="2_wuq0y"]
+[ext_resource type="Texture2D" path="res://props/textures/stone_rough.webp" id="3_rg1jd"]
 
 [resource]
 albedo_color = Color(0.66, 0.74, 0.76, 1)
-albedo_texture = ExtResource("1_v8euf")
-roughness = 0.95
+albedo_texture = ExtResource("1_m8t6h")
+roughness_texture = ExtResource("3_rg1jd")
 normal_enabled = true
-normal_texture = ExtResource("2_m8t6h")
+normal_texture = ExtResource("2_wuq0y")
 uv1_scale = Vector3(0.33, 0.33, 0.33)
 uv1_triplanar = true
 uv1_world_triplanar = true

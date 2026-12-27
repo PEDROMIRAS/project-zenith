@@ -1,13 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/brick.webp" id="1_h4205"]
-[ext_resource type="Texture2D" path="res://props/textures/brick_normal.webp" id="2_4gfr2"]
+[ext_resource type="Texture2D" path="res://props/textures/brick.webp" id="1_4gfr2"]
+[ext_resource type="Texture2D" path="res://props/textures/brick_normal.webp" id="2_5pwbt"]
+[ext_resource type="Texture2D" path="res://props/textures/brick_rough.webp" id="3_a7ib2"]
 
 [resource]
-albedo_texture = ExtResource("1_h4205")
-roughness = 0.9
+albedo_texture = ExtResource("1_4gfr2")
+roughness_texture = ExtResource("3_a7ib2")
 normal_enabled = true
-normal_texture = ExtResource("2_4gfr2")
+normal_texture = ExtResource("2_5pwbt")
 distance_fade_mode = 2
 distance_fade_min_distance = 0.6
 distance_fade_max_distance = 3.2

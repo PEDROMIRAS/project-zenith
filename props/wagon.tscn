@@ -5,11 +5,11 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_wv402"]
 size = Vector3(1.9514084, 1.5291971, 4.0240164)
 
-[node name="Wagon" type="StaticBody3D" unique_id=1118307245]
+[node name="Wagon" type="StaticBody3D" unique_id=1273255591]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1107751754]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1880639377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0036549568, 0.7677284, -1.1384239)
 shape = SubResource("BoxShape3D_wv402")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1839507851]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2060190681]
 mesh = ExtResource("1_ftukf")

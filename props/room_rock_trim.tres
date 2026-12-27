@@ -1,12 +1,13 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/rock_trim.webp" id="1_8raig"]
-[ext_resource type="Texture2D" path="res://props/textures/rock_trim_normal.webp" id="2_bb4yr"]
+[ext_resource type="Texture2D" path="res://props/textures/rock_trim.webp" id="1_bb4yr"]
+[ext_resource type="Texture2D" path="res://props/textures/rock_trim_normal.webp" id="2_un021"]
+[ext_resource type="Texture2D" path="res://props/textures/rock_trim_rough.webp" id="3_o3utp"]
 
 [resource]
-albedo_texture = ExtResource("1_8raig")
-roughness = 0.9
+albedo_texture = ExtResource("1_bb4yr")
+roughness_texture = ExtResource("3_o3utp")
 normal_enabled = true
-normal_texture = ExtResource("2_bb4yr")
+normal_texture = ExtResource("2_un021")
 distance_fade_min_distance = 0.6
 distance_fade_max_distance = 3.2

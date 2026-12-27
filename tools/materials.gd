@@ -12,7 +12,7 @@ func _initialize() -> void:
 		cloth("trim_" + kind, "trim_" + kind)
 	# The bronze of the pack, turned to steel by lowering its colour.
 	var steel: ORMMaterial3D = load("res://models/materials/trim_props.tres").duplicate()
-	steel.albedo_color = Color(0.78, 0.86, 1.0)
+	steel.albedo_color = Color(0.86, 0.89, 0.93)
 	save(steel, "steel")
 	for sex in ["male", "female"]:
 		for tone in { "": "ffffff", "_tan": "d9b08c", "_dark": "9a6a4c" }:

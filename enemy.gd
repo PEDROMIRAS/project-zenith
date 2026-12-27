@@ -108,6 +108,7 @@ func _die() -> void:
 	model.glow(Color.TRANSPARENT)
 	model.act("death", 1.5)
 	Sound.play("die", global_position)
+	Sound.play("crack", global_position)
 	Game.sparks(global_position + Vector3.UP, Color("b060ff"), 30, 5.0)
 	var orb: Node3D = preload("res://light_orb.tscn").instantiate()
 	orb.amount = LIGHT

@@ -1,13 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/planks.webp" id="1_ee345"]
-[ext_resource type="Texture2D" path="res://props/textures/planks_normal.webp" id="2_uox4n"]
+[ext_resource type="Texture2D" path="res://props/textures/planks.webp" id="1_uox4n"]
+[ext_resource type="Texture2D" path="res://props/textures/planks_normal.webp" id="2_7p3ik"]
+[ext_resource type="Texture2D" path="res://props/textures/planks_rough.webp" id="3_42cd0"]
 
 [resource]
-albedo_texture = ExtResource("1_ee345")
-roughness = 0.95
+albedo_texture = ExtResource("1_uox4n")
+roughness_texture = ExtResource("3_42cd0")
 normal_enabled = true
-normal_texture = ExtResource("2_uox4n")
+normal_texture = ExtResource("2_7p3ik")
 uv1_scale = Vector3(0.6, 0.6, 0.6)
 uv1_triplanar = true
 uv1_world_triplanar = true

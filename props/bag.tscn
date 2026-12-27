@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/bag.res" id="1_igkcj"]
 
-[node name="Bag" type="StaticBody3D" unique_id=1243386524]
+[node name="Bag" type="StaticBody3D" unique_id=236456709]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=651501036]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=348823439]
 mesh = ExtResource("1_igkcj")

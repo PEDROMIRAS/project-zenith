@@ -12,7 +12,7 @@ func invitation() -> String:
 
 
 func interact() -> void:
-	Sound.play("wood", global_position, 0.7)
+	Sound.play("door", global_position)
 	UI.passage(func() -> void:
 		var player: CharacterBody3D = get_tree().get_first_node_in_group("player")
 		player.position = target

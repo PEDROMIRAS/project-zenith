@@ -1,14 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/plaster.webp" id="1_c6qs6"]
-[ext_resource type="Texture2D" path="res://props/textures/plaster_normal.webp" id="2_ui6g5"]
+[ext_resource type="Texture2D" path="res://props/textures/plaster.webp" id="1_ui6g5"]
+[ext_resource type="Texture2D" path="res://props/textures/plaster_normal.webp" id="2_c7ls2"]
+[ext_resource type="Texture2D" path="res://props/textures/plaster_rough.webp" id="3_yy70y"]
 
 [resource]
-albedo_color = Color(0.9, 0.86, 0.78, 1)
-albedo_texture = ExtResource("1_c6qs6")
-roughness = 0.95
+albedo_texture = ExtResource("1_ui6g5")
+roughness_texture = ExtResource("3_yy70y")
 normal_enabled = true
-normal_texture = ExtResource("2_ui6g5")
+normal_texture = ExtResource("2_c7ls2")
 distance_fade_mode = 2
 distance_fade_min_distance = 0.6
 distance_fade_max_distance = 3.2

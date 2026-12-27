@@ -5,14 +5,14 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_k05sb"]
 size = Vector3(6.5, 10, 6.5)
 
-[node name="HouseTall" type="StaticBody3D" unique_id=2038846103]
+[node name="HouseTall" type="StaticBody3D" unique_id=1313862040]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1729261236]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=280275635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("BoxShape3D_k05sb")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1207386153]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1480662406]
 mesh = ExtResource("1_4arap")
 
-[node name="Smoke" type="Marker3D" parent="." unique_id=1943856927]
+[node name="Smoke" type="Marker3D" parent="." unique_id=622406297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 10.3, -1.35)

@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://models/textures/trim_props_orm.webp" id="3_foimh"]
 
 [resource]
-albedo_color = Color(0.78, 0.86, 1, 1)
+albedo_color = Color(0.86, 0.89, 0.93, 1)
 albedo_texture = ExtResource("1_8f3be")
 orm_texture = ExtResource("3_foimh")
 normal_enabled = true

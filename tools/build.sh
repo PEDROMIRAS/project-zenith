@@ -3,7 +3,11 @@
 # PACKS=folder SOUNDS=folder CARDS=folder GODOT=godot BLENDER=blender tools/build.sh
 set -e
 "$GODOT" --headless --path . --script tools/textures.gd
-"$GODOT" --headless --path . --script tools/sounds.gd
+mkdir -p props/textures
+for job in houses furniture clothes; do
+	"$BLENDER" -b --python-exit-code 1 -P tools/scans.py -- "$PACKS" "$PWD" $job
+done
+"$BLENDER" -b --python-exit-code 1 -P tools/sounds.py -- "$SOUNDS" "$PWD/sounds"
 "$GODOT" --headless --path . --import
 # Textures seen in 3D: compressed on the GPU and with mipmaps.
 sed -i 's/^compress\/mode=.*/compress\/mode=2/; s/^mipmaps\/generate=.*/mipmaps\/generate=true/; s/^detect_3d\/compress_to=.*/detect_3d\/compress_to=0/' models/textures/*.import

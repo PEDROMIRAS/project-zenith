@@ -5,11 +5,11 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_h4owi"]
 size = Vector3(0.8422586, 0.93092793, 0.9082933)
 
-[node name="Crate" type="StaticBody3D" unique_id=1534840270]
+[node name="Crate" type="StaticBody3D" unique_id=471009723]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=292748881]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=2009507148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0047155023, 0.41303238, 0)
 shape = SubResource("BoxShape3D_h4owi")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=862307433]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=736366795]
 mesh = ExtResource("1_pt5st")

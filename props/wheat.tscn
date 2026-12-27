@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/wheat.res" id="1_3drya"]
 
-[node name="Wheat" type="Node3D" unique_id=711244031]
+[node name="Wheat" type="Node3D" unique_id=355909325]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=759540190]
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1278554307]
 mesh = ExtResource("1_3drya")

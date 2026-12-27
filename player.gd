@@ -300,9 +300,17 @@ func _animate(delta: float) -> void:
 		walked += pace * delta
 		if walked > STRIDE * (1.0 if running else 0.4) and is_on_floor():
 			walked = 0.0
-			Sound.play("step")
+			Sound.play("step_" + _ground())
 	elif not model.animation.is_playing() or not model.animation.assigned_animation.ends_with("_end"):
 		model.loop("guard" if armed > 0.0 else "idle", 1.0, 0.25)
+
+
+# What is under the feet: boards in the tavern, earth on the terrain and stone on anything built.
+func _ground() -> String:
+	if global_position.y < Game.UNDERGROUND:
+		return "wood"
+	var floor_hit := get_last_slide_collision()
+	return "stone" if floor_hit and not floor_hit.get_collider() is Terrain3D else "earth"
 
 
 func _flat(vector: Vector3) -> Vector3:

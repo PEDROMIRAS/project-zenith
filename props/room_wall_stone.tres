@@ -1,13 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/wall_stone.webp" id="1_bbvni"]
-[ext_resource type="Texture2D" path="res://props/textures/wall_stone_normal.webp" id="2_ecbwl"]
+[ext_resource type="Texture2D" path="res://props/textures/wall_stone.webp" id="1_ecbwl"]
+[ext_resource type="Texture2D" path="res://props/textures/wall_stone_normal.webp" id="2_a1k7u"]
+[ext_resource type="Texture2D" path="res://props/textures/wall_stone_rough.webp" id="3_wjw2s"]
 
 [resource]
-albedo_texture = ExtResource("1_bbvni")
-roughness = 0.95
+albedo_texture = ExtResource("1_ecbwl")
+roughness_texture = ExtResource("3_wjw2s")
 normal_enabled = true
-normal_texture = ExtResource("2_ecbwl")
+normal_texture = ExtResource("2_a1k7u")
 uv1_scale = Vector3(0.4, 0.4, 0.4)
 uv1_triplanar = true
 uv1_world_triplanar = true

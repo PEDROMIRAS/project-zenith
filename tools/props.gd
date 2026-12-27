@@ -43,10 +43,7 @@ func textures() -> void:
 		var source: String = packs + "ph/" + walls[n]
 		shrink(source + "_diff.jpg", n, 1024)
 		shrink(source + "_nor.jpg", n + "_normal", 1024)
-	for n in ["Plaster", "WoodTrim", "RoundTiles", "UnevenBrick", "RockTrim", "Brick"]:
-		shrink(village + "T_%s_BaseColor.png" % n, n.to_snake_case(), 1024)
-		shrink(village + "T_%s_Normal.png" % n, n.to_snake_case() + "_normal", 1024)
-	shrink(village + "T_MetalOrnaments_BaseColor.png", "ornaments", 512)
+		shrink(source + "_rough.jpg", n + "_rough", 1024)
 	shrink(village + "T_VineLeaf_png.png", "vine", 512)
 	var scans := {
 		island_wood = "island_tree_02/textures/island_tree_02", island_twigs = "island_tree_02/textures/island_tree_02_branches",
@@ -101,6 +98,9 @@ func pbr(n: String, map: String, roughness := 0.9, tint := Color.WHITE) -> Stand
 	if ResourceLoader.exists("res://props/textures/%s_normal.webp" % map):
 		m.normal_enabled = true
 		m.normal_texture = texture(map + "_normal")
+	if ResourceLoader.exists("res://props/textures/%s_rough.webp" % map):
+		m.roughness = 1.0
+		m.roughness_texture = texture(map + "_rough")
 	return keep(n, m)
 
 
@@ -138,10 +138,9 @@ func leaf_mat(n: String, map: String, tint := Color.WHITE, brightness := 1.0, gl
 func materials() -> void:
 	for n in ["uneven_brick", "rock_trim", "brick", "island_wood", "island_twigs", "leaf_wood", "leaf_twigs", "rock", "stump", "log", "fire_pit", "lantern"]:
 		pbr(n, n)
-	pbr("wood_trim", "wood_trim", 0.9, Color(0.62, 0.56, 0.52))
-	pbr("round_tiles", "round_tiles", 0.95, Color(0.5, 0.5, 0.49))
-	pbr("plaster", "plaster", 0.95, Color(0.9, 0.86, 0.78))
-	pbr("ornaments", "ornaments", 0.6, Color(0.4, 0.38, 0.36)).metallic = 0.5
+	for n in ["wood_trim", "round_tiles", "plaster"]:
+		pbr(n, n)
+	pbr("ornaments", "ornaments").metallic = 0.6
 	pbr("light_wood", "island_wood", 0.8, Color(1.25, 1.2, 1.1))
 	pbr("light_twigs", "island_twigs", 0.8, Color(1.25, 1.2, 1.1))
 	block_mat("stone", "stone", 0.33, Color(0.66, 0.74, 0.76))
@@ -783,12 +782,12 @@ func tavern_inside() -> void:
 	for i in 24:
 		box(pile, "planks", Vector3(16.4, 0.12, 0.33), Vector3(-2, -0.06 + rng.randf_range(-0.004, 0.004), -4.0 + i * 0.345))
 	for i in 24:
-		box(pile, "planks", Vector3(16.4, 0.08, 0.34), Vector3(-2, 3.14, -4.0 + i * 0.345))
+		box(pile, "planks", Vector3(16.4, 0.08, 0.34), Vector3(-2, 4.64, -4.0 + i * 0.345))
 	# Behind the joints of the boards.
-	for y in [-0.17, 3.24]:
+	for y in [-0.17, 4.74]:
 		box(pile, "planks", Vector3(17, 0.1, 8.8), Vector3(-2, y, 0))
 	for i in 9:
-		box(pile, "planks", Vector3(0.24, 0.26, 8.2), Vector3(-10 + i * 2, 2.98, 0))
+		box(pile, "planks", Vector3(0.24, 0.26, 8.2), Vector3(-10 + i * 2, 4.48, 0))
 	for i in 8:
 		var x := -9.0 + i * 2
 		var window := i in [0, 3, 6]
@@ -806,8 +805,20 @@ func tavern_inside() -> void:
 			kit(pile, "DoorFrame_Flat_WoodDark", -6, 0, z, 90)
 		else:
 			inner_wall(pile, "Straight", -6, z, 90)
+	# A second row of walls, cut by the ceiling, and the beam that hides the joint.
+	for i in 8:
+		inner_wall(pile, "Straight", -9.0 + i * 2, -4, 0, 3)
+		inner_wall(pile, "Straight", -9.0 + i * 2, 4, 180, 3)
+	for i in 4:
+		kit(pile, "Wall_UnevenBrick_Straight", 6, 3, -3.0 + i * 2, -90)
+		inner_wall(pile, "Straight", -10, -3.0 + i * 2, 90, 3)
+		inner_wall(pile, "Straight", -6, -3.0 + i * 2, 90, 3)
+	for z in [-4, 4]:
+		box(pile, "planks", Vector3(16.4, 0.22, 0.3), Vector3(-2, 3.0, z))
+	for x in [-10, -6, 6]:
+		box(pile, "planks", Vector3(0.36, 0.22, 8.2), Vector3(x, 3.0, 0))
 	# Hearth on the right.
-	for part in [[Vector3(0.9, 1.3, 0.4), Vector3(5.5, 0.65, -2.1)], [Vector3(0.9, 1.3, 0.4), Vector3(5.5, 0.65, 0.1)], [Vector3(1.0, 0.35, 2.7), Vector3(5.45, 1.45, -1)], [Vector3(0.8, 1.6, 2.0), Vector3(5.6, 2.4, -1)], [Vector3(1.3, 0.14, 2.6), Vector3(5.3, 0.05, -1)]]:
+	for part in [[Vector3(0.9, 1.3, 0.4), Vector3(5.5, 0.65, -2.1)], [Vector3(0.9, 1.3, 0.4), Vector3(5.5, 0.65, 0.1)], [Vector3(1.0, 0.35, 2.7), Vector3(5.45, 1.45, -1)], [Vector3(0.8, 3.1, 2.0), Vector3(5.6, 3.15, -1)], [Vector3(1.3, 0.14, 2.6), Vector3(5.3, 0.05, -1)]]:
 		box(pile, "wall_stone", part[0], part[1])
 	for i in 4:
 		tube(pile, "fir_bark", [Vector3(5.5, 0.2 + i * 0.05, -1.5 + i * 0.1), Vector3(5.4 + i * 0.05, 0.22 + i * 0.05, -0.5 - i * 0.12)], [0.08, 0.07], 7)
@@ -828,7 +839,7 @@ func tavern_inside() -> void:
 		["Shelf_Small_Bottles", -1.2, 1.5, -3.75, 0], ["Shelf_Simple", -4.6, 1.5, -3.75, 0], ["Barrel_Holder", -4.6, 0, -3.5, 0], ["Barrel_Holder", 0.4, 0, -3.5, 0], ["Cauldron", 3.4, 0, -3.3, 20],
 		["Mug", -4.4, 1.1, -2.0, 40], ["Mug", -4.1, 1.1, -2.2, 160], ["Mug", -1.3, 1.1, -1.95, 220], ["Bottle_1", -1.0, 1.1, -2.2, 0], ["CandleStick_Triple", -2.0, 1.1, -2.2, 10],
 		["Table_Large", 3.4, 0, 1.9, 0], ["Table_Large", -3.4, 0, 1.6, 0], ["Bench", 3.4, 0, 0.85, 0], ["Bench", 3.4, 0, 2.95, 180], ["Bench", -3.4, 0, 0.55, 0], ["Bench", -3.4, 0, 2.65, 180], ["Bench", 3.6, 0, -1.2, 90],
-		["Chandelier", 0, 3.0, 0.4, 0], ["Bed_Twin1", -8.9, 0, -2.65, 0], ["Nightstand_Shelf", -7.55, 0, -3.7, 0], ["Chest_Wood", -8.9, 0, 3.4, 180], ["Bookcase_2", -9.72, 0, 1.3, 90], ["Peg_Rack", -7.2, 1.7, 3.86, 180], ["Shield_Wooden", 5.15, 2.3, -1, -90],
+		["Chandelier", 0, 4.5, 0.4, 0], ["Bed_Twin1", -8.9, 0, -2.65, 0], ["Nightstand_Shelf", -7.55, 0, -3.7, 0], ["Chest_Wood", -8.9, 0, 3.4, 180], ["Bookcase_2", -9.72, 0, 1.3, 90], ["Peg_Rack", -7.2, 1.7, 3.86, 180], ["Shield_Wooden", 5.15, 2.3, -1, -90],
 		["Barrel", 5.3, 0, 3.4, 0], ["Barrel", 4.6, 0, 3.6, 50], ["Bag", 5.4, 0, -3.4, 10],
 	]
 	var top := scan(fantasy + "Table_Large.gltf").map(func(part: Array) -> float: return (part[3] * part[0].get_aabb()).end.y).max() as float
@@ -843,25 +854,25 @@ func tavern_inside() -> void:
 	seen(b, room, "Room")
 	seen(b, commit("tavern_inside", pile))
 	for s in [
-		[Vector3(17, 1, 9), Vector3(-2, -0.5, 0)], [Vector3(17, 1, 9), Vector3(-2, 3.55, 0)],
-		[Vector3(17, 4, 0.5), Vector3(-2, 1.5, -4.2)], [Vector3(17, 4, 0.5), Vector3(-2, 1.5, 4.2)], [Vector3(0.5, 4, 9), Vector3(6.2, 1.5, 0)], [Vector3(0.5, 4, 9), Vector3(-10.2, 1.5, 0)],
-		[Vector3(0.3, 4, 4.4), Vector3(-6, 1.5, -1.8)], [Vector3(0.3, 4, 2.4), Vector3(-6, 1.5, 2.8)],
-		[Vector3(1.2, 3, 2.8), Vector3(5.5, 1.5, -1)], [Vector3(4.9, 1.1, 0.75), Vector3(-2.9, 0.55, -2.1)], [Vector3(5.6, 1.1, 2.0), Vector3(-3.2, 0.55, -3.2)],
+		[Vector3(17, 1, 9), Vector3(-2, -0.5, 0)], [Vector3(17, 1, 9), Vector3(-2, 5.05, 0)],
+		[Vector3(17, 6, 0.5), Vector3(-2, 2.5, -4.2)], [Vector3(17, 6, 0.5), Vector3(-2, 2.5, 4.2)], [Vector3(0.5, 6, 9), Vector3(6.2, 2.5, 0)], [Vector3(0.5, 6, 9), Vector3(-10.2, 2.5, 0)],
+		[Vector3(0.3, 6, 4.4), Vector3(-6, 2.5, -1.8)], [Vector3(0.3, 6, 2.4), Vector3(-6, 2.5, 2.8)],
+		[Vector3(1.2, 5, 2.8), Vector3(5.5, 2.5, -1)], [Vector3(4.9, 1.1, 0.75), Vector3(-2.9, 0.55, -2.1)], [Vector3(5.6, 1.1, 2.0), Vector3(-3.2, 0.55, -3.2)],
 		[Vector3(2.2, 0.9, 1.1), Vector3(3.4, 0.45, 1.9)], [Vector3(2.2, 0.9, 1.1), Vector3(-3.4, 0.45, 1.6)], [Vector3(1.9, 0.8, 2.4), Vector3(-8.9, 0.4, -2.65)], [Vector3(1.8, 1.0, 0.9), Vector3(5.1, 0.5, 3.5)],
 	]:
 		shape(b, block(s[0]), s[1])
-	for l in [[Vector3(0, 2.2, 0.4), 1.6, 9.0], [Vector3(-2, 1.7, -2.4), 0.7, 5.0], [Vector3(-7.7, 1.5, -2.9), 1.1, 6.0], [Vector3(-3.4, 1.4, 1.6), 0.5, 4.0], [Vector3(3.4, 1.4, 1.9), 0.5, 4.0]]:
+	for l in [[Vector3(0, 3.0, 0.4), 2.2, 11.0], [Vector3(-2, 1.7, -2.4), 0.7, 5.0], [Vector3(-7.7, 1.5, -2.9), 1.1, 6.0], [Vector3(-3.4, 1.4, 1.6), 0.5, 4.0], [Vector3(3.4, 1.4, 1.9), 0.5, 4.0]]:
 		var light := OmniLight3D.new()
 		light.light_color = Color("ffb469")
 		light.position = l[0]
 		light.light_energy = l[1]
 		light.omni_range = l[2]
-		light.shadow_enabled = l[2] == 9.0
+		light.shadow_enabled = l[2] == 11.0
 		add(b, light, "Light%d" % b.get_child_count())
 	# Without this the open sky would light the room.
 	var air := ReflectionProbe.new()
-	air.size = Vector3(17, 4, 9)
-	air.position = Vector3(-2, 1.5, 0)
+	air.size = Vector3(17, 5.6, 9)
+	air.position = Vector3(-2, 2.2, 0)
 	air.interior = true
 	air.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 	air.ambient_color = Color("6b5140")
@@ -871,8 +882,8 @@ func tavern_inside() -> void:
 	save(b, "tavern_inside")
 
 
-func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float) -> void:
-	kit(pile, "Wall_Plaster_" + kind, x, 0, z, turn)
+func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float, y := 0.0) -> void:
+	kit(pile, "Wall_Plaster_" + kind, x, y, z, turn)
 	if kind.begins_with("Window"):
 		kit(pile, "Window_Wide_Flat1", x, 0, z, turn)
 		box(pile, "glass", Vector3(1.5, 1.6, 0.02), Vector3(x, 1.7, z) + Vector3(0, 0, -0.12).rotated(Vector3.UP, deg_to_rad(turn)), Vector3(0, turn, 0))

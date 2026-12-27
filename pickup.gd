@@ -27,6 +27,6 @@ func interact() -> void:
 	Game.add_item(item)
 	if id:
 		Game.taken.append(id)
-	Sound.play("light")
+	Sound.play("pickup")
 	UI.toast("%s   (I: inventario)" % Game.ITEMS[item].title)
 	queue_free()

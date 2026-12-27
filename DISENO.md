@@ -102,5 +102,5 @@ El objetivo es superar las 10 horas. Es mucho contenido para un mundo abierto, a
 - Nombres del protagonista, del dios olvidado y del mundo.
 - Las otras cuatro guardianas y sus pueblos.
 - Cuántos finales hay y qué decide el jugador.
-- Música. Los efectos de sonido ya están.
+- Música. Los efectos y el ambiente ya están, con grabaciones reales.
 - Versión web: el navegador obliga a gráficos más ligeros.

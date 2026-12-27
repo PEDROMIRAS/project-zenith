@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/bucket.res" id="1_roo60"]
 
-[node name="Bucket" type="StaticBody3D" unique_id=328329238]
+[node name="Bucket" type="StaticBody3D" unique_id=345673582]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=570190950]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=787314030]
 mesh = ExtResource("1_roo60")
