@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/fire_pit.res" id="1_g834g"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yg4tg"]
+size = Vector3(1.5933459, 0.5558137, 1.5765579)
+
+[node name="FirePit" type="StaticBody3D" unique_id=1972059441]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1669634149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18514162, 0)
+shape = SubResource("BoxShape3D_yg4tg")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=918472348]
+mesh = ExtResource("1_g834g")

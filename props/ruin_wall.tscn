@@ -1,37 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://props/dark_stone.tres" id="1_d6q4l"]
-[ext_resource type="Material" path="res://props/stone.tres" id="2_gu2k6"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/ruin_wall.res" id="1_gsprw"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_rbb8h"]
-size = Vector3(6, 7, 1)
+[sub_resource type="BoxShape3D" id="BoxShape3D_d6q4l"]
+size = Vector3(6, 6.6, 0.9)
 
-[sub_resource type="BoxMesh" id="BoxMesh_rljmm"]
-material = ExtResource("1_d6q4l")
-size = Vector3(6, 6, 1)
+[node name="RuinWall" type="StaticBody3D" unique_id=1017502645]
 
-[sub_resource type="BoxMesh" id="BoxMesh_68vfb"]
-material = ExtResource("1_d6q4l")
-size = Vector3(3.3, 1.4, 0.95)
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1488713354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+shape = SubResource("BoxShape3D_d6q4l")
 
-[sub_resource type="BoxMesh" id="BoxMesh_vs8st"]
-material = ExtResource("2_gu2k6")
-size = Vector3(1.5, 0.8, 0.9)
-
-[node name="RuinWall" type="StaticBody3D" unique_id=155861170]
-
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1022504716]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-shape = SubResource("BoxShape3D_rbb8h")
-
-[node name="Stones" type="MeshInstance3D" parent="." unique_id=2049851531]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-mesh = SubResource("BoxMesh_rljmm")
-
-[node name="BrokenTop" type="MeshInstance3D" parent="." unique_id=48315726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 5.6, 0)
-mesh = SubResource("BoxMesh_68vfb")
-
-[node name="BrokenTop2" type="MeshInstance3D" parent="." unique_id=761934228]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.92, 6.6, 0)
-mesh = SubResource("BoxMesh_vs8st")
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=104980063]
+mesh = ExtResource("1_gsprw")

@@ -1,13 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/bark.png" id="1_or3g7"]
+[ext_resource type="Texture2D" path="res://props/textures/plaster.webp" id="1_c6qs6"]
+[ext_resource type="Texture2D" path="res://props/textures/plaster_normal.webp" id="2_ui6g5"]
 
 [resource]
-albedo_color = Color(0.72156864, 0.6627451, 0.54901963, 1)
-albedo_texture = ExtResource("1_or3g7")
-uv1_scale = Vector3(0.08, 0.08, 0.08)
-uv1_triplanar = true
-texture_filter = 2
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+albedo_texture = ExtResource("1_c6qs6")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2_ui6g5")
 distance_fade_mode = 2
-distance_fade_min_distance = 11.0
-distance_fade_max_distance = 15.0
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

@@ -339,6 +339,7 @@ func _open(who: String) -> void:
 	speaker.text = who
 	window.show()
 	_point()
+	_raise_view(-1.1)
 
 
 func _close() -> void:
@@ -346,6 +347,14 @@ func _close() -> void:
 	get_tree().paused = false
 	window.hide()
 	_point()
+	_raise_view(0.0)
+
+
+# Those who talk are seen above the window.
+func _raise_view(height: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		create_tween().tween_property(camera, "v_offset", height, 0.25)
 
 
 func say(who: String, lines: Array) -> void:

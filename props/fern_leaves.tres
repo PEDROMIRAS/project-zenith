@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_3hbsq"]
+[ext_resource type="Texture2D" path="res://props/textures/fern.webp" id="2_afuyj"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3hbsq")
+shader_parameter/albedo = ExtResource("2_afuyj")
+shader_parameter/tint = Color(0.85, 1, 0.7, 1)
+shader_parameter/brightness = 1.1
+shader_parameter/glow = 0.0
+shader_parameter/sway = 0.02
+shader_parameter/rooted = null
+shader_parameter/fade_start = null
+shader_parameter/fade_end = null

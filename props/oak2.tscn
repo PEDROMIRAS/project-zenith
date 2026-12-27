@@ -1,16 +1,23 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/oak2.res" id="1_q1wkk"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak2.res" id="1_it2an"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak2_far.res" id="2_n4iaj"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_it2an"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_q7fbh"]
 height = 6.0
-radius = 0.45
+radius = 0.55
 
-[node name="Oak2" type="StaticBody3D" unique_id=756542596]
+[node name="Oak2" type="StaticBody3D" unique_id=1510569867]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1084107631]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=453932487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-shape = SubResource("CylinderShape3D_it2an")
+shape = SubResource("CylinderShape3D_q7fbh")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=878030936]
-mesh = ExtResource("1_q1wkk")
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1654870347]
+visibility_range_end = 75.0
+mesh = ExtResource("1_it2an")
+
+[node name="Far" type="MeshInstance3D" parent="." unique_id=1783846274]
+cast_shadow = 0
+visibility_range_begin = 75.0
+mesh = ExtResource("2_n4iaj")

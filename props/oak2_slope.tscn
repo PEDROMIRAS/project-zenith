@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak2.res" id="1_1le63"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak2_far.res" id="2_8jdnb"]
+
+[node name="Oak2Slope" type="Node3D" unique_id=2005928923]
+
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1911048696]
+mesh = ExtResource("1_1le63")
+
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=1811719564]
+mesh = ExtResource("2_8jdnb")

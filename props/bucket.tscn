@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/bucket.res" id="1_roo60"]
+
+[node name="Bucket" type="StaticBody3D" unique_id=840657754]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=813848822]
+mesh = ExtResource("1_roo60")

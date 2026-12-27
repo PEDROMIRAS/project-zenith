@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/stall.res" id="1_m8s57"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_enmd6"]
+size = Vector3(1.844859, 2.6271827, 0.93225527)
+
+[node name="Stall" type="StaticBody3D" unique_id=1430648478]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1395559512]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3087735, 0.0054160953)
+shape = SubResource("BoxShape3D_enmd6")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=749587456]
+mesh = ExtResource("1_m8s57")

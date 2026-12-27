@@ -1,0 +1,283 @@
+extends SceneTree
+# Writes the terrain (terrain/) and the scene of the valley (main.tscn). Run after props.gd.
+# godot --headless --path . --script tools/world.gd
+const LAKE := Vector2(-34, -78)
+# Trodden earth: x, z and radius.
+const YARDS: Array[Vector3] = [Vector3(15, 4, 7), Vector3(-15, -2, 6), Vector3(-12, 10, 6), Vector3(13, -13, 9), Vector3(20, 18, 10)]
+const FIELD := Rect2(14, 13, 12, 12)
+var rng := RandomNumberGenerator.new()
+var n1 := FastNoiseLite.new()
+var n2 := FastNoiseLite.new()
+var ridge := FastNoiseLite.new()
+var out := ""
+var counts := {}
+var taken: Array[Vector3] = []
+var data: Object
+# Scenes used by the layout, by name.
+var used := {}
+
+func path_x(z: float) -> float:
+	return 20.0 * sin(PI * 3.0 * (-z - 35.0) / 200.0) if z < -35.0 and z > -235.0 else 0.0
+func half_width(x: float, z: float) -> float:
+	var w := lerpf(48.0, 66.0, smoothstep(-35.0, -65.0, z))
+	w = lerpf(w, 50.0, smoothstep(-110.0, -140.0, z))
+	w = lerpf(w, 34.0, smoothstep(-215.0, -245.0, z))
+	return w + n1.get_noise_2d(signf(x) * 300.0, z * 1.6) * 16.0
+func outside(x: float, z: float) -> float:
+	return maxf(absf(x) - half_width(x, z), -304.0 - z + n1.get_noise_2d(x * 2.0, 900.0) * 6.0)
+func height(x: float, z: float) -> float:
+	var wild := smoothstep(34.0, 60.0, Vector2(x, z).length()) * (1.0 - smoothstep(-225.0, -245.0, z))
+	var lake := smoothstep(27.0, 13.0, Vector2(x, z).distance_to(LAKE) + n2.get_noise_2d(x, z) * 5.0)
+	var h := wild * (n1.get_noise_2d(x, z) * 5.0 + n2.get_noise_2d(x, z) * 0.7)
+	h = lerpf(h, 0.0, smoothstep(50.0, 26.0, Vector2(x, z).distance_to(LAKE)))
+	h = lerpf(h, -1.9, lake)
+	h += 11.0 * smoothstep(-214.0, -246.0, z)
+	var d := outside(x, z)
+	h += 9.0 * smoothstep(0.0, 5.0, d + n2.get_noise_2d(x * 1.5, z * 1.5))
+	h += smoothstep(5.0, 90.0, d) * (34.0 + 40.0 * absf(ridge.get_noise_2d(x, z))) + smoothstep(4.0, 14.0, d) * n2.get_noise_2d(x * 1.2, z * 1.2) * 5.0
+	return lerpf(h, -16.0, smoothstep(43.0, 75.0, z) * (1.0 - smoothstep(-6.0, 20.0, d)))
+
+func _initialize() -> void:
+	rng.seed = 12
+	n1.seed = 5; n1.frequency = 0.012
+	n2.seed = 8; n2.frequency = 0.06
+	ridge.seed = 2; ridge.frequency = 0.011
+	var t0 := Time.get_ticks_msec()
+	var cam := Camera3D.new(); root.add_child(cam); cam.current = true
+	var assets: Resource = ClassDB.instantiate("Terrain3DAssets")
+	var i := 0
+	for n in ["grass", "dirt", "rock", "leaves", "cobbles"]:
+		var ta: Resource = ClassDB.instantiate("Terrain3DTextureAsset")
+		ta.name = n
+		ta.id = i
+		ta.albedo_texture = load("res://terrain/textures/%s.webp" % n)
+		ta.normal_texture = load("res://terrain/textures/%s_normal.webp" % n)
+		ta.uv_scale = [0.28, 0.22, 0.09, 0.3, 0.3][i]
+		ta.detiling_rotation = [0.35, 0.25, 0.0, 0.4, 0.0][i]
+		ta.detiling_shift = [0.3, 0.2, 0.0, 0.3, 0.0][i]
+		ta.normal_depth = [0.8, 1.0, 1.4, 1.0, 1.2][i]
+		assets.set_texture_asset(i, ta)
+		i += 1
+	i = 0
+	# What is scattered: [scene, how far each level of detail is seen, shadows].
+	for n in [["grass", [60.0], 0], ["wheat", [70.0], 0], ["fern", [45.0], 0], ["pine1_slope", [55.0, 420.0], 0], ["pine3_slope", [55.0, 420.0], 0], ["oak2_slope", [55.0, 420.0], 0]]:
+		var ma: Resource = ClassDB.instantiate("Terrain3DMeshAsset")
+		ma.name = n[0]
+		ma.id = i
+		ma.scene_file = load("res://props/%s.tscn" % n[0])
+		ma.last_lod = n[1].size() - 1
+		ma.lod0_range = n[1][0]
+		if n[1].size() > 1:
+			ma.lod1_range = n[1][1]
+		ma.cast_shadows = n[2]
+		assets.set_mesh_asset(i, ma)
+		i += 1
+	var t: Node3D = ClassDB.instantiate("Terrain3D")
+	t.change_region_size(256)
+	t.assets = assets
+	root.add_child(t)
+	await process_frame
+	data = t.data
+	for rx in [-1, 0]:
+		for rz in [-2, -1, 0]: data.add_region_blank(Vector2i(rx, rz), false)
+	# Heights and textures are written per region as images: far faster than per pixel calls.
+	for rx in [-1, 0]:
+		for rz in [-2, -1, 0]:
+			var reg: Object = data.get_region(Vector2i(rx, rz))
+			var hm: Image = reg.height_map
+			for y in 256:
+				for x in 256:
+					hm.set_pixel(x, y, Color(height(rx * 256 + x, rz * 256 + y), 0, 0))
+			reg.height_map = hm
+	for z in range(-370, 100):
+		for x in range(-150, 150):
+			var p := Vector3(x, 0, z)
+			var slope := Vector2(data.get_height(p + Vector3.RIGHT) - data.get_height(p + Vector3.LEFT), data.get_height(p + Vector3.BACK) - data.get_height(p + Vector3.FORWARD)).length() / 2.0
+			var j := n2.get_noise_2d(x * 4.0, z * 4.0)
+			var path := 1.0 - smoothstep(1.4, 3.6, absf(x - path_x(z)) + j * 2.0)
+			path *= smoothstep(-250.0, -240.0, z) * (1.0 - smoothstep(36.0, 40.0, z))
+			path = maxf(path, 0.8 * (1.0 - smoothstep(20.0, 29.0, Vector2(x, z).distance_to(LAKE) + j * 3.0)))
+			for spot in YARDS:
+				path = maxf(path, 0.9 * (1.0 - smoothstep(spot.z * 0.7, spot.z, Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) + j * 2.5)))
+			var plaza := 1.0 - smoothstep(9.5, 12.5, Vector2(x, z + 1).length() + j * 2.0)
+			# The way from the wall to the plaza and out to the north is paved too.
+			plaza = maxf(plaza, (1.0 - smoothstep(1.5, 2.6, absf(x - path_x(z)) + j)) * smoothstep(-34.0, -28.0, z) * (1.0 - smoothstep(34.0, 39.0, z)))
+			var temple := 0.85 * smoothstep(12.0, 6.0, absf(x) + j * 5.0) * smoothstep(-240.0, -247.0, z) * smoothstep(-297.0, -291.0, z)
+			var rock := smoothstep(0.65, 1.1, slope + j * 0.3)
+			# Under the trees the meadow gives way to fallen leaves.
+			var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z))
+			var over := [[2, rock], [4, maxf(plaza, temple)], [1, path]].filter(func(o): return o[1] > 0.12)
+			data.set_control_auto(p, false)
+			data.set_control_base_id(p, 3 if forest + j * 0.5 > 0.5 else 0)
+			data.set_control_overlay_id(p, over[0][0] if over else 1)
+			data.set_control_blend(p, clampf(over[0][1], 0.0, 1.0) if over else 0.0)
+	data.calc_height_range(true)
+	data.update_maps(3, true, true)
+	print("terrain ", Time.get_ticks_msec() - t0, " ms")
+	layout()
+	scatter(t)
+	for r in data.get_regions_all().values(): r.modified = true
+	ResourceSaver.save(assets, "res://terrain/assets.tres")
+	data.save_directory("res://terrain")
+	var head := "[gd_scene format=3]\n\n"
+	for n in used:
+		head += "[ext_resource type=\"PackedScene\" path=\"%s\" id=\"%s\"]\n" % [used[n], n]
+	head += "[ext_resource type=\"Terrain3DAssets\" path=\"res://terrain/assets.tres\" id=\"assets\"]\n[ext_resource type=\"Texture2D\" path=\"res://assets/sky.hdr\" id=\"sky\"]\n[ext_resource type=\"Shader\" path=\"res://water.gdshader\" id=\"water\"]\n\n"
+	var f := FileAccess.open("res://main.tscn", FileAccess.WRITE)
+	f.store_string(head + FileAccess.get_file_as_string("res://tools/world_head.txt") + out)
+	f.close()
+	print(counts, " total ms ", Time.get_ticks_msec() - t0)
+	reach_check()
+	quit()
+
+func put(n: String, res: String, x: float, z: float, yaw := 0.0, s := 1.0, sink := 0.0, clear := 3.0, extra := "", above := 0.0) -> void:
+	used[res] = "res://%s.tscn" % res if ResourceLoader.exists("res://%s.tscn" % res) else "res://props/%s.tscn" % res
+	counts[n] = counts.get(n, 0) + 1
+	taken.append(Vector3(x, clear, z))
+	var b := Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * s)
+	var y: float = data.get_height(Vector3(x, 0, z)) - sink + above
+	var v := [b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, x, y, z]
+	var name := n if n in ["Player", "NPC", "LightTree", "Boss", "Well", "Tavern", "Forge"] or n.begins_with("Villager") else n + str(counts[n])
+	out += "\n[node name=\"%s\" parent=\".\" instance=ExtResource(\"%s\")]\ntransform = Transform3D(%s)\n%s" % [name, res, ", ".join(v.map(func(f): return str(snappedf(f, 0.001)))), extra]
+func free_at(x: float, z: float, r: float) -> bool:
+	for t in taken:
+		if Vector2(t.x - x, t.z - z).length() < t.y + r: return false
+	return true
+
+func layout() -> void:
+	put("Player", "player", 0, 14)
+	put("NPC", "npc", -5, -6, 35, 1, 0, 6)
+	put("LightTree", "light_tree", 0, -289, 0, 1.0, 0, 9)
+	put("Oak", "oak2", -11, -18, 40, 1.35, 0.1, 6)
+	put("Boss", "boss", 0, -272)
+	for e in [[9, -246], [-8, -112], [-22, -128], [6, -158], [22, -170], [20, -205], [-6, -238]]: put("Creature", "enemy", e[0], e[1])
+	for h in [["low", 29, -2, -88], ["low", -26, -3, 86], ["tall", -29, -20, 57], ["tall", 33, -22, -57], ["low", 14, -31, -25], ["low", -33, 13, 113], ["tall", 34, 21, -123]]:
+		house("House", "house_" + h[0], h[1], h[2], h[3])
+	house("Tavern", "tavern", 20, -14, -58)
+	village()
+	put("Well", "well", 8, -6, 20, 1, 0, 3)
+	for l in [[-8, 7, 0], [11, 5, 180], [4.5, -22, 180], [-5, -36, 0], [7, 30, 180]]: put("Lamp", "lamp", l[0], l[1], l[2], 1, 0, 1.5)
+	for k in 24: put("VillageWall", "village_wall", -69 + k * 6, 40)
+	# Temple
+	var i := 0
+	for z in [-248, -256, -264, -272, -280]:
+		for side in [-1, 1]:
+			var kind: String = ["column", "column_broken", "column", "column", "column_broken", "column", "column", "column_broken", "column", "column"][i]
+			put("Column", kind, side * 10.5, z, i * 31, 1.0, 0.0, 2.5); i += 1
+	for x in [-17, -11, 11, 17]: put("RuinWall", "ruin_wall", x, -290, 180 if x > 0 else 0, 1.0, 0.0, 3.5)
+	for w in [[-20, -284, 90], [-20, -276, 90], [20, -284, 90], [20, -262, 90], [-20, -254, 90]]: put("RuinWall", "ruin_wall", w[0], w[1], w[2], 1.0, 0.6, 3.5)
+	for c in [[4, -251, 25], [-15, -266, 70], [14, -242, -30]]: put("Fallen", "column_fallen", c[0], c[1], c[2], 1, 0, 3.5)
+	for r in [[5, -225], [-8, -231], [7, -243], [-7, -249], [-13, -262], [6, -262], [13, -274], [-6, -277], [5, -281], [-18, -240], [-5, -294], [7, -291], [-9, -287], [16, -252], [-24, -270], [25, -276], [-14, -222], [17, -231], [2, -298], [-12, -296], [12, -297]]:
+		put("Root", "root%d" % (1 + counts.get("Root", 0) % 2), r[0], r[1], rng.randf() * 360, rng.randf_range(0.8, 1.7), 0, 1.0)
+	# Forest, groves and rocks inside the valley
+	for gz in range(-300, 40, 5):
+		for gx in range(-72, 73, 5):
+			var x := gx + rng.randf_range(-2.0, 2.0); var z := gz + rng.randf_range(-2.0, 2.0)
+			var d := outside(x, z)
+			if d > -2.0 or absf(x - path_x(z)) < 5.0: continue
+			var lake := Vector2(x, z).distance_to(LAKE)
+			if lake < 25.0: continue
+			var forest := smoothstep(-105.0, -135.0, z) * (1.0 - smoothstep(-222.0, -236.0, z))
+			var chance := maxf(forest * 0.62, 0.55 * smoothstep(-12.0, -3.0, d) * (1.0 if z < -30 else 0.6))
+			chance = maxf(chance, 0.4 * smoothstep(0.15, 0.4, n1.get_noise_2d(x * 2.4 + 500, z * 2.4)) * smoothstep(-42.0, -55.0, z))
+			if z < -240.0: chance = 0.25 * smoothstep(-10.0, -4.0, d)
+			var roll := rng.randf()
+			if roll < chance and free_at(x, z, 1.2):
+				var pine := rng.randf() < lerpf(0.3, 0.7, smoothstep(-110.0, -200.0, z))
+				put("Pine" if pine else "Oak", ("pine%d" if pine else "oak%d") % (1 + rng.randi() % 3), x, z, rng.randf() * 360, rng.randf_range(0.8, 1.2), 0.1, 1.5)
+			elif roll > 0.965 and Vector2(x, z).length() > 18.0 and free_at(x, z, 2.0):
+				put("Rock", "rock%d" % (1 + rng.randi() % 6), x, z, rng.randf() * 360, rng.randf_range(0.6, 1.3), 0.1, 2.0)
+			elif roll > 0.955 and z < -60.0 and free_at(x, z, 2.0):
+				put("Stump", ["stump", "log"][rng.randi() % 2], x, z, rng.randf() * 360, 1.0, 0.05, 2.0)
+
+func house(n: String, res: String, x: float, z: float, yaw: float) -> void:
+	put(n, res, x, z, yaw, 1.0, 0.0, 6.5)
+	var smoke: Marker3D = load("res://props/%s.tscn" % res).instantiate().get_node("Smoke")
+	var at := smoke.position.rotated(Vector3.UP, deg_to_rad(yaw))
+	put("Smoke", "smoke", x + at.x, z + at.z, 0, 1, 0, 0, "", at.y)
+
+# Shops, tables, field and neighbours.
+func village() -> void:
+	put("FirePit", "props/fire_pit", -3.4, -7.4, 20, 1, 0, 2)
+	put("Fire", "fire", -3.4, -7.4, 0, 1, 0, 0, "", 0.25)
+	for c in [
+		["forge", 17.5, 4.5, -90], ["anvil", 14.2, 5.4, -60], ["workbench", 15.0, 1.0, 180], ["weapons", 12.6, 8.0, 200], ["bucket", 13.6, 6.5, 0], ["dummy", 11.8, 11.5, 215],
+		["stall", -15.6, -2.0, 90], ["cauldron", -14.4, -5.0, 30], ["shelf", -15.55, -2.0, 90], ["cabinet", -16.8, -4.2, 90], ["bag", -15.8, 0.2, 40],
+		["stall_cart", -13.0, 9.4, 125], ["apples", -11.0, 11.6, 0], ["crate_apples", -13.9, 11.4, 30], ["crate_carrots", -12.6, 12.6, -20], ["crate", -15.2, 7.6, 15], ["crate", -15.6, 8.7, 48], ["barrel", -14.6, 6.4, 0],
+		["table", 11.5, -11.0, 32], ["bench", 10.95, -11.9, 32], ["bench", 12.05, -10.1, 212], ["table", 9.0, -16.5, 80], ["bench", 8.0, -16.7, 80], ["bench", 10.0, -16.3, 260], ["barrel", 16.6, -8.2, 0], ["barrel", 17.2, -7.6, 40], ["barrel", 16.4, -7.3, 90],
+		["wagon", 10.2, 19.5, 70], ["bag", 12.4, 17.2, 10], ["bag", 12.7, 17.9, 80], ["bench", -8.0, 4.0, 118], ["log", -9.5, -72.0, 60], ["bucket", -12.2, -73.6, 0], ["crate", -9.8, -74.8, 20], ["chest", -7.4, -7.8, 60],
+	]:
+		var lift := 0.0
+		if c[0] == "shelf":
+			lift = 0.9
+		put(c[0].to_pascal_case() if c[0] != "forge" else "Forge", "props/" + c[0], c[1], c[2], c[3], 1, 0, 1.2, "", lift)
+	put("Smoke", "smoke", 18.6, 4.5, 0, 0.8, 0, 0, "", 4.6)
+	for i in 6:
+		for side in [[FIELD.position.x + 1 + i * 2, FIELD.position.y, 0], [FIELD.position.x + 1 + i * 2, FIELD.end.y, 0], [FIELD.end.x, FIELD.position.y + 1 + i * 2, 90], [FIELD.position.x, FIELD.position.y + 1 + i * 2, 90]]:
+			# The gate of the field.
+			if not (side[2] == 90 and side[0] == FIELD.position.x and i == 2):
+				put("Fence", "props/fence", side[0], side[1], side[2], 1, 0, 0.6)
+	var neighbours := {
+		"tobar": [13.3, 4.5, 118], "nerea": [-13.6, -3.6, 80], "iria": [-11.6, 8.6, 125], "bruna": [14.2, -8.8, -55], "elio": [18.5, 17.0, 160], "aldara": [-7.95, 4.05, 118],
+		"bren": [2.9, -20.5, 180], "lia": [6.0, 9.0, 0], "mateo": [-11.0, -75.0, -100], "vecino": [10.95, -11.95, 32], "vecina": [12.1, -10.05, 212], "moza": [5.4, -4.2, 0],
+	}
+	for who in neighbours:
+		var at: Array = neighbours[who]
+		put("Villager" + who.capitalize(), "villager", at[0], at[1], at[2], 1, 0, 1.0, "who = \"%s\"\n" % who)
+
+func scatter(t: Node3D) -> void:
+	var lists := [[], [], [], [], [], []]
+	for k in 260000:
+		var x := rng.randf_range(-75, 75)
+		var z := rng.randf_range(-305, 46)
+		var d := outside(x, z)
+		var j := n2.get_noise_2d(x * 1.3, z * 1.3)
+		if d > 1.0 or absf(x - path_x(z)) < 2.6 + j or Vector2(x, z + 1).length() < 11.5 + j or Vector2(x, z).distance_to(LAKE) < 22.5 + j * 2.0:
+			continue
+		if YARDS.any(func(yard): return Vector2(x, z).distance_to(Vector2(yard.x, yard.y)) < yard.z * 0.85 + j * 2.0) or FIELD.has_point(Vector2(x, z)):
+			continue
+		var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z))
+		if absf(x) < 9.0 and z < -243.0 or j < -0.35 or rng.randf() < forest * 0.75:
+			continue
+		add_to(lists[0], x, z, rng.randf_range(0.32, 0.72) * (1.0 + j * 0.5))
+	for k in 5200:
+		add_to(lists[1], rng.randf_range(FIELD.position.x + 0.5, FIELD.end.x - 0.5), snappedf(rng.randf_range(FIELD.position.y + 0.5, FIELD.end.y - 0.5), 0.55) + rng.randf_range(-0.08, 0.08), rng.randf_range(0.85, 1.2))
+	for k in 9000:
+		var x := rng.randf_range(-70, 70)
+		var z := rng.randf_range(-240, -100)
+		if outside(x, z) < -1.0 and absf(x - path_x(z)) > 3.2 and n2.get_noise_2d(x * 1.1 + 70, z * 1.1) > 0.08:
+			add_to(lists[2], x, z, rng.randf_range(0.7, 1.4))
+	for k in 9000:
+		var x := rng.randf_range(-190, 190)
+		var z := rng.randf_range(-440, 60)
+		var d := outside(x, z)
+		if d < 7.0 or d > 110.0 or rng.randf() < d / 130.0:
+			continue
+		var p := Vector3(x, 0, z)
+		var slope := absf(data.get_height(p + Vector3.RIGHT) - data.get_height(p)) + absf(data.get_height(p + Vector3.BACK) - data.get_height(p))
+		if slope > 1.1:
+			continue
+		add_to(lists[3 + [0, 0, 1, 1, 2][rng.randi() % 5]], x, z, rng.randf_range(0.8, 1.4))
+	for id in lists.size():
+		var typed: Array[Transform3D] = []
+		typed.assign(lists[id])
+		t.instancer.add_transforms(id, typed)
+		counts["inst%d" % id] = typed.size()
+func add_to(list: Array, x: float, z: float, s: float) -> void:
+	list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, data.get_height(Vector3(x, 0, z)), z)))
+
+# Flood fill over walkable slopes: the valley must be sealed.
+func reach_check() -> void:
+	var seen := { Vector2i(0, 14): true }
+	var queue := [Vector2i(0, 14)]
+	var bad := 0
+	var lo := Vector2i.ZERO; var hi := Vector2i.ZERO
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		lo = lo.min(c); hi = hi.max(c)
+		for dir in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + dir
+			if seen.has(n) or n.y >= 40 or absi(n.x) > 180 or n.y < -400: continue
+			if height(n.x, n.y) - height(c.x, c.y) > 1.0: continue
+			seen[n] = true; queue.append(n)
+	print("reachable ", seen.size(), " from ", lo, " to ", hi)

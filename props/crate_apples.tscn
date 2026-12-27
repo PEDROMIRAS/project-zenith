@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/crate_apples.res" id="1_r1al3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uomkt"]
+size = Vector3(0.7137976, 0.24377729, 0.41416)
+
+[node name="CrateApples" type="StaticBody3D" unique_id=1110011498]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1761101614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.10590325, 0)
+shape = SubResource("BoxShape3D_uomkt")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1992373791]
+mesh = ExtResource("1_r1al3")

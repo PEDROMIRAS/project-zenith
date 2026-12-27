@@ -1,0 +1,91 @@
+[sub_resource type="PanoramaSkyMaterial" id="sky_material"]
+panorama = ExtResource("sky")
+energy_multiplier = 1.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+sky_rotation = Vector3(0, 1.6, 0)
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.75
+ambient_light_color = Color(0.7, 0.75, 0.85, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 4
+tonemap_exposure = 1.15
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.6
+ssao_light_affect = 0.1
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.03
+fog_enabled = true
+fog_light_color = Color(0.66, 0.74, 0.78, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0012
+fog_sky_affect = 0.15
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0035
+volumetric_fog_albedo = Color(0.9, 0.93, 1, 1)
+volumetric_fog_length = 90.0
+volumetric_fog_ambient_inject = 0.3
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.18
+
+[sub_resource type="Terrain3DMaterial" id="terrain_material"]
+texture_filtering = 0
+auto_shader_enabled = false
+world_background = 0
+macro_variation_enabled = true
+projection_enabled = true
+_shader_parameters = {
+&"blend_sharpness": 0.6
+}
+
+[sub_resource type="FastNoiseLite" id="ripple_noise"]
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="ripples"]
+seamless = true
+as_normal_map = true
+bump_strength = 6.0
+noise = SubResource("ripple_noise")
+
+[sub_resource type="ShaderMaterial" id="water_material"]
+shader = ExtResource("water")
+shader_parameter/ripples = SubResource("ripples")
+
+[sub_resource type="PlaneMesh" id="water"]
+material = SubResource("water_material")
+size = Vector2(70, 70)
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.497, 0.709, 0, 0.819, 0.574, -0.866, -0.287, 0.409, 0, 20, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.1
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_blur = 1.4
+directional_shadow_max_distance = 95.0
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://terrain"
+material = SubResource("terrain_material")
+assets = ExtResource("assets")
+collision_mode = 3
+collision_layer = 3
+
+[node name="Lake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -0.7, -78)
+mesh = SubResource("water")

@@ -1,34 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://props/dark_stone.tres" id="1_u5wth"]
-[ext_resource type="Material" path="res://props/stone.tres" id="2_dhjxi"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/column_broken.res" id="3_vxmmw"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/column_broken.res" id="1_r5lq7"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_ir1ak"]
-height = 6.3
-radius = 0.95
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_rt67n"]
+height = 5.6
+radius = 1.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_g7wbn"]
-material = ExtResource("1_u5wth")
-size = Vector3(2.2, 0.8, 2.2)
+[node name="ColumnBroken" type="StaticBody3D" unique_id=1089354659]
 
-[sub_resource type="BoxMesh" id="BoxMesh_5nt76"]
-material = ExtResource("2_dhjxi")
-size = Vector3(1.8, 0.3, 1.8)
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1158926996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("CylinderShape3D_rt67n")
 
-[node name="ColumnBroken" type="StaticBody3D" unique_id=216289487]
-
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=380742649]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
-shape = SubResource("CylinderShape3D_ir1ak")
-
-[node name="Plinth" type="MeshInstance3D" parent="." unique_id=761978682]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-mesh = SubResource("BoxMesh_g7wbn")
-
-[node name="Base" type="MeshInstance3D" parent="." unique_id=1743323694]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("BoxMesh_5nt76")
-
-[node name="Shaft" type="MeshInstance3D" parent="." unique_id=621680413]
-mesh = ExtResource("3_vxmmw")
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1946860813]
+mesh = ExtResource("1_r5lq7")

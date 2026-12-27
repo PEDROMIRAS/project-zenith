@@ -21,5 +21,5 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	angle += delta * 0.03
-	$Camera3D.position = CENTER + Vector3(sin(angle) * 27.0, 9.0, cos(angle) * 27.0)
+	$Camera3D.position = CENTER + Vector3(sin(angle) * 16.0, 7.0, cos(angle) * 16.0)
 	$Camera3D.look_at(CENTER + Vector3.UP * 2.5)

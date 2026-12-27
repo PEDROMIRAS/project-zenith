@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine3.res" id="1_yh7uy"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_far.res" id="2_pn5tp"]
+
+[node name="Pine3Slope" type="Node3D" unique_id=612297059]
+
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=219163714]
+mesh = ExtResource("1_yh7uy")
+
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=212117202]
+mesh = ExtResource("2_pn5tp")

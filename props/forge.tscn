@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/forge.res" id="1_g2n1l"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cqdiw"]
+size = Vector3(5.6, 4, 2.4)
+
+[node name="Forge" type="StaticBody3D" unique_id=1162390236]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=726153431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1)
+shape = SubResource("BoxShape3D_cqdiw")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=507667028]
+mesh = ExtResource("1_g2n1l")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1526559657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.2)
+light_color = Color(1, 0.47843137, 0.18039216, 1)
+light_energy = 3.0
+omni_range = 7.0

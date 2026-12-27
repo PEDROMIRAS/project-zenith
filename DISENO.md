@@ -25,7 +25,7 @@ Un guardián sin memoria recorre un mundo abierto para devolver la vida a los á
 
 Cada pueblo tiene una guardiana unida al árbol de luz de su región, inspirada en las guardianas de Dark Souls. Nacieron del árbol y son parte de él: si se marchita, ellas también. Alba es la primera.
 
-Funciones *(propuesta)*:
+Funciones (las dos primeras ya están en el juego; el resto es *propuesta*):
 
 - En el pueblo, junto a ella, se descansa: se recupera la vida, se guarda la partida y vuelven los enemigos comunes.
 - Al morir, se reaparece en el último lugar donde se descansó.
@@ -47,6 +47,13 @@ Orden y poderes *(propuesta)*:
 | Montaña nevada | Por definir | Llama: luz permanente | Resiste el frío y la oscuridad |
 | Dominio del dios | Ninguno | — | Final |
 
+## La aldea de Alba
+
+Cada pueblo debe sentirse habitado: oficios a la vista, rutinas y comentarios al pasar. Lo que dicen los vecinos cambia cuando el árbol se salva.
+
+- **Comercio:** Tobar, el herrero; Nerea, la boticaria; Iria, la mercadera. La luz es la moneda.
+- **Vecinos:** Bruna lleva la taberna, Elio el campo, Mateo pesca en el lago, Bren guarda el camino del norte, Lía caza, Uxía acarrea agua, Oto y Sabela beben y Aldara, la más vieja, recuerda al antiguo guardián.
+
 ## Zonas marchitas
 
 Solo se marchita la tierra que rodea al árbol enfermo; el resto de la región conserva su color y su vida. La zona marchita es oscura y morada, con niebla y raíces negras. Al salvar el árbol, la luz se extiende desde él y la recupera.
@@ -57,13 +64,14 @@ Los enemigos son criaturas corrompidas por las raíces *(propuesta)*. La primera
 
 ## Gráficos
 
-- **Personajes:** pixel art 2D detallado, con animaciones de andar, atacar, esquivar y recibir golpes.
-- **Escenario:** 3D con texturas de píxel también en casas, árboles y rocas.
+- **Estilo:** 3D realista. Sustituye al pixel art de la primera idea.
+- **Personajes:** modelos 3D animados: andar, encadenar golpes, esquivar, beber, sentarse y trabajar.
+- **Escenario:** plantas, rocas y suelos sacados de escaneos reales; casas de piedra y entramado de madera; luz cálida de tarde y niebla suave.
 - **Cámara:** baja, sigue al jugador con suavidad y gira con el ratón. En momentos clave enfoca lo importante.
 
 ## Combate
 
-Ágil y con esquiva. Los enemigos avisan antes de atacar. Los poderes de los árboles sirven tanto para luchar como para explorar.
+Ágil y con esquiva. Tres golpes encadenados, el último más fuerte; el impacto se nota con una pausa breve, chispas, sacudida de cámara y sonido. Los enemigos avisan antes de atacar. Los poderes de los árboles sirven tanto para luchar como para explorar.
 
 Al morir se pierde la luz acumulada, que queda donde caíste. Puedes volver a recogerla.
 
@@ -76,14 +84,15 @@ El objetivo es superar las 10 horas. Es mucho contenido para un mundo abierto, a
 1. ~~Cámara baja y árbol de luz al final de la región.~~ Hecho.
 2. ~~Tierra marchita que recupera el color al salvar el árbol.~~ Hecho.
 3. ~~Esquiva y animaciones del protagonista.~~ Hecho.
-4. ~~Jefe del templo.~~ Hecho. Falta un segundo enemigo corrompido y animar a las criaturas.
-5. Alba como guardiana: descanso, guardado y reaparición.
-6. Primer poder, primer recuerdo y salida hacia el bosque.
+4. ~~Jefe del templo.~~ Hecho. Las criaturas ya están animadas; falta un segundo tipo de enemigo.
+5. ~~Alba como guardiana: descanso, guardado y reaparición.~~ Hecho.
+6. ~~Aldea viva: vecinos, rutinas y tiendas.~~ Hecho.
+7. Primer poder, primer recuerdo y salida hacia el bosque.
 
 ## Por decidir
 
 - Nombres del protagonista, del dios olvidado y del mundo.
 - Las otras cuatro guardianas y sus pueblos.
-- Qué se compra o mejora con la luz.
 - Cuántos finales hay y qué decide el jugador.
-- Música y sonido.
+- Música. Los efectos de sonido ya están.
+- Versión web: el navegador obliga a gráficos más ligeros.

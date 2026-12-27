@@ -2,7 +2,7 @@
 
 RPG de acción en 3D hecho con Godot 4.8.
 
-**Estado:** prototipo inicial. De momento, hay una primera zona (pueblo, lago, bosque y templo en ruinas) con enemigos y una misión.
+**Estado:** prototipo jugable de la primera zona: un pueblo con vecinos y tiendas, un lago, un bosque y un templo en ruinas con su jefe.
 
 ## Cómo jugar
 
@@ -21,9 +21,18 @@ RPG de acción en 3D hecho con Godot 4.8.
 
 Los enemigos brillan en dorado justo antes de golpear: rueda, o golpéalos antes para interrumpirlos. Al caer dejan luz, que sirve para mejorar. Descansar junto a Alba te cura, rellena los frascos y guarda la partida, pero las criaturas vuelven. Si caes, despiertas junto a Alba y tu luz se queda donde caíste: si vuelves a caer antes de recogerla, la pierdes.
 
+En la aldea se gasta la luz:
+
+| Vecino | Dónde | Mejora |
+|---|---|---|
+| Alba | Junto al fuego | Vigor: más vida |
+| Tobar | Forja | Filo de la espada: más daño |
+| Nerea | Botica | Frasco de savia: un trago más |
+| Iria | Carro del mercado | Amuleto: las criaturas sueltan más luz |
+
 En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
 
-`models/` y `sounds/` se generan con `tools/build.sh` a partir de los paquetes descargados.
+`models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` se generan con `tools/build.sh` a partir de los paquetes descargados. Lo que cambies a mano en `main.tscn` se pierde al regenerarlo: la distribución del valle está en `tools/world.gd`.
 
 El diseño completo del juego está en [DISENO.md](DISENO.md).
 
@@ -37,6 +46,9 @@ El diseño completo del juego está en [DISENO.md](DISENO.md).
 - [x] Jefe del templo con animaciones y barra de vida
 - [x] Personajes 3D, combo de tres golpes, sonido y menús
 - [x] Descanso, guardado, muerte con luz recuperable y mejoras
+- [x] Escenario realista y aldea con vecinos, rutinas y tiendas
+- [ ] Primer poder del árbol y camino hacia la segunda región
+- [ ] Versión web
 
 ## Prueba
 
@@ -49,6 +61,7 @@ for t in tests/test_*.gd; do godot --headless --fixed-fps 60 --script $t || echo
 
 - Código: [MIT](LICENSE)
 - Personajes, ropa, animaciones y espada (`models/`): [Quaternius](https://quaternius.com), CC0; corteza de [Poly Haven](https://polyhaven.com), CC0
+- Escenario (`props/`, `terrain/`): casas y objetos de Quaternius (Medieval Village y Fantasy Props MegaKit), CC0; plantas, rocas, texturas y cielo (`assets/sky.hdr`) de Poly Haven, CC0
 - Sonidos (`sounds/`): paquetes CC0 de [OpenGameArt](https://opengameart.org) (80 CC0 RPG SFX, 80 CC0 creature SFX, 100 CC0 SFX 2, 100 CC0 metal and wood SFX, 20 sword sound effects, CC0 deep monster roar) y sonidos generados por `tools/sounds.gd`
 - Letras (`fonts/`): Cinzel y Alegreya Sans, SIL Open Font License 1.1
-- Contenido de `assets/`: [CC BY 4.0](LICENSE-ASSETS)
+- Resto de contenido propio: [CC BY 4.0](LICENSE-ASSETS)

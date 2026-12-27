@@ -3,13 +3,13 @@
 [ext_resource type="ArrayMesh" path="res://props/meshes/column_fallen.res" id="1_5heys"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gqac6"]
-size = Vector3(6.6, 2.6, 1.6)
+size = Vector3(6.6, 2.6, 1.8)
 
-[node name="ColumnFallen" type="StaticBody3D" unique_id=393836394]
+[node name="ColumnFallen" type="StaticBody3D" unique_id=1292881907]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1082132358]
-transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 0, 0.6, 0.4)
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=550009637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.2)
 shape = SubResource("BoxShape3D_gqac6")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=469741012]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=18880905]
 mesh = ExtResource("1_5heys")

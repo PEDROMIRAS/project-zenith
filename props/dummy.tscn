@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/dummy.res" id="1_ka2jb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fc0cg"]
+size = Vector3(0.80850095, 1.8626795, 0.58460325)
+
+[node name="Dummy" type="StaticBody3D" unique_id=1477914356]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=458033905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020378828, 0.9284518, 0.00022149086)
+shape = SubResource("BoxShape3D_fc0cg")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1556275342]
+mesh = ExtResource("1_ka2jb")

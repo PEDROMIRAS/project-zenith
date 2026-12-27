@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://props/textures/leaf_twigs.webp" id="1_fqhty"]
+[ext_resource type="Texture2D" path="res://props/textures/leaf_twigs_normal.webp" id="2_04jmt"]
+
+[resource]
+albedo_texture = ExtResource("1_fqhty")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_04jmt")
+distance_fade_mode = 2
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

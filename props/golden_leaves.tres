@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_2eruq"]
+[ext_resource type="Texture2D" path="res://props/textures/island_cluster.webp" id="2_3lfyn"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2eruq")
+shader_parameter/albedo = ExtResource("2_3lfyn")
+shader_parameter/tint = Color(1, 0.72, 0.26, 1)
+shader_parameter/brightness = 2.6
+shader_parameter/glow = 0.9
+shader_parameter/sway = 0.05
+shader_parameter/rooted = null
+shader_parameter/fade_start = null
+shader_parameter/fade_end = null

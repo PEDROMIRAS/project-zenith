@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/anvil.res" id="1_ml861"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3d2n4"]
+size = Vector3(0.92928684, 1.0733784, 0.8213926)
+
+[node name="Anvil" type="StaticBody3D" unique_id=544579340]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1039409090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.052725464, 0.5381208, 0.063776165)
+shape = SubResource("BoxShape3D_3d2n4")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1884803259]
+mesh = ExtResource("1_ml861")

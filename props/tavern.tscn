@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/tavern.res" id="1_2txgi"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0t5k8"]
+size = Vector3(10.5, 10, 8.5)
+
+[node name="Tavern" type="StaticBody3D" unique_id=2078271854]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=609046453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("BoxShape3D_0t5k8")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1698042917]
+mesh = ExtResource("1_2txgi")
+
+[node name="Smoke" type="Marker3D" parent="." unique_id=1732142927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 10.7, -1.8)

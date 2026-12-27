@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://props/textures/old_stone.webp" id="1_cdkr3"]
+[ext_resource type="Texture2D" path="res://props/textures/old_stone_normal.webp" id="2_i3wea"]
+
+[resource]
+albedo_color = Color(0.8, 0.82, 0.82, 1)
+albedo_texture = ExtResource("1_cdkr3")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2_i3wea")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+distance_fade_mode = 2
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_m3v51"]
+[ext_resource type="Texture2D" path="res://props/textures/grass.webp" id="2_ds3ot"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_m3v51")
+shader_parameter/albedo = ExtResource("2_ds3ot")
+shader_parameter/tint = Color(1, 0.78, 0.36, 1)
+shader_parameter/brightness = 4.2
+shader_parameter/glow = 0.0
+shader_parameter/sway = 0.09
+shader_parameter/rooted = true
+shader_parameter/fade_start = 45.0
+shader_parameter/fade_end = 58.0
