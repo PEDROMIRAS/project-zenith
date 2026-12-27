@@ -7,7 +7,8 @@ from mathutils import Vector, Matrix
 folder, out, job = sys.argv[-3:]
 random.seed(4)
 
-def load(name):
+# clear: the black background of the photographs is cut out, for those that came without transparency.
+def load(name, clear=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath="%s/%s/%s.gltf" % (folder, name, name))
     bpy.context.view_layer.update()
@@ -17,7 +18,14 @@ def load(name):
         if tex:
             e = nt.nodes.new("ShaderNodeEmission")
             nt.links.new(tex[0].outputs[0], e.inputs[0])
-            nt.links.new(e.outputs[0], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
+            end = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+            nt.links.new(e.outputs[0], end.inputs[0])
+            if clear:
+                mix, hole, over = (nt.nodes.new("ShaderNode" + kind) for kind in ["MixShader", "BsdfTransparent", "Math"])
+                over.operation = "GREATER_THAN"; over.inputs[1].default_value = 0.03
+                nt.links.new(tex[0].outputs[0], over.inputs[0]); nt.links.new(over.outputs[0], mix.inputs[0])
+                nt.links.new(hole.outputs[0], mix.inputs[1]); nt.links.new(e.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], end.inputs[0])
+                mat.surface_render_method = "DITHERED"
     return [o for o in bpy.data.objects if o.type == "MESH"]
 
 def points(o):
@@ -79,7 +87,7 @@ def export(name, obs):
     print("BK model", name, sum(len(o.data.polygons) for o in obs))
 
 if job == "grass":
-    obs = load("grass_medium_01")
+    obs = load("grass_medium_01", True)
     tufts = [o for o in obs if any(k in o.name for k in ("tall", "mid", "large"))]
     for o in obs: o.hide_render = True
     for k in range(34):

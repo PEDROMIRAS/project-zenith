@@ -275,6 +275,7 @@ func take_damage(amount: int, from := Vector3.INF) -> void:
 		var push := _flat(global_position - from).normalized()
 		velocity += push * 7.0
 	UI.hurt()
+	model.speak("aaah")
 	Sound.play("hurt")
 	camera_rig.shake(0.45)
 	Game.hit_stop(0.08)
@@ -287,6 +288,7 @@ func take_damage(amount: int, from := Vector3.INF) -> void:
 
 func _animate(delta: float) -> void:
 	model.face(facing, delta)
+	model.feel("stern" if armed > 0.0 else "")
 	sword.visible = armed > 0.0
 	sheathed.visible = not sword.visible
 	$Trail.cutting = not swing.is_empty() and swing_time < swing.hit + 0.16

@@ -17,6 +17,8 @@ const BOLD_FONT := preload("res://fonts/AlegreyaSans-Bold.ttf")
 var player: CharacterBody3D
 var boss: CharacterBody3D
 var talker: Node3D
+# Who is being talked to.
+var partner: Node3D
 var in_dialogue := false
 var in_menu := false
 # The title and death screens hide the status and block the pause menu.
@@ -248,6 +250,8 @@ func _pips(row: HBoxContainer, full: int, total: int, size: Vector2, color: Colo
 
 
 func _process(delta: float) -> void:
+	if in_dialogue and partner:
+		player.camera_rig.close_up(partner.model, delta)
 	status.visible = not full_screen and is_instance_valid(player) and player.is_inside_tree() and not in_menu
 	if not status.visible:
 		return
@@ -345,7 +349,8 @@ func _open(who: String) -> void:
 	speaker.text = who
 	window.show()
 	_point()
-	_raise_view(-1.1)
+	if partner:
+		partner.model.process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _close() -> void:
@@ -353,14 +358,18 @@ func _close() -> void:
 	get_tree().paused = false
 	window.hide()
 	_point()
-	_raise_view(0.0)
+	if partner:
+		partner.model.speak("")
+	_part.call_deferred()
 
 
-# Those who talk are seen above the window.
-func _raise_view(height: float) -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera:
-		create_tween().tween_property(camera, "v_offset", height, 0.25)
+# Once nothing else is said, the view goes back to the player.
+func _part() -> void:
+	if not in_dialogue and is_instance_valid(partner) and is_instance_valid(player):
+		partner.model.process_mode = Node.PROCESS_MODE_INHERIT
+		player.camera_rig.step_back()
+	if not in_dialogue:
+		partner = null
 
 
 func say(who: String, lines: Array) -> void:
@@ -395,6 +404,8 @@ func choose(who: String, text: String, choices: Array, disabled := []) -> int:
 func _type(text: String) -> void:
 	speech.text = text
 	speech.visible_ratio = 0.0
+	if partner:
+		partner.model.speak(text.get_slice("\n", 0))
 	var tween := speech.create_tween()
 	speech.set_meta("tween", tween)
 	tween.tween_property(speech, "visible_ratio", 1.0, text.length() / LETTERS_PER_SECOND)
@@ -426,6 +437,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.is_action_pressed("interact") and get_viewport().gui_get_focus_owner() is Button:
 				get_viewport().gui_get_focus_owner().pressed.emit()
 		elif talker and not in_menu and not full_screen and player.health > 0:
+			partner = talker if talker.get("model") else null
 			talker.interact()
 
 

@@ -155,7 +155,8 @@ func materials() -> void:
 	leaf_mat("vine", "vine", Color(0.7, 0.85, 0.6), 1.0, 0.0, 0.01)
 	for n in ["fir_far", "leaf_far", "island_far"]:
 		leaf_mat(n, n, Color(0.78, 0.88, 0.68), 1.2, 0.0, 0.0)
-	var grass := leaf_mat("grass", "grass", Color(0.92, 1.0, 0.48), 2.1, 0.0, 0.09)
+	var grass := leaf_mat("grass", "grass", Color(1.0, 0.97, 0.52), 1.7, 0.0, 0.09)
+	grass.set_shader_parameter("ground", Color("6f6430"))
 	grass.set_shader_parameter("rooted", true)
 	grass.set_shader_parameter("fade_start", 45.0)
 	grass.set_shader_parameter("fade_end", 58.0)
@@ -163,6 +164,7 @@ func materials() -> void:
 	var wheat := grass.duplicate()
 	wheat.set_shader_parameter("tint", Color(1.0, 0.78, 0.36))
 	wheat.set_shader_parameter("brightness", 4.2)
+	wheat.set_shader_parameter("ground", Color("9a7a3a"))
 	ResourceSaver.save(wheat, "res://props/wheat.tres")
 	mats["wheat"] = load("res://props/wheat.tres")
 	var bark: StandardMaterial3D = load("res://models/materials/root.tres").duplicate()

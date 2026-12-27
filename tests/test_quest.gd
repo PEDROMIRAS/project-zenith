@@ -22,7 +22,15 @@ func _initialize() -> void:
 	player.position = npc.position + Vector3(1.2, 0, 0)
 	await _interact()
 	var opened: bool = paused and ui.window.visible
+	# Her lips move with the words and the view comes to her face, then goes back to the player.
+	var widest := 0.0
+	for i in 40:
+		await process_frame
+		widest = maxf(widest, npc.model.shapes.open)
+	var close: bool = widest > 0.3 and root.get_camera_3d() == player.camera_rig.portrait
 	await _finish_dialogue()
+	await create_timer(1.0).timeout
+	var parted: bool = npc.model.shapes.open < 0.05 and root.get_camera_3d() == player.camera_rig.get_node("Camera3D")
 	var accepted: bool = not paused and objective.text == "Derrota a la bestia del templo"
 
 	# From now on she offers rest; the way out is the last option.
@@ -55,7 +63,7 @@ func _initialize() -> void:
 	var killed_first: bool = game.quest == game.Quest.COMPLETED
 
 	var results := {
-		ignored_far = ignored_far, opened = opened, accepted = accepted, offers_rest = offers_rest, not_done_early = not_done_early,
+		ignored_far = ignored_far, opened = opened, close = close, parted = parted, accepted = accepted, offers_rest = offers_rest, not_done_early = not_done_early,
 		return_hint = return_hint, completed = completed, killed_first = killed_first,
 		still_withered = still_withered, tree_restored = tree_restored,
 	}

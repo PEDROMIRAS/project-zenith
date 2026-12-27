@@ -50,7 +50,7 @@ El diseño completo del juego está en [DISENO.md](DISENO.md).
 - [x] Árbol de luz y tierra marchita que recupera el color
 - [x] Animaciones y esquiva del protagonista, cámara giratoria
 - [x] Jefe del templo con animaciones y barra de vida
-- [x] Personajes 3D, combo de tres golpes, sonido y menús
+- [x] Personajes 3D con expresiones y labios que siguen el diálogo, combo de tres golpes, sonido y menús
 - [x] Descanso, guardado, muerte con luz recuperable y mejoras
 - [x] Escenario realista y aldea con vecinos, rutinas y tiendas
 - [x] Inventario, objetos, interior de la taberna y sueños

@@ -18,6 +18,11 @@ const AFTER := ["El valle respira. Pero hay otros árboles, y otras guardianas q
 
 func _ready() -> void:
 	model.loop("idle")
+	_cheer()
+
+
+func _cheer() -> void:
+	model.feel("joy" if Game.tree_restored else "sorrow")
 
 
 func _process(delta: float) -> void:
@@ -33,6 +38,7 @@ func invitation() -> String:
 
 func interact() -> void:
 	model.loop("talk", 1.0, 0.3)
+	_cheer()
 	# Also covers defeating the beast before accepting the quest.
 	if Game.quest != Game.Quest.COMPLETED and get_tree().get_nodes_in_group("quest_target").is_empty():
 		await UI.say(NAME, THANKS)

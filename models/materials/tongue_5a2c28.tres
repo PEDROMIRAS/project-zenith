@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/tongue.webp" id="1_acfn0"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.2747316, 0.12892382, 0.1162449, 1)
+albedo_texture = ExtResource("1_acfn0")
+metallic_specular = 0.25
+roughness = 0.45

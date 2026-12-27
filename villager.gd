@@ -3,90 +3,90 @@ extends StaticBody3D
 
 const PEOPLE := {
 	tobar = {
-		name = "Tobar", role = "el herrero", trade = "sword", clip = "chop", tool = "hammer",
+		name = "Tobar", role = "el herrero", mood = "stern", trade = "sword", clip = "chop", tool = "hammer",
 		greet = "Ese filo ha visto más años que yo. Trae luz y lo despierto.",
 		lines = ["El hierro del valle se ha vuelto quebradizo desde que el árbol enfermó.", "La bestia no se asusta con los golpes. Aprende cuándo descansa y castígala ahí."],
 		after = ["¿Lo oyes? El yunque vuelve a cantar. El hierro sabe que hay luz."],
 		barks = ["¡Aparta de las chispas!", "Un golpe más…", "El fuego nunca miente."], after_barks = ["¡Hoy el hierro obedece!"],
 	},
 	nerea = {
-		name = "Nerea", role = "la boticaria", trade = "flasks", goods = ["oil"], clip = "idle",
+		name = "Nerea", role = "la boticaria", mood = "sorrow", trade = "flasks", goods = ["oil"], clip = "idle",
 		greet = "Savia de árbol joven. Amarga, pero cierra las heridas.",
 		lines = ["Bebe cuando la bestia esté lejos o en el suelo. Con prisas, la savia se derrama.", "Los marchitos no sufren. O eso me digo cada noche."],
 		after = ["La savia corre clara otra vez. Mira el color: parece miel."],
 		barks = ["Tres hojas, ni una más.", "Que no hierva…"], after_barks = ["¡Savia fresca!"],
 	},
 	iria = {
-		name = "Iria", role = "la mercadera", trade = "charm", goods = ["apple"], clip = "idle",
+		name = "Iria", role = "la mercadera", mood = "joy", trade = "charm", goods = ["apple"], clip = "idle",
 		greet = "Manzanas, zanahorias… y algo que no enseño a cualquiera.",
 		lines = ["Mi carro era de los que cruzaban las cuatro tierras. Ahora no cruza nadie.", "El ámbar guarda la luz que otros pierden. No me preguntes de dónde lo saqué."],
 		after = ["Si el camino se abre, seré la primera en recorrerlo."],
 		barks = ["¡Manzanas del valle!", "¡Últimas zanahorias!", "Mira, mira sin miedo."], after_barks = ["¡Hoy invito yo!"],
 	},
 	bruna = {
-		name = "Bruna", role = "la tabernera", goods = ["stew"], clip = "idle",
+		name = "Bruna", role = "la tabernera", mood = "joy", goods = ["stew"], clip = "idle",
 		greet = "El guiso está caliente y el cuarto del fondo, libre. La cama son diez de luz.",
 		lines = ["Siéntate donde quieras. Sobran sillas desde el invierno pasado.", "Alba no ha bajado a cenar en un mes. Dice que alguien tiene que vigilar el fuego."],
 		after = ["Esta noche la casa paga. ¡Y habrá música, si alguien recuerda cómo se toca!"],
 		barks = ["¡Sopa caliente!", "Esas botas, fuera de mi suelo."], after_barks = ["¡Hoy se canta!"],
 	},
 	elio = {
-		name = "Elio", role = "el labrador", clip = "harvest",
+		name = "Elio", role = "el labrador", mood = "sorrow", clip = "harvest",
 		lines = ["El trigo aún aguanta. Pero cada mañana la linde morada está un palmo más cerca.", "Dicen que antes había guardianes en cada tierra. Cinco, uno por árbol."],
 		after = ["¡La linde ha retrocedido! He visto brotes donde ayer había ceniza."],
 		barks = ["Buena espiga.", "Que no llueva hoy."], after_barks = ["¡Brotes nuevos!"],
 	},
 	aldara = {
-		name = "Aldara", role = "la más vieja", clip = "sit",
+		name = "Aldara", role = "la más vieja", mood = "sorrow", clip = "sit",
 		lines = ["Tu cara… No. Aquel guardián murió hace cien años, y yo era una niña.", "Hubo un dios al que dejamos de rezar. A los dioses olvidados no les queda más que el hambre."],
 		after = ["Cien años, y no has envejecido un día. No me lo expliques. Déjame creerlo."],
 		barks = ["Qué frío hace al norte.", "Ya no cantan los mirlos."], after_barks = ["Escucha: los mirlos."],
 	},
 	bren = {
-		name = "Bren", role = "el centinela", clip = "arms", armed = true,
+		name = "Bren", role = "el centinela", mood = "stern", clip = "arms", armed = true,
 		lines = ["Más allá de este punto no respondo de nadie. Si algo brilla en oro, rueda.", "Fui al templo una vez. Volví yo solo.", "Encadena tres golpes: el tercero los derriba."],
 		after = ["La espada ya me pesa de más. Por primera vez en años, el norte no me mira."],
 		barks = ["Ojos abiertos.", "Todo quieto… de momento."], after_barks = ["El norte está en calma."],
 	},
 	lia = {
-		name = "Lía", role = "la cazadora", clip = "idle",
+		name = "Lía", role = "la cazadora", mood = "stern", clip = "idle",
 		path = [Vector2(6, 9), Vector2(1.5, 24), Vector2(-4, 12), Vector2(-9, 1), Vector2(0.5, -12), Vector2(7, 2)],
 		lines = ["No quedan ciervos en el bosque. Quedan cosas que caminan como nosotros.", "Lucha en los claros. Entre los árboles no los ves venir."],
 		after = ["He encontrado huellas de ciervo junto al sendero. ¡Huellas de verdad!"],
 		barks = ["Huele a tierra seca.", "Hoy no salgo."], after_barks = ["¡Mañana salgo de caza!"],
 	},
 	mateo = {
-		name = "Mateo", role = "el pescador", clip = "lean",
+		name = "Mateo", role = "el pescador", mood = "sorrow", clip = "lean",
 		lines = ["Los peces ya no suben a la superficie. Algo les tira desde abajo.", "Si oyes al bosque callarse de golpe, no sigas andando."],
 		after = ["¡Han vuelto a saltar! Llévate uno. Bueno, cuando pique."],
 		barks = ["Paciencia…", "Hoy tampoco pican."], after_barks = ["¡Mira cómo saltan!"],
 	},
 	vecino = {
-		name = "Oto", role = "un vecino", clip = "sit_talk",
+		name = "Oto", role = "un vecino", mood = "sorrow", clip = "sit_talk",
 		lines = ["Mi hermano salió a por leña y volvió con ramas en la cabeza. Si lo ves… sé rápido."],
 		after = ["Lo enterramos bajo el roble. Gracias por devolvérmelo."],
 		barks = ["Otra ronda, Bruna.", "Antes éramos cuarenta."], after_barks = ["¡Por el viajero!"],
 	},
 	vecina = {
-		name = "Sabela", role = "una vecina", clip = "sit_talk",
+		name = "Sabela", role = "una vecina", mood = "sorrow", clip = "sit_talk",
 		lines = ["Dicen que fuiste tú quien apareció en el camino. ¿De verdad no recuerdas nada?"],
 		after = ["Anoche dejé la ventana abierta. Hacía años que no me atrevía."],
 		barks = ["¿Has oído eso?", "No bebas tanto."], after_barks = ["¡Salud!"],
 	},
 	breixo = {
-		name = "Breixo", role = "el músico", clip = "sit",
+		name = "Breixo", role = "el músico", mood = "sorrow", clip = "sit",
 		lines = ["Tenía un laúd. Lo quemamos en febrero: era él o los niños.", "Sé una canción de cinco guardianes. Me falta la última estrofa. Nadie la canta igual."],
 		after = ["He empezado a tallar otro laúd. Y ya tengo la última estrofa: esta noche la has escrito tú."],
 		barks = ["Cinco velaban, cinco…", "Acércate al fuego."], after_barks = ["¡La última estrofa!"],
 	},
 	dora = {
-		name = "Dora", role = "la forastera", clip = "sit_talk",
+		name = "Dora", role = "la forastera", mood = "stern", clip = "sit_talk",
 		lines = ["Vengo de la costa. Allí el árbol aún está en pie, pero su guardiana no abre la puerta.", "En el bosque he visto brillar cosas entre las hojas. No me atreví a pararme."],
 		after = ["Contaré esto en la costa. Puede que así ella abra."],
 		barks = ["La costa ya no es lo que era.", "¿Otra vez guiso?"], after_barks = ["Mañana me pongo en camino."],
 	},
 	moza = {
-		name = "Uxía", role = "la aguadora", clip = "idle", stride = "carry",
+		name = "Uxía", role = "la aguadora", mood = "joy", clip = "idle", stride = "carry",
 		path = [Vector2(5.4, -4.2), Vector2(0.5, 2), Vector2(-3.5, 10), Vector2(-2, 23), Vector2(2.5, 23), Vector2(3, 6)],
 		lines = ["El agua del pozo sabe a hierro. Tobar dice que son manías.", "Si vas al norte, no bebas del lago."],
 		after = ["¡Prueba el agua! Dulce. ¡Dulce!"],
@@ -114,6 +114,7 @@ func _ready() -> void:
 	person = PEOPLE[who]
 	model = load("res://models/%s.tscn" % who).instantiate()
 	add_child(model)
+	_cheer()
 	model.loop(person.clip)
 	model.animation.seek(randf() * model.animation.current_animation_length)
 	if person.has("tool"):
@@ -122,6 +123,11 @@ func _ready() -> void:
 		_carry("res://models/meshes/hero_sword.res", "spine_03", player.on_back())
 	if person.clip.begins_with("sit"):
 		$CollisionShape3D.position.y = 0.6
+
+
+# The awakening of the tree changes every face.
+func _cheer() -> void:
+	model.feel("joy" if Game.tree_restored else person.mood)
 
 
 func _carry(path: String, bone: String, where: Transform3D) -> void:
@@ -176,6 +182,8 @@ func _bark(distance: float, delta: float) -> void:
 		return
 	until_bark = randf_range(9.0, 18.0)
 	$Bark.text = person.after_barks.pick_random() if Game.tree_restored else person.barks.pick_random()
+	_cheer()
+	model.speak($Bark.text)
 	var tween := create_tween()
 	tween.tween_property($Bark, "modulate:a", 1.0, 0.3)
 	tween.parallel().tween_property($Bark, "outline_modulate:a", 0.8, 0.3)
@@ -189,6 +197,13 @@ func invitation() -> String:
 
 
 func interact() -> void:
+	_cheer()
+	model.loop("sit_talk" if person.clip.begins_with("sit") else person.clip if person.clip in ["arms", "lean"] else "talk", 1.0, 0.3)
+	await _attend()
+	model.loop(person.clip, 1.0, 0.3)
+
+
+func _attend() -> void:
 	while person.has("trade") or person.has("goods"):
 		var text: String = person.greet
 		var offers := []

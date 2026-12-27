@@ -9,15 +9,27 @@ const MIN_PITCH := deg_to_rad(-60)
 const MAX_PITCH := deg_to_rad(20)
 # Farther than this the player has been moved, not walked: jump instead of gliding.
 const SNAP_DISTANCE := 12.0
+# From the face of the one who talks to the camera.
+const CLOSE := 1.3
 
 var turn := 0.0
 var tremor := 0.0
+# The camera of the conversations.
+var portrait := Camera3D.new()
+var framing: Tween
 
 @onready var player: CharacterBody3D = get_parent()
 
 
 func _ready() -> void:
 	top_level = true
+	portrait.top_level = true
+	portrait.attributes = CameraAttributesPractical.new()
+	portrait.attributes.dof_blur_far_enabled = true
+	portrait.attributes.dof_blur_far_distance = 2.2
+	portrait.attributes.dof_blur_far_transition = 3.0
+	portrait.attributes.dof_blur_amount = 0.06
+	add_child(portrait)
 	global_position = player.global_position + Vector3.UP * HEIGHT
 	# Starts behind the player.
 	rotation.y = atan2(-player.facing.x, -player.facing.z)
@@ -52,6 +64,36 @@ func _physics_process(delta: float) -> void:
 		global_position = target
 	else:
 		global_position = global_position.lerp(target, 1.0 - exp(-FOLLOW * delta))
+
+
+# Goes to the face of someone, from the side where the player stands, and stays with it. Called on every frame
+# by the dialogue, because this node stops with the world.
+func close_up(model: Puppet, delta: float) -> void:
+	if framing:
+		framing.kill()
+	if not portrait.current:
+		portrait.global_transform = $Camera3D.global_transform
+		portrait.fov = $Camera3D.fov
+		portrait.make_current()
+	var bone := model.skeleton.find_bone("Head")
+	var face: Vector3 = model.skeleton.global_transform * model.skeleton.get_bone_global_pose(bone).origin + Vector3.UP * 0.06
+	var ahead := model.global_basis.z.slide(Vector3.UP).normalized()
+	var side := signf(ahead.cross(player.global_position - face).y)
+	var way := ahead.rotated(Vector3.UP, 0.42 * (side if side else 1.0)) + Vector3.UP * 0.05
+	var wall := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(face, face + way * CLOSE, 2))
+	var place: Vector3 = wall.position - way * 0.15 if wall else face + way * CLOSE
+	# Aims below the face, which stays above the window of the words.
+	var view := Transform3D(Basis.looking_at(face + Vector3.DOWN * 0.25 - place), place)
+	var share := 1.0 - exp(-6.0 * delta)
+	portrait.global_transform = portrait.global_transform.interpolate_with(view, share)
+	portrait.fov = lerpf(portrait.fov, 38.0, share)
+
+
+func step_back() -> void:
+	framing = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	framing.tween_property(portrait, "global_transform", $Camera3D.global_transform, 0.45)
+	framing.parallel().tween_property(portrait, "fov", $Camera3D.fov, 0.45)
+	framing.tween_callback($Camera3D.make_current)
 
 
 # Turns towards a point of interest, holds the view and gives the previous tilt back.

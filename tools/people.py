@@ -43,7 +43,7 @@ PARENT = [next((p for p, q in enumerate(JOINTS) if j in MODEL["nodes"][q].get("c
 
 
 def target(name):
-    found = glob.glob(DATA + "/targets/**/%s.target.gz" % name.split("/")[-1], recursive=True)
+    found = glob.glob(DATA + "/targets/**/%s.target.gz" % (name if name.startswith("units/") else name.split("/")[-1]), recursive=True)
     move = np.zeros_like(BASE)
     for line in gzip.open(found[0], "rt"):
         w = line.split()
@@ -93,6 +93,22 @@ def shape(person):
         for full in (["l-" + name, "r-" + name] if name.startswith(("eye-", "cheek-", "ear-")) else [name]):
             points += target(full) * x
     return points
+
+
+# What the face can do; puppet.gd mixes them.
+FACE = {
+    "blink": {"eye-left-closure": 1, "eye-right-closure": 1},
+    "open": {"mouth-open": 0.55},
+    "round": {"mouth-pursing": 0.8, "mouth-open": 0.2},
+    "joy": {"mouth-corner-puller": 0.9, "eye-left-slit": 0.25, "eye-right-slit": 0.25, "eyebrows-left-up": 0.2, "eyebrows-right-up": 0.2},
+    "stern": {"eyebrows-left-down": 0.9, "eyebrows-right-down": 0.9, "mouth-compression": 0.3, "eye-left-slit": 0.2, "eye-right-slit": 0.2},
+    "sorrow": {"eyebrows-left-inner-up": 1, "eyebrows-right-inner-up": 1, "mouth-depression": 0.6},
+}
+
+
+def expressions(points, person):
+    race = max(person.get("race", {"caucasian": 1}).items(), key=lambda r: r[1])[0]
+    return {name: points + sum(target("units/%s/%s" % (race, unit)) * x for unit, x in units.items()) for name, units in FACE.items()}
 
 
 # --- from the pose of MakeHuman to the T of the animations
@@ -346,7 +362,7 @@ def complexion(path, name):
 
 def build(name, person):
     points = shape(person)
-    closed = points + target("eye-left-closure") + target("eye-right-closure")
+    faces_made = expressions(points, person)
     rig = pose(points)
     pieces, hidden, notes = [], set(), {}
     clothes = person["clothes"]
@@ -390,14 +406,14 @@ def build(name, person):
     figure[bare] = points[bare]
     knee, hip = rig[1][BONES.index("calf_l")][1], rig[1][BONES.index("thigh_l")][1]
 
-    def add(part, at, uv, faces, corners, w, material, blinking=None):
+    def add(part, at, uv, faces, corners, w, material, moving=None):
         posed = skin(at, w, rig)
         n = normals(posed, faces)
         keys, back = np.unique(np.stack([faces.ravel(), corners.ravel()], 1), axis=0, return_inverse=True)
-        extra = None
-        if blinking is not None:
-            shut = skin(blinking, w, rig)
-            extra = [(shut - posed)[keys[:, 0]], (normals(shut, faces) - n)[keys[:, 0]]]
+        extra = {}
+        for shape_name, changed in (moving or {}).items():
+            moved = skin(changed, w, rig)
+            extra[shape_name] = [(moved - posed)[keys[:, 0]], (normals(moved, faces) - n)[keys[:, 0]]]
         pieces.append([part, posed[keys[:, 0]], n[keys[:, 0]], uv[keys[:, 1]], back.reshape(-1, 3), w[keys[:, 0]], extra])
         notes[part] = material
 
@@ -413,9 +429,21 @@ def build(name, person):
     folder = glob.glob(packs + "/mh/x_*/skins/%s" % skin_name)[0]
     assert not any("agpl" in open(f, errors="replace").read().lower() for f in glob.glob(folder + "/*.mhmat")), skin_name + " is not CC0"
     complexion(next(f for f in glob.glob(folder + "/*") if f.lower().endswith((".png", ".jpg")) and "normal" not in f.lower()), "face_" + skin_name)
-    add("Body", figure, BASE_UV, BASE_FACES[body], BASE_CORNERS[body], WEIGHTS, {"kind": "skin", "albedo": "face_" + skin_name, "color": person.get("tone", "ffffff")}, closed + figure - points)
+    # The inside of the mouth is not skin: it is dark and red.
+    teeth = Piece("teeth_base")
+    bite = teeth.fit(points)
+    low, high = bite.min(0) - [0.1, 0.06, 1.2], bite.max(0) + [0.1, 0.2, -0.02]
+    middle = points[BASE_FACES].mean(1)
+    # Its faces look towards the middle of the bite, those of the cheeks away from it.
+    a, b, c = points[BASE_FACES].transpose(1, 0, 2)
+    inward = (np.cross(b - a, c - a) * (middle - bite.mean(0))).sum(1) < 0
+    mouth = body & inward & ((middle > low) & (middle < high)).all(1)
+    body &= ~mouth
+    moving = {k: v + figure - points for k, v in faces_made.items()}
+    add("Body", figure, BASE_UV, BASE_FACES[body], BASE_CORNERS[body], WEIGHTS, {"kind": "skin", "albedo": "face_" + skin_name, "color": person.get("tone", "ffffff")}, moving)
+    add("Mouth", figure, BASE_UV, BASE_FACES[mouth], BASE_CORNERS[mouth], WEIGHTS, {"kind": "teeth", "albedo": "tongue", "color": "5a2c28"}, moving)
 
-    for part, asset, kind in [("Eyes", "low-poly", "eye"), ("Lashes", person.get("lashes", "eyelashes01"), "hair"), ("Brows", person.get("brows", "eyebrow001"), "hair")]:
+    for part, asset, kind in [("Eyes", "low-poly", "eye"), ("Teeth", "teeth_base", "teeth"), ("Tongue", "tongue01", "teeth"), ("Lashes", person.get("lashes", "eyelashes01"), "hair"), ("Brows", person.get("brows", "eyebrow001"), "hair")]:
         piece = Piece(asset)
         _, uv, faces, corners = piece.obj
         if part == "Eyes":
@@ -424,10 +452,22 @@ def build(name, person):
                 done.add(iris)
                 save(load(packs + "/mh/x_makehuman_system_assets/eyes/materials/%s_eye.png" % iris), "eye_" + iris, 512)
             material = {"kind": "eye", "albedo": "eye_" + iris, "color": "ffffff"}
+        elif kind == "teeth":
+            if part not in done:
+                done.add(part)
+                save(load(glob.glob(piece.folder + "/*.png")[0]), part.lower(), 512)
+            material = {"kind": "teeth", "albedo": part.lower(), "color": "a89c8c" if part == "Teeth" else "8a6a64"}
         else:
             undyed(piece.folder + "/%s.png" % asset, asset, 512, True)
             material = {"kind": "hair", "albedo": asset, "color": "181210" if part == "Lashes" else person.get("hair_color", "4a3426")}
-        add(part, piece.fit(points), uv, faces, corners, piece.bones(), material, piece.fit(closed) if part == "Lashes" else None)
+        at, moving = piece.fit(points), {k: piece.fit(v) for k, v in faces_made.items()}
+        if part == "Teeth":
+            # A narrower bite than the original, which came out at the corners of a smile, with the lower row behind the lip.
+            lower = (at - moving["open"])[:, 1:2] > 0.05
+            center = at.mean(0)
+            settle = (at - center) * [-0.14, 0, 0] + np.where(lower, [0, -0.07, -0.05], [0, -0.09, -0.02])
+            at, moving = at + settle, {k: v + settle for k, v in moving.items()}
+        add(part, at, uv, faces, corners, piece.bones(), material, None if part == "Eyes" else moving)
 
     for spec, piece, at in fitted:
         _, uv, faces, corners = piece.obj
@@ -468,7 +508,7 @@ def build(name, person):
             area = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()
             flat = np.abs((q - p)[:, 0] * (r - p)[:, 1] - (q - p)[:, 1] * (r - p)[:, 0]).sum()
             material = {"kind": kind, "color": color, "scale": float((area / max(flat, 1e-9)) ** 0.5)}
-        add(part, at, uv, faces, corners, w, material)
+        add(part, at, uv, faces, corners, w, material, {k: at + piece.fit(v) - piece.fit(points) for k, v in faces_made.items()} if spec["part"] in ["beard", "moustache"] else None)
 
     # Feet on the ground and the hips at the height the animations expect.
     floor = min(p[1][:, 1].min() for p in pieces)
@@ -476,8 +516,8 @@ def build(name, person):
     scale = PLACE[BONES.index("pelvis")][1] / (new[BONES.index("pelvis")][1] - floor)
     for p in pieces:
         p[1] = (p[1] - [0, floor, 0]) * scale
-        if p[6]:
-            p[6][0] = p[6][0] * scale
+        for change in p[6].values():
+            change[0] = change[0] * scale
     places = (new - [0, floor, 0]) * scale
     places[0] = 0
     write(name, pieces, places)
@@ -525,8 +565,8 @@ def write(name, pieces, places):
             "JOINTS_0": store(best.astype(np.uint16).copy(order="C"), "VEC4", 5123), "WEIGHTS_0": store(share.astype(np.float32).copy(order="C"), "VEC4", 5126)}, "indices": store(faces.astype(np.uint32).ravel(), "SCALAR", 5125)}
         mesh = {"name": part, "primitives": [primitive]}
         if extra:
-            primitive["targets"] = [{"POSITION": store(extra[0].astype(np.float32), "VEC3", 5126, True), "NORMAL": store(extra[1].astype(np.float32), "VEC3", 5126)}]
-            mesh |= {"weights": [0], "extras": {"targetNames": ["blink"]}}
+            primitive["targets"] = [{"POSITION": store(move.astype(np.float32), "VEC3", 5126, True), "NORMAL": store(turn.astype(np.float32), "VEC3", 5126)} for move, turn in extra.values()]
+            mesh |= {"weights": [0] * len(extra), "extras": {"targetNames": list(extra)}}
         nodes.append({"name": part, "mesh": len(meshes), "skin": 0})
         meshes.append(mesh)
     count = len(BONES)

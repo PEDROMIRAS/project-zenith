@@ -71,7 +71,7 @@ func person(name: String) -> void:
 	for mesh: MeshInstance3D in skeleton.get_children().filter(func(c): return c is MeshInstance3D):
 		var part := String(mesh.name)
 		skin = mesh.skin
-		if creature and (part in ["Brows", "Lashes"] or part == "Eyes" and name == "beast"):
+		if creature and (part in ["Brows", "Lashes", "Teeth", "Tongue"] or part == "Eyes" and name == "beast"):
 			mesh.free()
 		elif creature and part == "Body":
 			var neck: float = Growth.new(skeleton).place("Head").y + 0.03
@@ -103,10 +103,10 @@ func person_material(notes: Dictionary) -> String:
 	# Undyed textures have a mean of 0.6.
 	var dye := Color(notes.color)
 	# The sun of the valley is strong: colours are chosen as they should look under it.
-	var worn := dye.srgb_to_linear() * (0.85 if kind == "skin" else 1.0 if kind == "eye" else 0.55)
+	var worn := dye.srgb_to_linear() * (0.85 if kind == "skin" else 1.0 if kind == "eye" else 0.6 if kind == "teeth" else 0.55)
 	dye = Color(worn, 1.0).linear_to_srgb()
 	var even := Color(dye.srgb_to_linear() / Color(0.6, 0.6, 0.6).srgb_to_linear()).linear_to_srgb()
-	m.albedo_color = dye if kind in ["skin", "eye"] else Color(even, 1.0)
+	m.albedo_color = dye if kind in ["skin", "eye", "teeth"] else Color(even, 1.0)
 	var map: String = notes.get("albedo", "fabric_" + kind)
 	m.albedo_texture = load("res://models/textures/%s.webp" % map)
 	var relief: String = "res://models/textures/%s_normal.webp" % notes.get("normal", map).trim_suffix("_normal")
@@ -121,6 +121,10 @@ func person_material(notes: Dictionary) -> String:
 			m.subsurf_scatter_enabled = true
 			m.subsurf_scatter_strength = 0.25
 			m.subsurf_scatter_skin_mode = true
+		"teeth":
+			m.roughness = 0.45
+			m.metallic_specular = 0.25
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"eye":
 			m.roughness = 0.08
 		"hair":

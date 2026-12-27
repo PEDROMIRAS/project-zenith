@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/teeth.webp" id="1_akfrn"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.52197087, 0.48393413, 0.43321833, 1)
+albedo_texture = ExtResource("1_akfrn")
+metallic_specular = 0.25
+roughness = 0.45

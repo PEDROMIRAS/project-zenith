@@ -1,18 +1,21 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://puppet.gd" id="1_ue1xp"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_body.res" id="2_6e0jw"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_eyes.res" id="3_xjwek"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_lashes.res" id="4_uya1k"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_brows.res" id="5_lr4uo"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_boots.res" id="6_1ct7f"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_shirt.res" id="7_nabhx"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_skirt.res" id="8_3g86q"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_bodice.res" id="9_df36l"]
-[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_hair.res" id="10_4hbl3"]
-[ext_resource type="AnimationLibrary" path="res://models/animations.res" id="11_hscqq"]
+[ext_resource type="Script" path="res://puppet.gd" id="1_uya1k"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_body.res" id="2_lr4uo"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_mouth.res" id="3_1ct7f"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_eyes.res" id="4_nabhx"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_teeth.res" id="5_3g86q"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_tongue.res" id="6_df36l"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_lashes.res" id="7_4hbl3"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_brows.res" id="8_hscqq"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_boots.res" id="9_toptp"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_shirt.res" id="10_rc1j5"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_skirt.res" id="11_4p7nk"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_bodice.res" id="12_42jnh"]
+[ext_resource type="ArrayMesh" path="res://models/meshes/vecina_hair.res" id="13_lwiyc"]
+[ext_resource type="AnimationLibrary" path="res://models/animations.res" id="14_12bgk"]
 
-[sub_resource type="Skin" id="Skin_toptp"]
+[sub_resource type="Skin" id="Skin_3ki6f"]
 resource_name = "Skin"
 bind_count = 65
 bind/0/name = &""
@@ -211,10 +214,10 @@ bind/64/name = &""
 bind/64/bone = 64
 bind/64/pose = Transform3D(-1.0000001, -4.016756e-15, 1.6986575e-14, -2.8975676e-15, 2.735969e-07, 1.0000002, 1.7534761e-14, 1.0000004, -2.252954e-07, -0.10649148, -0.18164283, -0.029641885)
 
-[node name="Vecina" type="Node3D" unique_id=1305987096]
-script = ExtResource("1_ue1xp")
+[node name="Vecina" type="Node3D" unique_id=1332935507]
+script = ExtResource("1_uya1k")
 
-[node name="Skeleton3D" type="Skeleton3D" parent="." unique_id=1475507052]
+[node name="Skeleton3D" type="Skeleton3D" parent="." unique_id=261492795]
 transform = Transform3D(0.9238079, 0, 0, 0, 0.9238079, 0, 0, 0, 0.9238079, 0, 0, 0)
 bones/0/name = "root"
 bones/0/parent = -1
@@ -737,52 +740,101 @@ bones/64/rotation = Quaternion(1.4901161e-08, 4.3711495e-08, 1.3559501e-14, 1)
 bones/64/scale = Vector3(1, 1, 1)
 bones/64/skin_scale = Vector3(1, 1, 1)
 
-[node name="Body" type="MeshInstance3D" parent="Skeleton3D" unique_id=883398744]
-mesh = ExtResource("2_6e0jw")
-skin = SubResource("Skin_toptp")
+[node name="Body" type="MeshInstance3D" parent="Skeleton3D" unique_id=925245629]
+mesh = ExtResource("2_lr4uo")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 blend_shapes/blink = 0.0
+blend_shapes/open = 0.0
+blend_shapes/round = 0.0
+blend_shapes/joy = 0.0
+blend_shapes/stern = 0.0
+blend_shapes/sorrow = 0.0
 
-[node name="Eyes" type="MeshInstance3D" parent="Skeleton3D" unique_id=329933580]
-mesh = ExtResource("3_xjwek")
-skin = SubResource("Skin_toptp")
-skeleton = NodePath("..")
-
-[node name="Lashes" type="MeshInstance3D" parent="Skeleton3D" unique_id=2046656836]
-mesh = ExtResource("4_uya1k")
-skin = SubResource("Skin_toptp")
+[node name="Mouth" type="MeshInstance3D" parent="Skeleton3D" unique_id=2010766304]
+mesh = ExtResource("3_1ct7f")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 blend_shapes/blink = 0.0
+blend_shapes/open = 0.0
+blend_shapes/round = 0.0
+blend_shapes/joy = 0.0
+blend_shapes/stern = 0.0
+blend_shapes/sorrow = 0.0
 
-[node name="Brows" type="MeshInstance3D" parent="Skeleton3D" unique_id=157283798]
-mesh = ExtResource("5_lr4uo")
-skin = SubResource("Skin_toptp")
+[node name="Eyes" type="MeshInstance3D" parent="Skeleton3D" unique_id=1030716870]
+mesh = ExtResource("4_nabhx")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 
-[node name="Boots" type="MeshInstance3D" parent="Skeleton3D" unique_id=1564234382]
-mesh = ExtResource("6_1ct7f")
-skin = SubResource("Skin_toptp")
+[node name="Teeth" type="MeshInstance3D" parent="Skeleton3D" unique_id=1704981177]
+mesh = ExtResource("5_3g86q")
+skin = SubResource("Skin_3ki6f")
+skeleton = NodePath("..")
+blend_shapes/blink = 0.0
+blend_shapes/open = 0.0
+blend_shapes/round = 0.0
+blend_shapes/joy = 0.0
+blend_shapes/stern = 0.0
+blend_shapes/sorrow = 0.0
+
+[node name="Tongue" type="MeshInstance3D" parent="Skeleton3D" unique_id=690104566]
+mesh = ExtResource("6_df36l")
+skin = SubResource("Skin_3ki6f")
+skeleton = NodePath("..")
+blend_shapes/blink = 0.0
+blend_shapes/open = 0.0
+blend_shapes/round = 0.0
+blend_shapes/joy = 0.0
+blend_shapes/stern = 0.0
+blend_shapes/sorrow = 0.0
+
+[node name="Lashes" type="MeshInstance3D" parent="Skeleton3D" unique_id=2109838898]
+mesh = ExtResource("7_4hbl3")
+skin = SubResource("Skin_3ki6f")
+skeleton = NodePath("..")
+blend_shapes/blink = 0.0
+blend_shapes/open = 0.0
+blend_shapes/round = 0.0
+blend_shapes/joy = 0.0
+blend_shapes/stern = 0.0
+blend_shapes/sorrow = 0.0
+
+[node name="Brows" type="MeshInstance3D" parent="Skeleton3D" unique_id=627901768]
+mesh = ExtResource("8_hscqq")
+skin = SubResource("Skin_3ki6f")
+skeleton = NodePath("..")
+blend_shapes/blink = 0.0
+blend_shapes/open = 0.0
+blend_shapes/round = 0.0
+blend_shapes/joy = 0.0
+blend_shapes/stern = 0.0
+blend_shapes/sorrow = 0.0
+
+[node name="Boots" type="MeshInstance3D" parent="Skeleton3D" unique_id=2103192226]
+mesh = ExtResource("9_toptp")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 
-[node name="Shirt" type="MeshInstance3D" parent="Skeleton3D" unique_id=1350759236]
-mesh = ExtResource("7_nabhx")
-skin = SubResource("Skin_toptp")
+[node name="Shirt" type="MeshInstance3D" parent="Skeleton3D" unique_id=14039551]
+mesh = ExtResource("10_rc1j5")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 
-[node name="Skirt" type="MeshInstance3D" parent="Skeleton3D" unique_id=817183913]
-mesh = ExtResource("8_3g86q")
-skin = SubResource("Skin_toptp")
+[node name="Skirt" type="MeshInstance3D" parent="Skeleton3D" unique_id=1758411464]
+mesh = ExtResource("11_4p7nk")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 
-[node name="Bodice" type="MeshInstance3D" parent="Skeleton3D" unique_id=1344572454]
-mesh = ExtResource("9_df36l")
-skin = SubResource("Skin_toptp")
+[node name="Bodice" type="MeshInstance3D" parent="Skeleton3D" unique_id=344023222]
+mesh = ExtResource("12_42jnh")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 
-[node name="Hair" type="MeshInstance3D" parent="Skeleton3D" unique_id=331658429]
-mesh = ExtResource("10_4hbl3")
-skin = SubResource("Skin_toptp")
+[node name="Hair" type="MeshInstance3D" parent="Skeleton3D" unique_id=1759555747]
+mesh = ExtResource("13_lwiyc")
+skin = SubResource("Skin_3ki6f")
 skeleton = NodePath("..")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=244730064]
-libraries/ = ExtResource("11_hscqq")
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1881976996]
+libraries/ = ExtResource("14_12bgk")
