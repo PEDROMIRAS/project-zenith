@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/face_young_caucasian_female.webp" id="1_5d2oo"]
+[ext_resource type="Texture2D" path="res://models/textures/face_young_caucasian_female_normal.webp" id="2_3vq4b"]
+
+[resource]
+albedo_color = Color(0.82464516, 0.71103615, 0.60475683, 1)
+albedo_texture = ExtResource("1_5d2oo")
+metallic_specular = 0.4
+roughness = 0.5
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_3vq4b")
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.25
+subsurf_scatter_skin_mode = true

@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/eyebrow001.webp" id="1_ki08r"]
+
+[resource]
+transparency = 4
+cull_mode = 2
+albedo_color = Color(0.14206977, 0.11252778, 0.10268046, 1)
+albedo_texture = ExtResource("1_ki08r")
+metallic_specular = 0.3
+roughness = 0.55

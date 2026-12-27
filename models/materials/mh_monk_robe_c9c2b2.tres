@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/mh_monk_robe.webp" id="1_04qwl"]
+[ext_resource type="Texture2D" path="res://models/textures/mh_monk_robe_normal.webp" id="2_7l1gy"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(1.0037116, 0.969246, 0.8904673, 1)
+albedo_texture = ExtResource("1_04qwl")
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2_7l1gy")

@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/face_toigo_light_skin_female_ginger.webp" id="1_2cwtr"]
+[ext_resource type="Texture2D" path="res://models/textures/face_toigo_light_skin_female_ginger_normal.webp" id="2_o6v41"]
+
+[resource]
+albedo_color = Color(0.9309246, 0.9309246, 0.9309246, 1)
+albedo_texture = ExtResource("1_2cwtr")
+metallic_specular = 0.4
+roughness = 0.5
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_o6v41")
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.25
+subsurf_scatter_skin_mode = true

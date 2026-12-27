@@ -1,6 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[ext_resource type="Texture2D" path="res://models/textures/eyes.webp" id="1_xc5uy"]
-
-[resource]
-albedo_texture = ExtResource("1_xc5uy")

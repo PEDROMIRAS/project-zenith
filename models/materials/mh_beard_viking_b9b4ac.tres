@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/mh_beard_viking.webp" id="1_16kjs"]
+
+[resource]
+transparency = 4
+cull_mode = 2
+albedo_color = Color(0.9249331, 0.9003147, 0.86092526, 1)
+albedo_texture = ExtResource("1_16kjs")
+metallic_specular = 0.3
+roughness = 0.55

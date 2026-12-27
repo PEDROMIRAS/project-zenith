@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/fabric_linen.webp" id="1_o1wmy"]
+[ext_resource type="Texture2D" path="res://models/textures/fabric_linen_normal.webp" id="2_4tpyw"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.9200093, 0.8461543, 0.69352055, 1)
+albedo_texture = ExtResource("1_o1wmy")
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2_4tpyw")
+uv1_scale = Vector3(2.9085166, 2.9085166, 2.9085166)

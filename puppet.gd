@@ -1,9 +1,10 @@
 class_name Puppet
 extends Node3D
-# A 3D character of models/: plays its clips, turns, flashes and holds things.
+# A 3D character of models/: plays its clips, turns, blinks, flashes and holds things.
 
 var overlay := ShaderMaterial.new()
 var glowing := false
+var lids := []
 
 @onready var animation: AnimationPlayer = $AnimationPlayer
 @onready var skeleton: Skeleton3D = $Skeleton3D
@@ -11,6 +12,22 @@ var glowing := false
 
 func _ready() -> void:
 	overlay.shader = preload("res://glow.gdshader")
+	lids = skeleton.get_children().filter(func(c): return c is MeshInstance3D and c.find_blend_shape_by_name("blink") >= 0)
+	if lids:
+		_blink()
+
+
+func _blink() -> void:
+	var tween := create_tween()
+	tween.tween_interval(randf_range(1.5, 6.0))
+	tween.tween_method(_close_eyes, 0.0, 1.0, 0.07)
+	tween.tween_method(_close_eyes, 1.0, 0.0, 0.13)
+	tween.finished.connect(_blink)
+
+
+func _close_eyes(amount: float) -> void:
+	for lid: MeshInstance3D in lids:
+		lid.set_blend_shape_value(0, amount)
 
 
 # Keeps a clip going; calling it every frame is fine.
@@ -54,24 +71,3 @@ func hold(thing: Node3D, bone: String, where := Transform3D.IDENTITY) -> void:
 	grip.add_child(thing)
 	thing.transform = where
 
-
-# Chooses among the clothes and hair of the model. Every key is optional.
-func dress(look: Dictionary) -> void:
-	var outfit: String = look.get("outfit", "Peasant")
-	for mesh: MeshInstance3D in skeleton.get_children().filter(func(c): return c is MeshInstance3D):
-		var part := String(mesh.name)
-		if part.begins_with("Peasant") or part.begins_with("Ranger"):
-			mesh.visible = part.begins_with(outfit) and not look.get("without", []).any(func(word): return part.contains(word))
-			mesh.set_surface_override_material(0, _material(look.get("cloth", outfit.to_lower())))
-		elif part.begins_with("Hair"):
-			mesh.visible = part in look.get("hair", [])
-		if part.begins_with("Hair") or part.begins_with("Eyebrows"):
-			var material: String = mesh.mesh.surface_get_material(0).resource_path.get_file().get_basename()
-			mesh.set_surface_override_material(0, _material("%s_%s" % [material.left(6), look.get("hair_color", "brown")]))
-		elif part == "Head" and look.has("skin"):
-			var skin: String = mesh.mesh.surface_get_material(0).resource_path.get_file().get_basename()
-			mesh.set_surface_override_material(0, _material("%s_%s" % [skin, look.skin]))
-
-
-func _material(material: String) -> Material:
-	return load("res://models/materials/%s.tres" % material)

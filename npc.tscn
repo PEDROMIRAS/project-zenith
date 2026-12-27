@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://npc.gd" id="1"]
-[ext_resource type="PackedScene" path="res://models/woman.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://models/alba.tscn" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4

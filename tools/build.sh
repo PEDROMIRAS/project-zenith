@@ -4,9 +4,12 @@
 set -e
 "$GODOT" --headless --path . --script tools/textures.gd
 mkdir -p props/textures
-for job in houses furniture clothes; do
+for job in houses furniture fabrics; do
 	"$BLENDER" -b --python-exit-code 1 -P tools/scans.py -- "$PACKS" "$PWD" $job
 done
+# The people need the MPFB extension in Blender and the packs of MakeHuman in $PACKS/mh.
+export PEOPLE="${PEOPLE:-$PACKS/people}"
+"$BLENDER" -b --python-exit-code 1 -P tools/people.py -- "$PACKS" "$PWD" "$PEOPLE"
 "$BLENDER" -b --python-exit-code 1 -P tools/sounds.py -- "$SOUNDS" "$PWD/sounds"
 "$GODOT" --headless --path . --import
 # Textures seen in 3D: compressed on the GPU and with mipmaps.

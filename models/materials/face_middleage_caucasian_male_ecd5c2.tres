@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/face_middleage_caucasian_male.webp" id="1_g2kv7"]
+[ext_resource type="Texture2D" path="res://models/textures/face_middleage_caucasian_male_normal.webp" id="2_fncop"]
+
+[resource]
+albedo_color = Color(0.8612932, 0.7770027, 0.70737135, 1)
+albedo_texture = ExtResource("1_g2kv7")
+metallic_specular = 0.4
+roughness = 0.5
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_fncop")
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.25
+subsurf_scatter_skin_mode = true

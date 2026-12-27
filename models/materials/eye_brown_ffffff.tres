@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/eye_brown.webp" id="1_5ltn4"]
+
+[resource]
+albedo_texture = ExtResource("1_5ltn4")
+roughness = 0.08

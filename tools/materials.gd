@@ -1,38 +1,12 @@
 extends SceneTree
-# Materials of the characters. Run after textures.gd and an import.
-const HAIR := { black = "3a3230", brown = "7a5a42", red = "b0603a", blond = "e6c88a", grey = "c9c5c0" }
-
+# Materials of the props, the sword and the creatures. Run after textures.gd and an import.
 func _initialize() -> void:
-	for kind in ["peasant", "ranger"]:
-		for n in ["", "_2", "_3"]:
-			cloth(kind + n, kind)
-	cloth("ranger_hero", "ranger")
-	cloth("ranger_alba", "ranger")
 	for kind in ["props", "metal", "furniture", "cloth"]:
 		cloth("trim_" + kind, "trim_" + kind)
 	# The bronze of the pack, turned to steel by lowering its colour.
 	var steel: ORMMaterial3D = load("res://models/materials/trim_props.tres").duplicate()
 	steel.albedo_color = Color(0.86, 0.89, 0.93)
 	save(steel, "steel")
-	for sex in ["male", "female"]:
-		for tone in { "": "ffffff", "_tan": "d9b08c", "_dark": "9a6a4c" }:
-			var skin := base("skin_%s" % sex, "skin_%s_normal" % sex)
-			skin.albedo_color = Color({ "": "ffffff", "_tan": "d9b08c", "_dark": "9a6a4c" }[tone])
-			skin.roughness = 0.55
-			skin.subsurf_scatter_enabled = true
-			skin.subsurf_scatter_strength = 0.15
-			save(skin, "skin_%s%s" % [sex, tone])
-	save(base("eyes", ""), "eyes")
-	for n in ["1", "2"]:
-		for color in HAIR:
-			var hair := base("hair_" + n, "hair_%s_normal" % n)
-			hair.albedo_color = Color(HAIR[color])
-			hair.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			hair.alpha_scissor_threshold = 0.4
-			hair.cull_mode = BaseMaterial3D.CULL_DISABLED
-			hair.roughness = 0.6
-			save(hair, "hair_%s_%s" % [n, color])
-		save(load("res://models/materials/hair_%s_brown.tres" % n).duplicate(), "hair_" + n)
 	creature()
 	quit()
 
@@ -85,6 +59,3 @@ func creature() -> void:
 	ember.emission = Color("c050ff")
 	ember.emission_energy_multiplier = 5.0
 	save(ember, "ember")
-	var rags: Material = load("res://models/materials/peasant.tres").duplicate()
-	rags.albedo_color = Color("6a5f70")
-	save(rags, "rags")

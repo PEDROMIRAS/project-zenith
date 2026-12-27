@@ -1,9 +1,8 @@
 extends SceneTree
-# Builds models/ from the free CC0 packs by Quaternius. PACKS is the folder where they were unpacked.
+# Builds models/ from the people made by people.py, in the folder PEOPLE, and the animations and sword of Quaternius (CC0), unpacked in PACKS.
 # godot --headless --path . --script tools/characters.gd
 var packs := OS.get_environment("PACKS") + "/"
-var outfits := packs + "x_modular-character-outfits-fantasy/Modular Character Outfits - Fantasy[Standard]/"
-var bodies := packs + "x_universal-base-characters/Universal Base Characters[Standard]/"
+var people := OS.get_environment("PEOPLE") + "/"
 var rng := RandomNumberGenerator.new()
 
 const CLIPS := {
@@ -22,11 +21,9 @@ func _initialize() -> void:
 	var sword: MeshInstance3D = read(packs + "x_fantasy-props-megakit/Exports/glTF/Sword_Bronze.gltf").find_children("*", "MeshInstance3D")[0]
 	sword.name = "sword"
 	keep("hero", sword, "steel")
-	person("hero", "Male", ["Ranger"], [])
-	person("man", "Male", ["Peasant", "Ranger"], ["Hair_Buzzed", "Hair_SimpleParted", "Hair_Beard", "Eyebrows_Regular"])
-	person("woman", "Female", ["Peasant", "Ranger"], ["Hair_Long", "Hair_Buns", "Hair_SimpleParted", "Eyebrows_Female"])
-	monster("withered", false)
-	monster("beast", true)
+	for file in DirAccess.get_files_at(people):
+		if file.ends_with(".glb"):
+			person(file.get_basename())
 	quit()
 
 
@@ -58,33 +55,31 @@ func animations() -> void:
 	ResourceSaver.save(library, "res://models/animations.res", ResourceSaver.FLAG_COMPRESS)
 
 
-func person(name: String, sex: String, sets: Array, hairs: Array) -> void:
+# One of the people of tools/people.py. Their garments are already on the skeleton of the animations.
+func person(name: String) -> void:
 	var model := Node3D.new()
 	model.name = name.to_pascal_case()
-	var source := read(bodies + "Base Characters/Godot - UE/Superhero_%s_FullBody.gltf" % sex)
+	var source := read(people + name + ".glb")
+	var notes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(people + name + ".json"))
 	var skeleton: Skeleton3D = source.find_children("*", "Skeleton3D")[0]
 	skeleton.get_parent().remove_child(skeleton)
 	own(model, model, skeleton)
+	skeleton.name = "Skeleton3D"
+	skeleton.scale = Vector3.ONE * notes.size
+	var creature := name in ["withered", "beast"]
+	var skin: Skin
 	for mesh: MeshInstance3D in skeleton.get_children().filter(func(c): return c is MeshInstance3D):
-		if mesh.name.containsn("superhero"):
-			mesh.name = "Head"
-			keep(name, mesh, "skin_" + sex.to_lower(), func(p: Vector3) -> bool: return p.y > 1.43 and absf(p.x) < (0.09 if p.y < 1.53 else 0.16) and (hairs or p.y < 1.75 and p.z > -0.03))
-		elif mesh.name.containsn("brow"):
+		var part := String(mesh.name)
+		skin = mesh.skin
+		if creature and (part in ["Brows", "Lashes"] or part == "Eyes" and name == "beast"):
 			mesh.free()
+		elif creature and part == "Body":
+			var neck: float = Growth.new(skeleton).place("Head").y + 0.03
+			keep(name, mesh, "bark_skin", (func(p: Vector3) -> bool: return p.y < neck) if name == "beast" else Callable())
 		else:
-			keep(name, mesh, "eyes")
-	for set_name in sets:
-		var outfit := read(outfits + "Exports/glTF (Godot-Unreal)/Outfits/%s_%s.gltf" % [sex, set_name])
-		for mesh: MeshInstance3D in outfit.find_children("*", "MeshInstance3D"):
-			mesh.name = mesh.name.trim_prefix(sex + "_")
-			adopt(model, skeleton, mesh)
-			keep(name, mesh, "ranger_hero" if name == "hero" else set_name.to_lower())
-	for hair in hairs:
-		var piece := read(bodies + "Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/%s.gltf" % hair)
-		for mesh: MeshInstance3D in piece.find_children("*", "MeshInstance3D"):
-			mesh.name = hair
-			adopt(model, skeleton, mesh)
-			keep(name, mesh, "hair_2" if "T_Hair_2" in str(mesh.mesh.surface_get_material(0).resource_name) + texture_name(mesh) else "hair_1")
+			keep(name, mesh, "ember" if creature and part == "Eyes" else person_material(notes[part]))
+	if creature:
+		monster(name, model, skeleton, skin)
 	model.set_script(load("res://puppet.gd"))
 	var player := AnimationPlayer.new()
 	own(model, model, player)
@@ -96,8 +91,50 @@ func person(name: String, sex: String, sets: Array, hairs: Array) -> void:
 	print(name, " ", skeleton.get_children().map(func(c): return c.name))
 
 
-func texture_name(mesh: MeshInstance3D) -> String:
-	return mesh.mesh.surface_get_material(0).resource_name.replace("MI_Hair", "T_Hair")
+const FABRICS := { linen = 0.35, wool = 0.3, leather = 0.4 }
+
+# Equal descriptions share one material; the file is named after its texture and colour.
+func person_material(notes: Dictionary) -> String:
+	var kind: String = notes.kind
+	var file: String = "%s_%s" % [notes.get("albedo", kind), notes.color]
+	if notes.has("scale"):
+		file += "_%d" % roundi(notes.scale * 100)
+	var m := StandardMaterial3D.new()
+	# Undyed textures have a mean of 0.6.
+	var dye := Color(notes.color)
+	# The sun of the valley is strong: colours are chosen as they should look under it.
+	var worn := dye.srgb_to_linear() * (0.85 if kind == "skin" else 1.0 if kind == "eye" else 0.55)
+	dye = Color(worn, 1.0).linear_to_srgb()
+	var even := Color(dye.srgb_to_linear() / Color(0.6, 0.6, 0.6).srgb_to_linear()).linear_to_srgb()
+	m.albedo_color = dye if kind in ["skin", "eye"] else Color(even, 1.0)
+	var map: String = notes.get("albedo", "fabric_" + kind)
+	m.albedo_texture = load("res://models/textures/%s.webp" % map)
+	var relief: String = "res://models/textures/%s_normal.webp" % notes.get("normal", map).trim_suffix("_normal")
+	if ResourceLoader.exists(relief):
+		m.normal_enabled = true
+		m.normal_texture = load(relief)
+	match kind:
+		"skin":
+			m.roughness = 0.5
+			m.metallic_specular = 0.4
+			m.normal_scale = 0.6
+			m.subsurf_scatter_enabled = true
+			m.subsurf_scatter_strength = 0.25
+			m.subsurf_scatter_skin_mode = true
+		"eye":
+			m.roughness = 0.08
+		"hair":
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.roughness = 0.55
+			m.metallic_specular = 0.3
+		_:
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.roughness = 0.6 if kind == "leather" else 0.92
+			if notes.has("scale"):
+				m.uv1_scale = Vector3.ONE * notes.scale / FABRICS[kind]
+	ResourceSaver.save(m, "res://models/materials/%s.tres" % file)
+	return file
 
 
 func own(model: Node, parent: Node, child: Node) -> void:
@@ -108,15 +145,12 @@ func own(model: Node, parent: Node, child: Node) -> void:
 		grandchild.owner = model
 
 
-func adopt(model: Node, skeleton: Skeleton3D, mesh: MeshInstance3D) -> void:
-	mesh.get_parent().remove_child(mesh)
-	own(model, skeleton, mesh)
-	mesh.skeleton = NodePath("..")
-
-
 # Saves the mesh with levels of detail, optionally cutting away what the clothes cover.
 func keep(owner_name: String, mesh: MeshInstance3D, material: String, inside := Callable()) -> void:
 	var importer := ImporterMesh.new()
+	for i in mesh.mesh.get_blend_shape_count():
+		importer.add_blend_shape(mesh.mesh.get_blend_shape_name(i))
+	importer.set_blend_shape_mode(mesh.mesh.blend_shape_mode)
 	for s in mesh.mesh.get_surface_count():
 		var arrays: Array = mesh.mesh.surface_get_arrays(s)
 		for custom in range(Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM3 + 1):
@@ -129,7 +163,7 @@ func keep(owner_name: String, mesh: MeshInstance3D, material: String, inside := 
 				if inside.call(points[index[i]]) and inside.call(points[index[i + 1]]) and inside.call(points[index[i + 2]]):
 					kept.append_array([index[i], index[i + 1], index[i + 2]])
 			arrays[Mesh.ARRAY_INDEX] = kept
-		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, null, mesh.name)
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, mesh.mesh.surface_get_blend_shape_arrays(s), {}, null, mesh.name)
 	importer.generate_lods(25, 60, [])
 	var result := importer.get_mesh()
 	var path := "res://models/meshes/%s_%s.res" % [owner_name, mesh.name.to_snake_case()]
@@ -143,30 +177,8 @@ func keep(owner_name: String, mesh: MeshInstance3D, material: String, inside := 
 
 const SPINE := ["spine_01", "spine_02", "spine_03"]
 
-func monster(name: String, huge: bool) -> void:
-	var model := Node3D.new()
-	model.name = name.to_pascal_case()
-	var source := read(bodies + "Base Characters/Godot - UE/Superhero_Male_FullBody.gltf")
-	var skeleton: Skeleton3D = source.find_children("*", "Skeleton3D")[0]
-	skeleton.get_parent().remove_child(skeleton)
-	own(model, model, skeleton)
-	var skin: Skin
-	for mesh: MeshInstance3D in skeleton.get_children().filter(func(c): return c is MeshInstance3D):
-		if mesh.name.containsn("superhero"):
-			skin = mesh.skin
-			mesh.name = "Body"
-			keep(name, mesh, "bark_skin", (func(p: Vector3) -> bool: return p.y < 1.62) if huge else Callable())
-		elif huge or mesh.name.containsn("brow"):
-			mesh.free()
-		else:
-			keep(name, mesh, "ember")
-	if not huge:
-		var outfit := read(outfits + "Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.gltf")
-		for mesh: MeshInstance3D in outfit.find_children("*", "MeshInstance3D"):
-			if mesh.name.contains("Legs") or mesh.name.contains("Body"):
-				mesh.name = mesh.name.trim_prefix("Male_")
-				adopt(model, skeleton, mesh)
-				keep(name, mesh, "rags")
+func monster(name: String, model: Node3D, skeleton: Skeleton3D, skin: Skin) -> void:
+	var huge := name == "beast"
 	var roots := Growth.new(skeleton)
 	overgrow(roots, huge)
 	attach(model, skeleton, skin, name, "Roots", roots, "root")
@@ -174,16 +186,17 @@ func monster(name: String, huge: bool) -> void:
 		var horns := Growth.new(skeleton)
 		antler(horns, 1.0)
 		antler(horns, -1.0)
+		var head := horns.place("Head")
 		for side in [-1.0, 1.0]:
 			for i in 5:
-				horns.tube([Vector3(side * (0.052 - i * 0.005), 1.605, 0.13 + i * 0.05), Vector3(side * (0.05 - i * 0.005), 1.545, 0.135 + i * 0.05)], [0.011, 0.002], "Head", 5)
+				horns.tube([head + Vector3(side * (0.052 - i * 0.005), 0.005, 0.13 + i * 0.05), head + Vector3(side * (0.05 - i * 0.005), -0.055, 0.135 + i * 0.05)], [0.011, 0.002], "Head", 5)
 		attach(model, skeleton, skin, name, "Horns", horns, "bone")
 		var skull := Growth.new(skeleton)
-		skull.surface(skull_shape, AABB(Vector3(-0.2, -0.2, -0.22), Vector3(0.4, 0.45, 0.72)), 0.0125, Vector3(0, 1.68, 0), "Head")
+		skull.surface(skull_shape, AABB(Vector3(-0.2, -0.2, -0.22), Vector3(0.4, 0.45, 0.72)), 0.0125, head + Vector3(0, 0.080, 0), "Head")
 		attach(model, skeleton, skin, name, "Skull", skull, "bone")
 		var eyes := Growth.new(skeleton)
 		for side in [-1.0, 1.0]:
-			eyes.tube([Vector3(side * 0.07, 1.72, 0.07), Vector3(side * 0.088, 1.722, 0.095)], [0.024, 0.012], "Head", 7)
+			eyes.tube([head + Vector3(side * 0.07, 0.120, 0.07), head + Vector3(side * 0.088, 0.122, 0.095), head + Vector3(side * 0.09, 0.122, 0.097)], [0.024, 0.012, 0.001], "Head", 7)
 		attach(model, skeleton, skin, name, "Eyes", eyes, "ember")
 		# Ape-like: heavy arms and hands over short legs.
 		for side in ["_l", "_r"]:
@@ -191,15 +204,6 @@ func monster(name: String, huge: bool) -> void:
 			skeleton.set_bone_pose_scale(skeleton.find_bone("hand" + side), Vector3.ONE * 1.45)
 			skeleton.set_bone_pose_scale(skeleton.find_bone("thigh" + side), Vector3.ONE * 1.02)
 		skeleton.set_bone_pose_scale(skeleton.find_bone("Head"), Vector3.ONE * 1.2)
-	model.set_script(load("res://puppet.gd"))
-	var player := AnimationPlayer.new()
-	own(model, model, player)
-	player.name = "AnimationPlayer"
-	player.add_animation_library("", load("res://models/animations.res"))
-	var scene := PackedScene.new()
-	scene.pack(model)
-	ResourceSaver.save(scene, "res://models/%s.tscn" % name)
-	print(name, " ", skeleton.get_children().map(func(c): return c.name))
 
 
 func attach(model: Node, skeleton: Skeleton3D, skin: Skin, owner_name: String, part: String, growth: Growth, material: String) -> void:
@@ -282,7 +286,7 @@ func wind(g: Growth, bone: String, end: Vector3, radius: float, phase: float) ->
 
 
 func antler(g: Growth, side: float) -> void:
-	var root := Vector3(side * 0.055, 1.79, -0.03)
+	var root := g.place("Head") + Vector3(side * 0.055, 0.190, -0.03)
 	var beam := [root, root + Vector3(side * 0.1, 0.09, -0.07), root + Vector3(side * 0.26, 0.2, -0.1), root + Vector3(side * 0.36, 0.38, -0.03), root + Vector3(side * 0.34, 0.56, 0.08), root + Vector3(side * 0.27, 0.68, 0.17)]
 	g.tube(beam, [0.026, 0.024, 0.021, 0.017, 0.011, 0.002], "Head", 8)
 	for tine in [[1, Vector3(0.02, 0.1, 0.17)], [2, Vector3(0.06, 0.2, 0.09)], [3, Vector3(0.15, 0.16, 0.04)], [3, Vector3(0.03, 0.15, -0.13)], [4, Vector3(0.12, 0.13, 0.03)]]:

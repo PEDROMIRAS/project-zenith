@@ -1,6 +1,6 @@
 # Replaces the hand-painted textures of the kits with photographed materials, keeping the layout of each sheet.
-# Run once after textures.gd, whose clothes it reads and overwrites.
-# blender -b -P tools/scans.py -- <PACKS> <project> [houses|clothes|furniture]
+# Run once after textures.gd, whose furniture it reads and overwrites.
+# blender -b -P tools/scans.py -- <PACKS> <project> [houses|furniture|fabrics]
 import bpy, sys
 import numpy as np
 packs, project, job = sys.argv[-3:]
@@ -203,11 +203,23 @@ def dress(names, sheet, size, wooden=False):
     save(orm, "models/textures/%s_orm" % sheet)
 
 
+# Undyed cloth and leather for the garments of people.py; as there, the mean is 0.6.
+def fabrics():
+    for name, source in [("linen", "rough_linen"), ("wool", "hessian_230")]:
+        colour, normal, _ = scan(source)
+        l = light(colour)
+        l = 0.6 * (1 + (l / np.maximum(blur(l, 60), 0.02) - 1) * (0.8 if name == "linen" else 0.45))
+        save(l, "models/textures/fabric_" + name)
+        save(normal, "models/textures/fabric_%s_normal" % name)
+    relief = load("%s/ph/brown_leather_nor.jpg" % packs)
+    save(0.6 * (1.03 - np.abs(relief[..., :2] - 0.5).sum(2)), "models/textures/fabric_leather")
+    save(relief, "models/textures/fabric_leather_normal")
+
+
 if job == "houses":
     houses()
-elif job == "furniture":
+elif job == "fabrics":
+    fabrics()
+else:
     for name in ["props", "metal", "furniture", "cloth"]:
         dress(["trim_" + name], "trim_" + name, 1024, name != "cloth")
-else:
-    dress(["ranger", "ranger_2", "ranger_3", "ranger_hero", "ranger_alba"], "ranger", 2048)
-    dress(["peasant", "peasant_2", "peasant_3"], "peasant", 2048)

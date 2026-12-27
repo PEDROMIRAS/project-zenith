@@ -3,104 +3,90 @@ extends StaticBody3D
 
 const PEOPLE := {
 	tobar = {
-		name = "Tobar", role = "el herrero", model = "man", trade = "sword", clip = "chop", tool = "hammer",
-		look = { cloth = "peasant", hair = ["Hair_Buzzed", "Hair_Beard"], hair_color = "black", skin = "tan" },
+		name = "Tobar", role = "el herrero", trade = "sword", clip = "chop", tool = "hammer",
 		greet = "Ese filo ha visto más años que yo. Trae luz y lo despierto.",
 		lines = ["El hierro del valle se ha vuelto quebradizo desde que el árbol enfermó.", "La bestia no se asusta con los golpes. Aprende cuándo descansa y castígala ahí."],
 		after = ["¿Lo oyes? El yunque vuelve a cantar. El hierro sabe que hay luz."],
 		barks = ["¡Aparta de las chispas!", "Un golpe más…", "El fuego nunca miente."], after_barks = ["¡Hoy el hierro obedece!"],
 	},
 	nerea = {
-		name = "Nerea", role = "la boticaria", model = "woman", trade = "flasks", goods = ["oil"], clip = "idle",
-		look = { cloth = "peasant_3", hair = ["Hair_SimpleParted"], hair_color = "black", skin = "dark" },
+		name = "Nerea", role = "la boticaria", trade = "flasks", goods = ["oil"], clip = "idle",
 		greet = "Savia de árbol joven. Amarga, pero cierra las heridas.",
 		lines = ["Bebe cuando la bestia esté lejos o en el suelo. Con prisas, la savia se derrama.", "Los marchitos no sufren. O eso me digo cada noche."],
 		after = ["La savia corre clara otra vez. Mira el color: parece miel."],
 		barks = ["Tres hojas, ni una más.", "Que no hierva…"], after_barks = ["¡Savia fresca!"],
 	},
 	iria = {
-		name = "Iria", role = "la mercadera", model = "woman", trade = "charm", goods = ["apple"], clip = "idle",
-		look = { cloth = "peasant_2", hair = ["Hair_Buns"], hair_color = "red" },
+		name = "Iria", role = "la mercadera", trade = "charm", goods = ["apple"], clip = "idle",
 		greet = "Manzanas, zanahorias… y algo que no enseño a cualquiera.",
 		lines = ["Mi carro era de los que cruzaban las cuatro tierras. Ahora no cruza nadie.", "El ámbar guarda la luz que otros pierden. No me preguntes de dónde lo saqué."],
 		after = ["Si el camino se abre, seré la primera en recorrerlo."],
 		barks = ["¡Manzanas del valle!", "¡Últimas zanahorias!", "Mira, mira sin miedo."], after_barks = ["¡Hoy invito yo!"],
 	},
 	bruna = {
-		name = "Bruna", role = "la tabernera", model = "woman", goods = ["stew"], clip = "idle",
+		name = "Bruna", role = "la tabernera", goods = ["stew"], clip = "idle",
 		greet = "El guiso está caliente y el cuarto del fondo, libre. La cama son diez de luz.",
-		look = { cloth = "peasant", hair = ["Hair_Long"], hair_color = "brown", skin = "tan" },
 		lines = ["Siéntate donde quieras. Sobran sillas desde el invierno pasado.", "Alba no ha bajado a cenar en un mes. Dice que alguien tiene que vigilar el fuego."],
 		after = ["Esta noche la casa paga. ¡Y habrá música, si alguien recuerda cómo se toca!"],
 		barks = ["¡Sopa caliente!", "Esas botas, fuera de mi suelo."], after_barks = ["¡Hoy se canta!"],
 	},
 	elio = {
-		name = "Elio", role = "el labrador", model = "man", clip = "harvest",
-		look = { cloth = "peasant_2", hair = ["Hair_SimpleParted"], hair_color = "blond" },
+		name = "Elio", role = "el labrador", clip = "harvest",
 		lines = ["El trigo aún aguanta. Pero cada mañana la linde morada está un palmo más cerca.", "Dicen que antes había guardianes en cada tierra. Cinco, uno por árbol."],
 		after = ["¡La linde ha retrocedido! He visto brotes donde ayer había ceniza."],
 		barks = ["Buena espiga.", "Que no llueva hoy."], after_barks = ["¡Brotes nuevos!"],
 	},
 	aldara = {
-		name = "Aldara", role = "la más vieja", model = "woman", clip = "sit",
-		look = { cloth = "peasant_3", hair = ["Hair_Buns"], hair_color = "grey" },
+		name = "Aldara", role = "la más vieja", clip = "sit",
 		lines = ["Tu cara… No. Aquel guardián murió hace cien años, y yo era una niña.", "Hubo un dios al que dejamos de rezar. A los dioses olvidados no les queda más que el hambre."],
 		after = ["Cien años, y no has envejecido un día. No me lo expliques. Déjame creerlo."],
 		barks = ["Qué frío hace al norte.", "Ya no cantan los mirlos."], after_barks = ["Escucha: los mirlos."],
 	},
 	bren = {
-		name = "Bren", role = "el centinela", model = "man", clip = "arms", armed = true,
-		look = { outfit = "Ranger", cloth = "ranger_3" },
+		name = "Bren", role = "el centinela", clip = "arms", armed = true,
 		lines = ["Más allá de este punto no respondo de nadie. Si algo brilla en oro, rueda.", "Fui al templo una vez. Volví yo solo.", "Encadena tres golpes: el tercero los derriba."],
 		after = ["La espada ya me pesa de más. Por primera vez en años, el norte no me mira."],
 		barks = ["Ojos abiertos.", "Todo quieto… de momento."], after_barks = ["El norte está en calma."],
 	},
 	lia = {
-		name = "Lía", role = "la cazadora", model = "woman", clip = "idle",
-		look = { outfit = "Ranger", cloth = "ranger_2", hair = ["Hair_Long"], hair_color = "red", without = ["Hood"] },
+		name = "Lía", role = "la cazadora", clip = "idle",
 		path = [Vector2(6, 9), Vector2(1.5, 24), Vector2(-4, 12), Vector2(-9, 1), Vector2(0.5, -12), Vector2(7, 2)],
 		lines = ["No quedan ciervos en el bosque. Quedan cosas que caminan como nosotros.", "Lucha en los claros. Entre los árboles no los ves venir."],
 		after = ["He encontrado huellas de ciervo junto al sendero. ¡Huellas de verdad!"],
 		barks = ["Huele a tierra seca.", "Hoy no salgo."], after_barks = ["¡Mañana salgo de caza!"],
 	},
 	mateo = {
-		name = "Mateo", role = "el pescador", model = "man", clip = "lean",
-		look = { cloth = "peasant_3", hair = ["Hair_Buzzed", "Hair_Beard"], hair_color = "grey" },
+		name = "Mateo", role = "el pescador", clip = "lean",
 		lines = ["Los peces ya no suben a la superficie. Algo les tira desde abajo.", "Si oyes al bosque callarse de golpe, no sigas andando."],
 		after = ["¡Han vuelto a saltar! Llévate uno. Bueno, cuando pique."],
 		barks = ["Paciencia…", "Hoy tampoco pican."], after_barks = ["¡Mira cómo saltan!"],
 	},
 	vecino = {
-		name = "Oto", role = "un vecino", model = "man", clip = "sit_talk",
-		look = { cloth = "peasant_3", hair = ["Hair_SimpleParted", "Hair_Beard"], hair_color = "brown" },
+		name = "Oto", role = "un vecino", clip = "sit_talk",
 		lines = ["Mi hermano salió a por leña y volvió con ramas en la cabeza. Si lo ves… sé rápido."],
 		after = ["Lo enterramos bajo el roble. Gracias por devolvérmelo."],
 		barks = ["Otra ronda, Bruna.", "Antes éramos cuarenta."], after_barks = ["¡Por el viajero!"],
 	},
 	vecina = {
-		name = "Sabela", role = "una vecina", model = "woman", clip = "sit_talk",
-		look = { cloth = "peasant", hair = ["Hair_SimpleParted"], hair_color = "blond" },
+		name = "Sabela", role = "una vecina", clip = "sit_talk",
 		lines = ["Dicen que fuiste tú quien apareció en el camino. ¿De verdad no recuerdas nada?"],
 		after = ["Anoche dejé la ventana abierta. Hacía años que no me atrevía."],
 		barks = ["¿Has oído eso?", "No bebas tanto."], after_barks = ["¡Salud!"],
 	},
 	breixo = {
-		name = "Breixo", role = "el músico", model = "man", clip = "sit",
-		look = { cloth = "peasant", hair = ["Hair_Long"], hair_color = "black" },
+		name = "Breixo", role = "el músico", clip = "sit",
 		lines = ["Tenía un laúd. Lo quemamos en febrero: era él o los niños.", "Sé una canción de cinco guardianes. Me falta la última estrofa. Nadie la canta igual."],
 		after = ["He empezado a tallar otro laúd. Y ya tengo la última estrofa: esta noche la has escrito tú."],
 		barks = ["Cinco velaban, cinco…", "Acércate al fuego."], after_barks = ["¡La última estrofa!"],
 	},
 	dora = {
-		name = "Dora", role = "la forastera", model = "woman", clip = "sit_talk",
-		look = { outfit = "Ranger", cloth = "ranger_3", hair = ["Hair_Buns"], hair_color = "grey", without = ["Hood"] },
+		name = "Dora", role = "la forastera", clip = "sit_talk",
 		lines = ["Vengo de la costa. Allí el árbol aún está en pie, pero su guardiana no abre la puerta.", "En el bosque he visto brillar cosas entre las hojas. No me atreví a pararme."],
 		after = ["Contaré esto en la costa. Puede que así ella abra."],
 		barks = ["La costa ya no es lo que era.", "¿Otra vez guiso?"], after_barks = ["Mañana me pongo en camino."],
 	},
 	moza = {
-		name = "Uxía", role = "la aguadora", model = "woman", clip = "idle", stride = "carry",
-		look = { cloth = "peasant_2", hair = ["Hair_Buns"], hair_color = "brown", skin = "tan" },
+		name = "Uxía", role = "la aguadora", clip = "idle", stride = "carry",
 		path = [Vector2(5.4, -4.2), Vector2(0.5, 2), Vector2(-3.5, 10), Vector2(-2, 23), Vector2(2.5, 23), Vector2(3, 6)],
 		lines = ["El agua del pozo sabe a hierro. Tobar dice que son manías.", "Si vas al norte, no bebas del lago."],
 		after = ["¡Prueba el agua! Dulce. ¡Dulce!"],
@@ -126,23 +112,22 @@ var last_beat := 0.0
 
 func _ready() -> void:
 	person = PEOPLE[who]
-	model = load("res://models/%s.tscn" % person.model).instantiate()
+	model = load("res://models/%s.tscn" % who).instantiate()
 	add_child(model)
-	model.dress(person.look)
 	model.loop(person.clip)
 	model.animation.seek(randf() * model.animation.current_animation_length)
 	if person.has("tool"):
-		_grip("res://props/meshes/%s.res" % person.tool)
+		_carry("res://props/meshes/%s.res" % person.tool, "hand_r", player.IN_HAND)
 	elif person.has("armed"):
-		_grip("res://models/meshes/hero_sword.res")
+		_carry("res://models/meshes/hero_sword.res", "spine_03", player.on_back())
 	if person.clip.begins_with("sit"):
 		$CollisionShape3D.position.y = 0.6
 
 
-func _grip(path: String) -> void:
+func _carry(path: String, bone: String, where: Transform3D) -> void:
 	var thing := MeshInstance3D.new()
 	thing.mesh = load(path)
-	model.hold(thing, "hand_r", player.IN_HAND)
+	model.hold(thing, bone, where)
 
 
 func _physics_process(delta: float) -> void:

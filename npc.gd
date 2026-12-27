@@ -17,7 +17,6 @@ const AFTER := ["El valle respira. Pero hay otros árboles, y otras guardianas q
 
 
 func _ready() -> void:
-	model.dress({ outfit = "Ranger", cloth = "ranger_alba", hair = ["Hair_Long"], hair_color = "blond", without = ["Hood", "Pauldron", "Knee"] })
 	model.loop("idle")
 
 

@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/face_young_caucasian_male2.webp" id="1_6deri"]
+[ext_resource type="Texture2D" path="res://models/textures/face_young_caucasian_male2_normal.webp" id="2_1xlly"]
+
+[resource]
+albedo_color = Color(0.9309246, 0.9309246, 0.9309246, 1)
+albedo_texture = ExtResource("1_6deri")
+metallic_specular = 0.4
+roughness = 0.5
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_1xlly")
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.25
+subsurf_scatter_skin_mode = true

@@ -63,7 +63,7 @@ func _ready() -> void:
 	sword.mesh = preload("res://models/meshes/hero_sword.res")
 	sheathed.mesh = sword.mesh
 	model.hold(sword, "hand_r", IN_HAND)
-	model.hold(sheathed, "spine_03", _on_back())
+	model.hold(sheathed, "spine_03", on_back())
 	$Trail.sword = sword
 	if Game.rested:
 		position = Game.BED_PLACE if Game.at_inn else Game.REST_PLACE
@@ -77,7 +77,7 @@ func _ready() -> void:
 		orb.position = Game.lost_place
 
 
-func _on_back() -> Transform3D:
+func on_back() -> Transform3D:
 	var bone: Transform3D = model.skeleton.get_bone_global_rest(model.skeleton.find_bone("spine_03"))
 	# Hilt over the right shoulder, blade down across the back.
 	var blade := Vector3(0.45, -0.88, 0.0).normalized()

@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/fabric_wool.webp" id="1_38qq5"]
+[ext_resource type="Texture2D" path="res://models/textures/fabric_wool_normal.webp" id="2_5s5qy"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.22577214, 0.20607746, 0.23069581, 1)
+albedo_texture = ExtResource("1_38qq5")
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2_5s5qy")
+uv1_scale = Vector3(5.205755, 5.205755, 5.205755)

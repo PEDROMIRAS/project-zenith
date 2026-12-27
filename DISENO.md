@@ -73,7 +73,7 @@ Los enemigos son criaturas corrompidas por las raíces *(propuesta)*. La primera
 ## Gráficos
 
 - **Estilo:** 3D realista. Sustituye al pixel art de la primera idea.
-- **Personajes:** modelos 3D animados: andar, encadenar golpes, esquivar, beber, sentarse y trabajar.
+- **Personajes:** cuerpos y caras humanas realistas, cada vecino con edad, complexión, piel, pelo y ropa propios (`tools/cast.py`); parpadean y están animados: andar, encadenar golpes, esquivar, beber, sentarse y trabajar.
 - **Escenario:** plantas, rocas y suelos sacados de escaneos reales; casas de piedra y entramado de madera; luz cálida de tarde y niebla suave.
 - **Cámara:** baja, sigue al jugador con suavidad y gira con el ratón. En momentos clave enfoca lo importante.
 
