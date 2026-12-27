@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+albedo_color = Color(0.65882355, 0.4627451, 0.22745098, 1)
+metallic = 0.7
+roughness = 0.35
+emission = Color(0.65882355, 0.4627451, 0.22745098, 1)
+emission_energy_multiplier = 0.0
+distance_fade_mode = 2
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/root2.res" id="1_ei0ss"]
 
-[node name="Root2" type="Node3D" unique_id=566983600 groups=["dark_roots"]]
+[node name="Root2" type="Node3D" unique_id=1640676277 groups=["dark_roots"]]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=303591632]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=542421043]
 mesh = ExtResource("1_ei0ss")

@@ -56,10 +56,11 @@ func play(sound: String, place := Vector3.INF, pitch := 1.0) -> void:
 
 # Wind and birds in the living valley, a low hum in the withered land; 0 to 1.
 func ambience(withered: float, delta: float) -> void:
-	wind.volume_db = lerpf(wind.volume_db, -14.0, delta)
+	var indoors := get_viewport().get_camera_3d().global_position.y < Game.UNDERGROUND
+	wind.volume_db = lerpf(wind.volume_db, -34.0 if indoors else -14.0, delta * 2.0)
 	gloom.volume_db = lerpf(gloom.volume_db, linear_to_db(maxf(withered, 0.0001)) - 8.0, delta * 2.0)
 	until_bird -= delta
 	if until_bird <= 0.0:
 		until_bird = randf_range(2.0, 7.0)
-		if withered < 0.3:
+		if withered < 0.3 and not indoors:
 			play("bird", Vector3.INF, randf_range(0.85, 1.2))

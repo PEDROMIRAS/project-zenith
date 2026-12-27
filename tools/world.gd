@@ -4,6 +4,7 @@ extends SceneTree
 const LAKE := Vector2(-34, -78)
 # Trodden earth: x, z and radius.
 const YARDS: Array[Vector3] = [Vector3(15, 4, 7), Vector3(-15, -2, 6), Vector3(-12, 10, 6), Vector3(13, -13, 9), Vector3(20, 18, 10)]
+const INSIDE := Vector3(20, -60, -14)
 const FIELD := Rect2(14, 13, 12, 12)
 var rng := RandomNumberGenerator.new()
 var n1 := FastNoiseLite.new()
@@ -139,6 +140,27 @@ func put(n: String, res: String, x: float, z: float, yaw := 0.0, s := 1.0, sink 
 	var v := [b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, x, y, z]
 	var name := n if n in ["Player", "NPC", "LightTree", "Boss", "Well", "Tavern", "Forge"] or n.begins_with("Villager") else n + str(counts[n])
 	out += "\n[node name=\"%s\" parent=\".\" instance=ExtResource(\"%s\")]\ntransform = Transform3D(%s)\n%s" % [name, res, ", ".join(v.map(func(f): return str(snappedf(f, 0.001)))), extra]
+
+# Like put, but at an exact place instead of on the ground.
+func place(n: String, res: String, at: Vector3, yaw := 0.0, extra := "") -> void:
+	put(n, res, at.x, at.z, yaw, 1.0, 0.0, 0.0, extra, at.y - data.get_height(Vector3(at.x, 0, at.z)))
+
+# The rooms of the tavern lie below the valley; Game.BED_PLACE depends on this.
+func tavern_rooms() -> void:
+	place("TavernInside", "tavern_inside", INSIDE)
+	place("Fire", "fire", INSIDE + Vector3(5.4, 0.3, -1))
+	place("Bed", "bed", INSIDE + Vector3(-7.9, 0, -2.2))
+	place("Door", "door", INSIDE + Vector3(1, 0, 3.6), 0, "text = \"Salir a la aldea\"\ntarget = Vector3(14.6, %.2f, -10.6)\nway = Vector3(-0.848, 0, 0.53)\n" % (data.get_height(Vector3(14.6, 0, -10.6)) + 0.1))
+	put("Door", "door", 16.1, -11.55, 0, 1, 0, 1.0, "text = \"Entrar en El Rescoldo\"\ntarget = Vector3(%.2f, %.2f, %.2f)\nway = Vector3(0, 0, -1)\n" % [INSIDE.x + 1, INSIDE.y + 0.1, INSIDE.z + 2.6])
+	var inside := { "bruna": [-2.6, -2.95, 0], "breixo": [3.6, -1.2, 90], "dora": [-3.4, 0.5, 0] }
+	for who in inside:
+		place("Villager" + who.capitalize(), "villager", INSIDE + Vector3(inside[who][0], 0, inside[who][1]), inside[who][2], "who = \"%s\"\n" % who)
+
+# Things to find: item, x and z.
+func treasure() -> void:
+	for t in [["apple", -10.0, 14.2], ["oil", 21.5, 7.5], ["apple", 26.8, 26.5], ["medallion", -13.2, -71.5], ["apple", 4.5, -96], ["amber", 13, -141], ["oil", -15, -160], ["amber", -19, -188], ["apple", 9, -212], ["amber", 15.5, -268], ["letter", -13.5, -286.5]]:
+		put("Pickup", "pickup", t[1], t[2], 0, 1, 0, 1.5, "item = \"%s\"\nid = \"%s_%d\"\n" % [t[0], t[0], int(-t[2])])
+
 func free_at(x: float, z: float, r: float) -> bool:
 	for t in taken:
 		if Vector2(t.x - x, t.z - z).length() < t.y + r: return false
@@ -155,6 +177,8 @@ func layout() -> void:
 		house("House", "house_" + h[0], h[1], h[2], h[3])
 	house("Tavern", "tavern", 20, -14, -58)
 	village()
+	tavern_rooms()
+	treasure()
 	put("Well", "well", 8, -6, 20, 1, 0, 3)
 	for l in [[-8, 7, 0], [11, 5, 180], [4.5, -22, 180], [-5, -36, 0], [7, 30, 180]]: put("Lamp", "lamp", l[0], l[1], l[2], 1, 0, 1.5)
 	for k in 24: put("VillageWall", "village_wall", -69 + k * 6, 40)
@@ -218,7 +242,7 @@ func village() -> void:
 			if not (side[2] == 90 and side[0] == FIELD.position.x and i == 2):
 				put("Fence", "props/fence", side[0], side[1], side[2], 1, 0, 0.6)
 	var neighbours := {
-		"tobar": [13.3, 4.5, 118], "nerea": [-13.6, -3.6, 80], "iria": [-11.6, 8.6, 125], "bruna": [14.2, -8.8, -55], "elio": [18.5, 17.0, 160], "aldara": [-7.95, 4.05, 118],
+		"tobar": [13.3, 4.5, 118], "nerea": [-13.6, -3.6, 80], "iria": [-11.6, 8.6, 125], "elio": [18.5, 17.0, 160], "aldara": [-7.95, 4.05, 118],
 		"bren": [2.9, -20.5, 180], "lia": [6.0, 9.0, 0], "mateo": [-11.0, -75.0, -100], "vecino": [10.95, -11.95, 32], "vecina": [12.1, -10.05, 212], "moza": [5.4, -4.2, 0],
 	}
 	for who in neighbours:

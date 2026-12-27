@@ -21,6 +21,7 @@ const MERCY_TIME := 0.8
 const STAGGER_TIME := 0.32
 const DRINK_TIME := 0.85
 const DRINK_HEALS := 3
+const OIL_TIME := 60.0
 # The sword goes to the back when nothing has threatened for this long.
 const ARMED_TIME := 5.0
 const DANGER := 11.0
@@ -35,6 +36,9 @@ var dodge_cooldown := 0.0
 var mercy := 0.0
 var stagger := 0.0
 var drink := 0.0
+# The item being used, or empty for the flask.
+var dose := ""
+var oil := 0.0
 var armed := 0.0
 # The blow being given, as one of COMBO, and the second of its clip.
 var swing := {}
@@ -62,8 +66,8 @@ func _ready() -> void:
 	model.hold(sheathed, "spine_03", _on_back())
 	$Trail.sword = sword
 	if Game.rested:
-		position = Game.REST_PLACE
-		facing = Vector3(-0.6, 0, -1).normalized()
+		position = Game.BED_PLACE if Game.at_inn else Game.REST_PLACE
+		facing = Vector3.BACK if Game.at_inn else Vector3(-0.6, 0, -1).normalized()
 	model.face(facing)
 	if Game.lost_light > 0:
 		var orb: Node3D = preload("res://light_orb.tscn").instantiate()
@@ -93,6 +97,10 @@ func _physics_process(delta: float) -> void:
 	stagger -= delta
 	armed -= delta
 	since_swing += delta
+	if oil > 0.0:
+		oil -= delta
+		if oil <= 0.0:
+			UI.toast("El aceite de la espada se ha consumido")
 	if get_tree().get_nodes_in_group("enemies").any(func(e): return e.global_position.distance_to(global_position) < DANGER):
 		armed = maxf(armed, 1.0)
 
@@ -183,7 +191,7 @@ func _strike() -> void:
 		landed = true
 		var way := offset.normalized()
 		Game.sparks(enemy.global_position - way * enemy.BODY_RADIUS + Vector3.UP * 1.2, Color("ffd9a0"), 26 if swing.extra else 16, 8.0)
-		enemy.take_damage(Game.damage() + swing.extra, way * (1.7 if swing.extra else 1.0))
+		enemy.take_damage(Game.damage() + swing.extra + int(oil > 0.0), way * (1.7 if swing.extra else 1.0))
 	if landed:
 		Sound.play("cut", global_position)
 		Sound.play("wood", global_position, 0.8 if swing.extra else 1.0)
@@ -213,17 +221,43 @@ func _open_flask() -> void:
 	if flasks <= 0:
 		UI.toast("No te quedan tragos. Descansa junto a Alba.")
 	elif health < Game.max_health():
-		drink = DRINK_TIME
-		model.act("drink", 1.33 / DRINK_TIME)
-		Sound.play("drink")
+		_begin_dose("")
+
+
+# Using something from the bag takes as long as a drink, and a blow interrupts it the same way.
+func use(item: String) -> void:
+	if health <= 0:
+		return
+	if Game.ITEMS[item].has("heals") and health >= Game.max_health():
+		UI.toast("No tienes heridas que curar")
+		return
+	_begin_dose(item)
+
+
+func _begin_dose(item: String) -> void:
+	dose = item
+	swing = {}
+	drink = DRINK_TIME
+	model.act("drink", 1.33 / DRINK_TIME)
+	Sound.play("drink")
 
 
 # The healing comes at the end: a blow before that wastes the moment but not the flask.
 func _drink(delta: float) -> void:
 	drink -= delta
 	if drink <= 0.0:
-		flasks -= 1
-		health = mini(health + DRINK_HEALS, Game.max_health())
+		var heals := DRINK_HEALS
+		if dose == "":
+			flasks -= 1
+		elif Game.spend_item(dose):
+			heals = Game.ITEMS[dose].get("heals", 0)
+			Game.light += Game.ITEMS[dose].get("light", 0)
+			if dose == "oil":
+				oil = OIL_TIME
+				armed = ARMED_TIME
+		else:
+			return
+		health = mini(health + heals, Game.max_health())
 		Sound.play("heal")
 		Game.sparks(global_position + Vector3.UP, Color("ffc860"), 24, 3.0)
 

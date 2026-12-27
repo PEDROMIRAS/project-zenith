@@ -1,4 +1,7 @@
 extends CharacterBody3D
+
+# How often it leaves something it still carried from its former life.
+const DROP := 0.35
 # A villager withered by the dark roots.
 
 const BODY_RADIUS := 0.4
@@ -110,6 +113,11 @@ func _die() -> void:
 	orb.amount = LIGHT
 	get_parent().add_child(orb)
 	orb.global_position = global_position + Vector3.UP
+	if randf() < DROP:
+		var thing: Node3D = preload("res://pickup.tscn").instantiate()
+		thing.item = ["apple", "oil"].pick_random()
+		get_parent().add_child(thing)
+		thing.global_position = global_position
 	# The earth takes it back.
 	var tween := create_tween()
 	tween.tween_property(model, "position:y", -0.7, 1.6).set_delay(2.2)

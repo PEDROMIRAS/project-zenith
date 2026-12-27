@@ -52,7 +52,15 @@ Orden y poderes *(propuesta)*:
 Cada pueblo debe sentirse habitado: oficios a la vista, rutinas y comentarios al pasar. Lo que dicen los vecinos cambia cuando el árbol se salva.
 
 - **Comercio:** Tobar, el herrero; Nerea, la boticaria; Iria, la mercadera. La luz es la moneda.
-- **Vecinos:** Bruna lleva la taberna, Elio el campo, Mateo pesca en el lago, Bren guarda el camino del norte, Lía caza, Uxía acarrea agua, Oto y Sabela beben y Aldara, la más vieja, recuerda al antiguo guardián.
+- **Vecinos:** Bruna lleva la taberna, Elio el campo, Mateo pesca en el lago, Bren guarda el camino del norte, Lía caza, Uxía acarrea agua, Oto y Sabela beben en la puerta, Breixo y Dora dentro, y Aldara, la más vieja, recuerda al antiguo guardián.
+
+- **Taberna El Rescoldo:** se puede entrar, comer y dormir.
+
+## Objetos y sueños
+
+- **Consumibles:** manzana, guiso, aceite para la espada y ámbar. Usarlos lleva tiempo, así que no salvan de una pelea mal llevada.
+- **Recuerdos:** objetos que cuentan quién era el protagonista. Hay dos en el prado: medio sol de bronce, junto al lago, y una carta de su puño y letra, tras el árbol: «Empieza por Alba. No le digas que lo sabes».
+- **Sueños:** cada noche en una cama devuelve un fragmento del pasado. Hay tres; cada región debería añadir los suyos.
 
 ## Zonas marchitas
 

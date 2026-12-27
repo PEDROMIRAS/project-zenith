@@ -7,6 +7,9 @@ const TITLE := "res://title.tscn"
 const WORLD := "res://main.tscn"
 # By the brazier where Alba watches: where the game resumes and the fallen come back.
 const REST_PLACE := Vector3(-2.6, 0.1, -4.6)
+# By the bed of the inn, whose rooms are below the valley (see INSIDE in tools/world.gd).
+const BED_PLACE := Vector3(12.8, -59.9, -15.6)
+const UNDERGROUND := -30.0
 # What each level costs; whoever sells it is written in villager.gd and npc.gd.
 const UPGRADES := {
 	life = { title = "Vigor", effect = "Un punto más de vida", costs = [60, 120, 200] },
@@ -14,6 +17,21 @@ const UPGRADES := {
 	flasks = { title = "Frasco de savia", effect = "Un trago más entre descansos", costs = [40, 80, 140] },
 	charm = { title = "Amuleto de ámbar", effect = "Las criaturas sueltan la mitad más de luz", costs = [90] },
 }
+# What can be carried. Those with a price are sold by the villagers; size is how big they are drawn on the ground.
+const ITEMS := {
+	apple = { title = "Manzana del valle", effect = "Cura 1 de vida", text = "Pequeña y ácida. Las últimas del huerto de Elio.", heals = 1, price = 6, size = 2.2 },
+	stew = { title = "Guiso de Bruna", effect = "Cura 3 de vida", text = "Aún humea. Nadie pregunta qué lleva, y nadie deja nada en el cuenco.", heals = 3, price = 15, size = 1.0 },
+	oil = { title = "Aceite de brasa", effect = "La espada hace 1 más de daño durante un minuto", text = "Nerea lo destila de corteza quemada. No lo acerques a la cara.", price = 25, size = 1.6 },
+	amber = { title = "Ámbar vivo", effect = "Al romperlo libera 40 de luz", text = "Una gota de luz que el árbol lloró y nadie recogió.", light = 40, size = 1.8 },
+	medallion = { title = "Medio sol de bronce", effect = "Un recuerdo", keepsake = true, text = "Partido por la mitad con un solo golpe. Encaja en tu palma como si la conociera.", size = 1.4 },
+	letter = { title = "Carta sin firma", effect = "Un recuerdo", keepsake = true, text = "«Si lees esto, es que has vuelto a olvidar. Empieza por Alba. No le digas que lo sabes.» La letra es tuya.", size = 2.0 },
+}
+const DREAMS := [
+	["Un bosque de oro. Tienes las manos hundidas en la corteza, y no duele.", "Una voz sin boca dice tu nombre. Al despertar solo recuerdas que lo decía con cariño."],
+	["Cinco figuras de pie ante un altar vacío. Una eres tú. Nadie reza.", "«Si dejáis de nombrarme —dice el altar—, tendré que comer otra cosa.»"],
+	["Un árbol arde hacia dentro. Alguien lo sostiene para que no caiga, y se duerme sosteniéndolo.", "Se parece a ti. Se parece demasiado."],
+]
+const NO_DREAM := ["Duermes sin soñar. No sabías cuánto lo necesitabas."]
 # From the village to the temple, by how far north they begin.
 const AREAS := [[-34.0, "Aldea de Alba"], [-225.0, "Bosque del Susurro"], [-INF, "Templo Marchito"]]
 
@@ -26,6 +44,14 @@ var lost_light := 0
 var lost_place := Vector3.ZERO
 # Whether the player appears by the brazier instead of at the entrance of the village.
 var rested := false
+# Where the last rest was: the bed of the inn or the brazier.
+var at_inn := false
+# One more point of life after sleeping in a bed, until the next fall.
+var comfort := false
+var dreams := 0
+# How many of each item the player carries, and what has already been found in the valley.
+var items := {}
+var taken := []
 
 var sensitivity := 1.0
 var volume := 0.8
@@ -40,7 +66,7 @@ func _ready() -> void:
 
 
 func max_health() -> int:
-	return 5 + levels.life
+	return 5 + levels.life + int(comfort)
 
 
 func max_flasks() -> int:
@@ -67,12 +93,37 @@ func buy(upgrade: String) -> bool:
 	return true
 
 
+func add_item(item: String) -> void:
+	items[item] = items.get(item, 0) + 1
+
+
+func buy_item(item: String) -> bool:
+	if light < ITEMS[item].price:
+		return false
+	light -= ITEMS[item].price
+	add_item(item)
+	save()
+	return true
+
+
+# Takes one away; false when there was none.
+func spend_item(item: String) -> bool:
+	if items.get(item, 0) <= 0:
+		return false
+	items[item] -= 1
+	if items[item] == 0:
+		items.erase(item)
+	return true
+
+
 # Light left by a creature.
 func earn(amount: int) -> void:
 	light += amount * 3 / 2 if levels.charm else amount
 
 
 func area_at(place: Vector3) -> String:
+	if place.y < UNDERGROUND:
+		return "El Rescoldo"
 	for area in AREAS:
 		if place.z > area[0]:
 			return area[1]
@@ -82,6 +133,22 @@ func area_at(place: Vector3) -> String:
 # --- resting, falling and saving
 
 func rest() -> void:
+	at_inn = false
+	_wake()
+
+
+func sleep() -> void:
+	at_inn = true
+	comfort = true
+	dreams += 1
+	_wake()
+
+
+func dream() -> Array:
+	return DREAMS[dreams] if dreams < DREAMS.size() else NO_DREAM
+
+
+func _wake() -> void:
 	rested = true
 	save()
 	get_tree().change_scene_to_file(WORLD)
@@ -92,7 +159,8 @@ func fall(place: Vector3) -> void:
 	lost_light = light
 	lost_place = place
 	light = 0
-	rest()
+	comfort = false
+	_wake()
 
 
 func new_game() -> void:
@@ -103,6 +171,11 @@ func new_game() -> void:
 	tree_restored = false
 	lost_light = 0
 	rested = false
+	at_inn = false
+	comfort = false
+	dreams = 0
+	items = {}
+	taken = []
 
 
 func has_save() -> bool:
@@ -113,6 +186,7 @@ func save() -> void:
 	var data := {
 		light = light, levels = levels, quest = quest, tree_restored = tree_restored,
 		lost_light = lost_light, lost_place = [lost_place.x, lost_place.y, lost_place.z],
+		at_inn = at_inn, comfort = comfort, dreams = dreams, items = items, taken = taken,
 	}
 	# Written apart first, so that a cut in the middle never ruins the previous save.
 	var file := FileAccess.open(save_path + ".new", FileAccess.WRITE)
@@ -139,6 +213,14 @@ func load_save() -> bool:
 	var place: Array = data.get("lost_place", [])
 	if place.size() == 3:
 		lost_place = Vector3(place[0], place[1], place[2])
+	at_inn = bool(data.get("at_inn", false))
+	comfort = bool(data.get("comfort", false))
+	dreams = maxi(0, int(data.get("dreams", 0)))
+	for item in ITEMS:
+		var count := int(data.get("items", {}).get(item, 0))
+		if count > 0:
+			items[item] = count
+	taken = Array(data.get("taken", []))
 	rested = true
 	return true
 

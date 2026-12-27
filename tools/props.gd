@@ -761,6 +761,8 @@ func market() -> void:
 		var a := TAU * i / 5
 		tube(pit, "fir_bark", [Vector3(cos(a) * 0.45, 0.1, sin(a) * 0.45), Vector3(cos(a + 2.8) * 0.12, 0.42, sin(a + 2.8) * 0.12)], [0.06, 0.05], 7)
 	goods("fire_pit", pit, true)
+	tavern_inside()
+	items()
 
 
 func goods(n: String, pile: Pile, blocks: bool) -> void:
@@ -772,3 +774,139 @@ func goods(n: String, pile: Pile, blocks: bool) -> void:
 	seen(b, mesh)
 	print(n, " ", mesh.get_aabb())
 	save(b, n)
+
+
+# --- the inside of the tavern: a common room of 12 x 8 metres and a bedroom to its left; the way out is at (1, 0, 4)
+
+func tavern_inside() -> void:
+	var pile := Pile.new()
+	for i in 24:
+		box(pile, "planks", Vector3(16.4, 0.12, 0.33), Vector3(-2, -0.06 + rng.randf_range(-0.004, 0.004), -4.0 + i * 0.345))
+	for i in 24:
+		box(pile, "planks", Vector3(16.4, 0.08, 0.34), Vector3(-2, 3.14, -4.0 + i * 0.345))
+	# Behind the joints of the boards.
+	for y in [-0.17, 3.24]:
+		box(pile, "planks", Vector3(17, 0.1, 8.8), Vector3(-2, y, 0))
+	for i in 9:
+		box(pile, "planks", Vector3(0.24, 0.26, 8.2), Vector3(-10 + i * 2, 2.98, 0))
+	for i in 8:
+		var x := -9.0 + i * 2
+		var window := i in [0, 3, 6]
+		inner_wall(pile, "Window_Wide_Flat" if window else "Straight", x, -4, 0)
+		if i == 5:
+			wall(pile, "Plaster", "D", x, 0, 4, 180)
+		else:
+			inner_wall(pile, "Window_Wide_Flat" if i in [2, 7] else "Straight", x, 4, 180)
+	for i in 4:
+		var z := -3.0 + i * 2
+		kit(pile, "Wall_UnevenBrick_Straight", 6, 0, z, -90)
+		inner_wall(pile, "Straight", -10, z, 90)
+		if i == 2:
+			kit(pile, "Wall_Plaster_Door_Flat", -6, 0, z, 90)
+			kit(pile, "DoorFrame_Flat_WoodDark", -6, 0, z, 90)
+		else:
+			inner_wall(pile, "Straight", -6, z, 90)
+	# Hearth on the right.
+	for part in [[Vector3(0.9, 1.3, 0.4), Vector3(5.5, 0.65, -2.1)], [Vector3(0.9, 1.3, 0.4), Vector3(5.5, 0.65, 0.1)], [Vector3(1.0, 0.35, 2.7), Vector3(5.45, 1.45, -1)], [Vector3(0.8, 1.6, 2.0), Vector3(5.6, 2.4, -1)], [Vector3(1.3, 0.14, 2.6), Vector3(5.3, 0.05, -1)]]:
+		box(pile, "wall_stone", part[0], part[1])
+	for i in 4:
+		tube(pile, "fir_bark", [Vector3(5.5, 0.2 + i * 0.05, -1.5 + i * 0.1), Vector3(5.4 + i * 0.05, 0.22 + i * 0.05, -0.5 - i * 0.12)], [0.08, 0.07], 7)
+	var room := commit("tavern_room", pile)
+	# The camera is always close to these walls: they must not dissolve like the rest.
+	for i in room.get_surface_count():
+		var solid := room.surface_get_material(i).duplicate()
+		solid.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED
+		var path := "res://props/room_%s.tres" % pile.tools.keys()[i]
+		ResourceSaver.save(solid, path)
+		room.surface_set_material(i, load(path))
+	ResourceSaver.save(room, room.resource_path, ResourceSaver.FLAG_COMPRESS)
+	pile = Pile.new()
+	# Counter.
+	box(pile, "planks", Vector3(4.6, 1.0, 0.5), Vector3(-2.9, 0.5, -2.1))
+	box(pile, "planks", Vector3(4.9, 0.09, 0.75), Vector3(-2.9, 1.05, -2.1))
+	var things := [
+		["Shelf_Small_Bottles", -1.2, 1.5, -3.75, 0], ["Shelf_Simple", -4.6, 1.5, -3.75, 0], ["Barrel_Holder", -4.6, 0, -3.5, 0], ["Barrel_Holder", 0.4, 0, -3.5, 0], ["Cauldron", 3.4, 0, -3.3, 20],
+		["Mug", -4.4, 1.1, -2.0, 40], ["Mug", -4.1, 1.1, -2.2, 160], ["Mug", -1.3, 1.1, -1.95, 220], ["Bottle_1", -1.0, 1.1, -2.2, 0], ["CandleStick_Triple", -2.0, 1.1, -2.2, 10],
+		["Table_Large", 3.4, 0, 1.9, 0], ["Table_Large", -3.4, 0, 1.6, 0], ["Bench", 3.4, 0, 0.85, 0], ["Bench", 3.4, 0, 2.95, 180], ["Bench", -3.4, 0, 0.55, 0], ["Bench", -3.4, 0, 2.65, 180], ["Bench", 3.6, 0, -1.2, 90],
+		["Chandelier", 0, 3.0, 0.4, 0], ["Bed_Twin1", -8.9, 0, -2.65, 0], ["Nightstand_Shelf", -7.55, 0, -3.7, 0], ["Chest_Wood", -8.9, 0, 3.4, 180], ["Bookcase_2", -9.72, 0, 1.3, 90], ["Peg_Rack", -7.2, 1.7, 3.86, 180], ["Shield_Wooden", 5.15, 2.3, -1, -90],
+		["Barrel", 5.3, 0, 3.4, 0], ["Barrel", 4.6, 0, 3.6, 50], ["Bag", 5.4, 0, -3.4, 10],
+	]
+	var top := scan(fantasy + "Table_Large.gltf").map(func(part: Array) -> float: return (part[3] * part[0].get_aabb()).end.y).max() as float
+	for x in [3.4, -3.4]:
+		var z := 1.9 if x > 0 else 1.6
+		things.append_array([["CandleStick", x, top, z, 0], ["Mug", x - 0.5, top, z - 0.25, 60], ["Table_Plate", x + 0.5, top, z + 0.25, 0], ["Mug", x + 0.8, top, z + 0.2, 200], ["Table_Plate", x - 0.6, top, z + 0.3, 0]])
+	for thing in things:
+		put(pile, fantasy + thing[0] + ".gltf", Transform3D(Basis(Vector3.UP, deg_to_rad(thing[4])), Vector3(thing[1], thing[2], thing[3])), TRIM)
+	var b := body("tavern_inside")
+	# Also stops the camera.
+	b.collision_layer = 3
+	seen(b, room, "Room")
+	seen(b, commit("tavern_inside", pile))
+	for s in [
+		[Vector3(17, 1, 9), Vector3(-2, -0.5, 0)], [Vector3(17, 1, 9), Vector3(-2, 3.55, 0)],
+		[Vector3(17, 4, 0.5), Vector3(-2, 1.5, -4.2)], [Vector3(17, 4, 0.5), Vector3(-2, 1.5, 4.2)], [Vector3(0.5, 4, 9), Vector3(6.2, 1.5, 0)], [Vector3(0.5, 4, 9), Vector3(-10.2, 1.5, 0)],
+		[Vector3(0.3, 4, 4.4), Vector3(-6, 1.5, -1.8)], [Vector3(0.3, 4, 2.4), Vector3(-6, 1.5, 2.8)],
+		[Vector3(1.2, 3, 2.8), Vector3(5.5, 1.5, -1)], [Vector3(4.9, 1.1, 0.75), Vector3(-2.9, 0.55, -2.1)], [Vector3(5.6, 1.1, 2.0), Vector3(-3.2, 0.55, -3.2)],
+		[Vector3(2.2, 0.9, 1.1), Vector3(3.4, 0.45, 1.9)], [Vector3(2.2, 0.9, 1.1), Vector3(-3.4, 0.45, 1.6)], [Vector3(1.9, 0.8, 2.4), Vector3(-8.9, 0.4, -2.65)], [Vector3(1.8, 1.0, 0.9), Vector3(5.1, 0.5, 3.5)],
+	]:
+		shape(b, block(s[0]), s[1])
+	for l in [[Vector3(0, 2.2, 0.4), 1.6, 9.0], [Vector3(-2, 1.7, -2.4), 0.7, 5.0], [Vector3(-7.7, 1.5, -2.9), 1.1, 6.0], [Vector3(-3.4, 1.4, 1.6), 0.5, 4.0], [Vector3(3.4, 1.4, 1.9), 0.5, 4.0]]:
+		var light := OmniLight3D.new()
+		light.light_color = Color("ffb469")
+		light.position = l[0]
+		light.light_energy = l[1]
+		light.omni_range = l[2]
+		light.shadow_enabled = l[2] == 9.0
+		add(b, light, "Light%d" % b.get_child_count())
+	# Without this the open sky would light the room.
+	var air := ReflectionProbe.new()
+	air.size = Vector3(17, 4, 9)
+	air.position = Vector3(-2, 1.5, 0)
+	air.interior = true
+	air.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	air.ambient_color = Color("6b5140")
+	air.ambient_color_energy = 0.7
+	air.intensity = 0.4
+	add(b, air, "Air")
+	save(b, "tavern_inside")
+
+
+func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float) -> void:
+	kit(pile, "Wall_Plaster_" + kind, x, 0, z, turn)
+	if kind.begins_with("Window"):
+		kit(pile, "Window_Wide_Flat1", x, 0, z, turn)
+		box(pile, "glass", Vector3(1.5, 1.6, 0.02), Vector3(x, 1.7, z) + Vector3(0, 0, -0.12).rotated(Vector3.UP, deg_to_rad(turn)), Vector3(0, turn, 0))
+
+
+# What the player can carry.
+func items() -> void:
+	for m in [["apple_skin", Color("7d1f17"), 0.4, 0.0], ["amber", Color("d9761a"), 0.1, 0.5], ["bronze", Color("a8763a"), 0.35, 0.0], ["broth", Color("7a4420"), 0.3, 0.0]]:
+		var skin := StandardMaterial3D.new()
+		skin.albedo_color = m[1]
+		skin.roughness = m[2]
+		skin.metallic = 0.7 if m[0] == "bronze" else 0.0
+		skin.emission_enabled = m[3] > 0.0
+		skin.emission = m[1]
+		skin.emission_energy_multiplier = m[3]
+		keep(m[0], skin)
+	var apple := Pile.new()
+	tube(apple, "apple_skin", [Vector3(0, 0.012, 0), Vector3(0, 0.0, 0), Vector3(0, 0.012, 0.0), Vector3(0, 0.035, 0), Vector3(0, 0.055, 0), Vector3(0, 0.072, 0), Vector3(0, 0.076, 0), Vector3(0, 0.066, 0)], [0.001, 0.014, 0.03, 0.04, 0.041, 0.03, 0.014, 0.001], 16)
+	tube(apple, "fir_bark", [Vector3(0, 0.064, 0), Vector3(0.006, 0.098, 0)], [0.003, 0.002], 5)
+	commit("item_apple", apple)
+	var amber := Pile.new()
+	tube(amber, "amber", [Vector3(0, 0, 0), Vector3(0, 0.05, 0), Vector3(0.01, 0.1, 0), Vector3(0, 0.15, 0)], [0.001, 0.045, 0.035, 0.001], 6)
+	commit("item_amber", amber)
+	var medallion := Pile.new()
+	# Half a disc with its rays.
+	for i in 9:
+		box(medallion, "bronze", Vector3(0.025, 0.09, 0.014), Vector3(sin(PI * i / 8.0 - PI / 2) * 0.05, 0.02 + cos(PI * i / 8.0 - PI / 2) * 0.05, 0), Vector3(0, 0, -rad_to_deg(PI * i / 8.0 - PI / 2)))
+		box(medallion, "bronze", Vector3(0.008, 0.05, 0.01), Vector3(sin(PI * i / 8.0 - PI / 2) * 0.12, 0.02 + cos(PI * i / 8.0 - PI / 2) * 0.12, 0), Vector3(0, 0, -rad_to_deg(PI * i / 8.0 - PI / 2)))
+	commit("item_medallion", medallion)
+	var stew := Pile.new()
+	put(stew, fantasy + "Pot_1.gltf", Transform3D.IDENTITY, TRIM)
+	tube(stew, "broth", [Vector3(0, 0.12, 0), Vector3(0, 0.15, 0), Vector3(0, 0.152, 0)], [0.17, 0.17, 0.001], 16)
+	commit("item_stew", stew)
+	for pair in [["oil", "Potion_2"], ["letter", "Scroll_1"]]:
+		var pile := Pile.new()
+		put(pile, fantasy + pair[1] + ".gltf", Transform3D.IDENTITY, { "Page": "plaster", "Banner": "trim_cloth", "Furniture": "trim_furniture", "Metal": "trim_metal", "Props": "trim_props" })
+		commit("item_" + pair[0], pile)

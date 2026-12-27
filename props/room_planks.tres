@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://props/textures/planks.webp" id="1_qyiwr"]
+[ext_resource type="Texture2D" path="res://props/textures/planks_normal.webp" id="2_lj1f1"]
+
+[resource]
+albedo_texture = ExtResource("1_qyiwr")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2_lj1f1")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

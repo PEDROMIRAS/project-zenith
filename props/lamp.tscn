@@ -6,16 +6,16 @@
 height = 4.0
 radius = 0.15
 
-[node name="Lamp" type="StaticBody3D" unique_id=984792076]
+[node name="Lamp" type="StaticBody3D" unique_id=2071128765]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1025006950]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=442436983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("CylinderShape3D_ks20r")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1750235672]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1655231226]
 mesh = ExtResource("1_c8l6h")
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1998700315]
+[node name="Light" type="OmniLight3D" parent="." unique_id=153072551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.4, 0.25)
 light_color = Color(1, 0.67058825, 0.34117648, 1)
 light_energy = 1.8

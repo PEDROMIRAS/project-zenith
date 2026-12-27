@@ -11,7 +11,7 @@ const PEOPLE := {
 		barks = ["¡Aparta de las chispas!", "Un golpe más…", "El fuego nunca miente."], after_barks = ["¡Hoy el hierro obedece!"],
 	},
 	nerea = {
-		name = "Nerea", role = "la boticaria", model = "woman", trade = "flasks", clip = "idle",
+		name = "Nerea", role = "la boticaria", model = "woman", trade = "flasks", goods = ["oil"], clip = "idle",
 		look = { cloth = "peasant_3", hair = ["Hair_SimpleParted"], hair_color = "black", skin = "dark" },
 		greet = "Savia de árbol joven. Amarga, pero cierra las heridas.",
 		lines = ["Bebe cuando la bestia esté lejos o en el suelo. Con prisas, la savia se derrama.", "Los marchitos no sufren. O eso me digo cada noche."],
@@ -19,7 +19,7 @@ const PEOPLE := {
 		barks = ["Tres hojas, ni una más.", "Que no hierva…"], after_barks = ["¡Savia fresca!"],
 	},
 	iria = {
-		name = "Iria", role = "la mercadera", model = "woman", trade = "charm", clip = "idle",
+		name = "Iria", role = "la mercadera", model = "woman", trade = "charm", goods = ["apple"], clip = "idle",
 		look = { cloth = "peasant_2", hair = ["Hair_Buns"], hair_color = "red" },
 		greet = "Manzanas, zanahorias… y algo que no enseño a cualquiera.",
 		lines = ["Mi carro era de los que cruzaban las cuatro tierras. Ahora no cruza nadie.", "El ámbar guarda la luz que otros pierden. No me preguntes de dónde lo saqué."],
@@ -27,7 +27,8 @@ const PEOPLE := {
 		barks = ["¡Manzanas del valle!", "¡Últimas zanahorias!", "Mira, mira sin miedo."], after_barks = ["¡Hoy invito yo!"],
 	},
 	bruna = {
-		name = "Bruna", role = "la tabernera", model = "woman", clip = "idle",
+		name = "Bruna", role = "la tabernera", model = "woman", goods = ["stew"], clip = "idle",
+		greet = "El guiso está caliente y el cuarto del fondo, libre. La cama son diez de luz.",
 		look = { cloth = "peasant", hair = ["Hair_Long"], hair_color = "brown", skin = "tan" },
 		lines = ["Siéntate donde quieras. Sobran sillas desde el invierno pasado.", "Alba no ha bajado a cenar en un mes. Dice que alguien tiene que vigilar el fuego."],
 		after = ["Esta noche la casa paga. ¡Y habrá música, si alguien recuerda cómo se toca!"],
@@ -82,6 +83,20 @@ const PEOPLE := {
 		lines = ["Dicen que fuiste tú quien apareció en el camino. ¿De verdad no recuerdas nada?"],
 		after = ["Anoche dejé la ventana abierta. Hacía años que no me atrevía."],
 		barks = ["¿Has oído eso?", "No bebas tanto."], after_barks = ["¡Salud!"],
+	},
+	breixo = {
+		name = "Breixo", role = "el músico", model = "man", clip = "sit",
+		look = { cloth = "peasant", hair = ["Hair_Long"], hair_color = "black" },
+		lines = ["Tenía un laúd. Lo quemamos en febrero: era él o los niños.", "Sé una canción de cinco guardianes. Me falta la última estrofa. Nadie la canta igual."],
+		after = ["He empezado a tallar otro laúd. Y ya tengo la última estrofa: esta noche la has escrito tú."],
+		barks = ["Cinco velaban, cinco…", "Acércate al fuego."], after_barks = ["¡La última estrofa!"],
+	},
+	dora = {
+		name = "Dora", role = "la forastera", model = "woman", clip = "sit_talk",
+		look = { outfit = "Ranger", cloth = "ranger_3", hair = ["Hair_Buns"], hair_color = "grey", without = ["Hood"] },
+		lines = ["Vengo de la costa. Allí el árbol aún está en pie, pero su guardiana no abre la puerta.", "En el bosque he visto brillar cosas entre las hojas. No me atreví a pararme."],
+		after = ["Contaré esto en la costa. Puede que así ella abra."],
+		barks = ["La costa ya no es lo que era.", "¿Otra vez guiso?"], after_barks = ["Mañana me pongo en camino."],
 	},
 	moza = {
 		name = "Uxía", role = "la aguadora", model = "woman", clip = "idle", stride = "carry",
@@ -189,21 +204,46 @@ func invitation() -> String:
 
 
 func interact() -> void:
-	if not person.has("trade"):
-		await _talk()
-		return
-	var goods: Dictionary = Game.UPGRADES[person.trade]
-	var cost := Game.price(person.trade)
-	var offer := "%s   ✦ %d" % [goods.title, cost] if cost > 0 else "%s   (no queda nada que mejorar)" % goods.title
-	var blocked := [0] if cost < 0 or Game.light < cost else []
-	var answer: int = await UI.choose(person.name, "%s\n%s." % [person.greet, goods.effect], [offer, "Hablar", "Hasta luego"], blocked)
-	if answer == 0 and Game.buy(person.trade):
+	while person.has("trade") or person.has("goods"):
+		var text: String = person.greet
+		var offers := []
+		var sales: Array[Callable] = []
+		var blocked := []
+		if person.has("trade"):
+			var upgrade: Dictionary = Game.UPGRADES[person.trade]
+			var cost := Game.price(person.trade)
+			text += "\n%s: %s." % [upgrade.title, upgrade.effect.to_lower()]
+			offers.append("%s   ✦ %d" % [upgrade.title, cost] if cost > 0 else "%s   (no queda nada que mejorar)" % upgrade.title)
+			sales.append(_sell_upgrade)
+			if cost < 0 or Game.light < cost:
+				blocked.append(0)
+		for item in person.get("goods", []):
+			var about: Dictionary = Game.ITEMS[item]
+			if Game.light < about.price:
+				blocked.append(offers.size())
+			offers.append("%s   ✦ %d   (%s)" % [about.title, about.price, about.effect.to_lower()])
+			sales.append(_sell_item.bind(item))
+		var answer: int = await UI.choose(person.name, text, offers + ["Hablar", "Hasta luego"], blocked)
+		if answer > sales.size():
+			return
+		if answer == sales.size():
+			break
+		sales[answer].call()
+	await _talk()
+
+
+func _sell_upgrade() -> void:
+	if Game.buy(person.trade):
 		Sound.play("coins")
-		UI.toast("%s: nivel %d" % [goods.title, Game.levels[person.trade]])
+		UI.toast("%s: nivel %d" % [Game.UPGRADES[person.trade].title, Game.levels[person.trade]])
 		if person.trade == "flasks":
 			player.flasks += 1
-	elif answer == 1:
-		await _talk()
+
+
+func _sell_item(item: String) -> void:
+	if Game.buy_item(item):
+		Sound.play("coins")
+		UI.toast("%s: llevas %d" % [Game.ITEMS[item].title, Game.items[item]])
 
 
 # One thing at a time, so that coming back is worth it.

@@ -22,6 +22,8 @@ func _initialize() -> void:
 	var clear := true
 	var space := player.get_world_3d().direct_space_state
 	for one: Node3D in neighbours:
+		if one.position.y < game.UNDERGROUND:
+			continue
 		var stops: Array = one.person.get("path", [Vector2(one.position.x, one.position.z)])
 		for i in stops.size():
 			var from: Vector2 = stops[i]
@@ -62,10 +64,17 @@ func _initialize() -> void:
 	ui.chosen.emit(0)
 	await _frames(3)
 	var sold: bool = game.levels.sword == 1 and game.light == 0
-	smith.interact()
-	await _frames(3)
+	# The shop stays open for another purchase.
 	var blocked: bool = ui.options.get_child(0).disabled
 	ui.chosen.emit(2)
+	await _frames(3)
+	game.light = 7
+	current_scene.get_node("VillagerIria").interact()
+	await _frames(3)
+	ui.chosen.emit(1)
+	await _frames(3)
+	var provisions: bool = game.items == { "apple": 1 } and game.light == 1 and ui.options.get_child(1).disabled
+	ui.chosen.emit(3)
 	await _frames(3)
 
 	# What they say changes once the tree is healed.
@@ -73,7 +82,7 @@ func _initialize() -> void:
 	for one in neighbours:
 		changes = changes and not one.person.after.is_empty() and not one.person.after_barks.is_empty()
 
-	var checks := { everyone = everyone, grounded = grounded, clear = clear, strolls = strolls, waits = waits, sold = sold, blocked = blocked, changes = changes }
+	var checks := { everyone = everyone, grounded = grounded, clear = clear, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
 	print(checks)
 	quit(0 if checks.values().all(func(ok: bool) -> bool: return ok) else 1)
 

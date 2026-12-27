@@ -7,17 +7,17 @@
 height = 6.0
 radius = 0.55
 
-[node name="Oak3" type="StaticBody3D" unique_id=877276988]
+[node name="Oak3" type="StaticBody3D" unique_id=894147401]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=695724716]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=639410973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("CylinderShape3D_neh75")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2037626061]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1318357454]
 visibility_range_end = 75.0
 mesh = ExtResource("1_ucvys")
 
-[node name="Far" type="MeshInstance3D" parent="." unique_id=1968169444]
+[node name="Far" type="MeshInstance3D" parent="." unique_id=1318532713]
 cast_shadow = 0
 visibility_range_begin = 75.0
 mesh = ExtResource("2_2axhc")

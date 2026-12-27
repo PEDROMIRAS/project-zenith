@@ -6,11 +6,11 @@
 height = 4.0
 radius = 1.5
 
-[node name="Well" type="StaticBody3D" unique_id=903616578]
+[node name="Well" type="StaticBody3D" unique_id=1373782125]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=578983764]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1920410570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CylinderShape3D_8flcd")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1993546831]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=151689151]
 mesh = ExtResource("1_6yi2t")

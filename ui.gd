@@ -43,6 +43,10 @@ var hint: Label
 var options := VBoxContainer.new()
 var menu := ColorRect.new()
 var menu_box := VBoxContainer.new()
+# What the inventory tells about the chosen item.
+var details := VBoxContainer.new()
+var item_model := MeshInstance3D.new()
+var item_text: Label
 var curtain := ColorRect.new()
 var verdict: Label
 
@@ -61,13 +65,14 @@ func _ready() -> void:
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_status()
-	_window(root)
 	_menu(root)
 	curtain.color = Color.BLACK
 	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(curtain)
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	curtain.modulate.a = 0.0
+	# Above the curtain: dreams are told in the dark.
+	_window(root)
 	verdict = _label(root, "", 64, GOLD, TITLE_FONT)
 	verdict.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -396,6 +401,12 @@ func _type(text: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("inventory"):
+		if in_menu and details.visible:
+			close_menu()
+		elif not in_menu and not in_dialogue and not full_screen and is_instance_valid(player) and player.health > 0:
+			inventory()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if in_dialogue:
 			if options.visible:
@@ -414,7 +425,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				advanced.emit()
 			elif event.is_action_pressed("interact") and get_viewport().gui_get_focus_owner() is Button:
 				get_viewport().gui_get_focus_owner().pressed.emit()
-		elif talker and not in_menu and player.health > 0:
+		elif talker and not in_menu and not full_screen and player.health > 0:
 			talker.interact()
 
 
@@ -431,6 +442,46 @@ func _menu(root: Control) -> void:
 	menu_box.custom_minimum_size.x = 420
 	menu_box.add_theme_constant_override("separation", 6)
 	menu.hide()
+	_details()
+
+
+# A small world of its own where the chosen item turns.
+func _details() -> void:
+	menu.add_child(details)
+	details.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	details.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	details.grow_vertical = Control.GROW_DIRECTION_BOTH
+	details.offset_right = -110
+	details.custom_minimum_size.x = 440
+	var frame := SubViewportContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	details.add_child(frame)
+	var view := SubViewport.new()
+	view.size = Vector2i(320, 320)
+	view.own_world_3d = true
+	view.transparent_bg = true
+	view.msaa_3d = Viewport.MSAA_4X
+	frame.add_child(view)
+	var camera := Camera3D.new()
+	# From afar: up close the materials dissolve.
+	camera.position.z = 8.0
+	camera.fov = 9.0
+	camera.environment = Environment.new()
+	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	camera.environment.ambient_light_color = Color("8d86a0")
+	camera.environment.ambient_light_energy = 0.6
+	view.add_child(camera)
+	var lamp := DirectionalLight3D.new()
+	lamp.rotation_degrees = Vector3(-40, 35, 0)
+	lamp.light_color = Color("ffdca8")
+	lamp.light_energy = 1.5
+	view.add_child(lamp)
+	view.add_child(item_model)
+	item_text = _label(details, "", 22)
+	item_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	item_text.custom_minimum_size = Vector2(440, 150)
+	item_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	details.hide()
 
 
 func _page(title: String, size := 40) -> void:
@@ -442,6 +493,7 @@ func _page(title: String, size := 40) -> void:
 	line.custom_minimum_size.y = 1
 	menu_box.add_child(line)
 	in_menu = true
+	details.hide()
 	menu.show()
 	_point()
 
@@ -462,10 +514,51 @@ func close_menu() -> void:
 	_point()
 
 
+func inventory(back := close_menu) -> void:
+	get_tree().paused = true
+	_page("Inventario")
+	details.show()
+	item_model.mesh = null
+	item_text.text = ""
+	var worn := ["Espada %s" % ["mellada", "afilada", "de guardián"][Game.levels.sword]]
+	if Game.levels.charm:
+		worn.append("Amuleto de ámbar")
+	if Game.comfort:
+		worn.append("Sueño reparador")
+	_label(menu_box, "Vida %d   ·   Daño %d   ·   Tragos %d" % [Game.max_health(), Game.damage(), player.flasks], 21, GOLD)
+	_label(menu_box, "   ·   ".join(worn), 19, DIM)
+	if Game.items.is_empty():
+		_label(menu_box, "No llevas nada. Los vecinos venden, y el valle esconde.", 21)
+	for item in Game.ITEMS:
+		if not Game.items.has(item):
+			continue
+		var button := _button(menu_box, "%s   ×%d" % [Game.ITEMS[item].title, Game.items[item]], func() -> void:
+			if _usable(item):
+				close_menu()
+				player.use(item))
+		button.focus_entered.connect(_show_item.bind(item))
+	_button(menu_box, "Cerrar", back)
+	_focus_first()
+
+
+func _usable(item: String) -> bool:
+	return not Game.ITEMS[item].has("keepsake")
+
+
+func _show_item(item: String) -> void:
+	var about: Dictionary = Game.ITEMS[item]
+	item_model.mesh = load("res://props/meshes/item_%s.res" % item)
+	var bounds := item_model.mesh.get_aabb()
+	item_model.scale = Vector3.ONE * 0.8 / bounds.get_longest_axis_size()
+	item_model.position = -bounds.get_center() * item_model.scale.x
+	item_text.text = "%s\n\n%s%s" % [about.text, about.effect, "\nPulsa para usar" if _usable(item) else ""]
+
+
 func pause_menu() -> void:
 	get_tree().paused = true
 	_page("Pausa")
 	_button(menu_box, "Continuar", close_menu)
+	_button(menu_box, "Inventario", inventory.bind(pause_menu))
 	_button(menu_box, "Ajustes", settings_menu.bind(pause_menu))
 	_button(menu_box, "Controles", controls_menu.bind(pause_menu))
 	_button(menu_box, "Guardar y volver al título", func() -> void:
@@ -513,7 +606,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio o Mayús", "Rodar"], ["F", "Beber del frasco"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio o Mayús", "Rodar"], ["F", "Beber del frasco"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)
@@ -591,7 +684,26 @@ func fallen(change: Callable) -> void:
 	await _reopen(change)
 
 
+# Through a door: the world waits in the dark.
+func passage(change: Callable) -> void:
+	full_screen = true
+	get_tree().paused = true
+	await fade(1.0, 0.35)
+	get_tree().paused = false
+	await _reopen(change)
+
+
+func sleeping() -> void:
+	full_screen = true
+	Sound.play("rest")
+	await fade(1.0, 1.4)
+	await say("Sueñas", Game.dream())
+	await _reopen(Game.sleep)
+	toast("Has dormido bien: un punto más de vida")
+
+
 func resting(change: Callable) -> void:
+	full_screen = true
 	Sound.play("rest")
 	await fade(1.0, 0.7)
 	await _reopen(change)
@@ -601,6 +713,7 @@ func _reopen(change: Callable) -> void:
 	change.call()
 	create_tween().tween_property(verdict, "modulate:a", 0.0, 0.5)
 	await get_tree().create_timer(0.4).timeout
+	full_screen = false
 	await fade(0.0, 0.9)
 
 
