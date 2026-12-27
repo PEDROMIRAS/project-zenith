@@ -244,7 +244,7 @@ def normals(points, faces):
 
 
 # Pushes what is worn below to the inside of what is worn above, but not what comes out beyond its edges.
-def tuck(below, above, faces, gap, reach, joined=None):
+def tuck(below, above, faces, gap, reach, joined=None, free=None):
     n = normals(above, faces)
     # The middles of faces and edges too: large faces would leave points of the fabric out of reach.
     corners = [faces, faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]
@@ -258,7 +258,7 @@ def tuck(below, above, faces, gap, reach, joined=None):
     moved = below.copy()
     for i, p in enumerate(below):
         _, near, distance = tree.find(p)
-        if distance < reach:
+        if distance < reach and (free is None or not free[i]):
             out = (p - above[near]) @ n[near]
             if out > -gap and distance ** 2 - out ** 2 < 0.09:
                 moved[i] -= n[near] * (out + gap)
@@ -277,6 +277,57 @@ def tuck(below, above, faces, gap, reach, joined=None):
         np.add.at(total, a, move[b])
         move[free] = (total / count)[free] * 0.9
     return below + move[same]
+
+
+# --- suits of Quaternius (CC0), made in the T of the animations for the body of MODEL
+
+def read_gltf(path):
+    doc = json.load(open(path))
+    blob = open(os.path.join(os.path.dirname(path), doc["buffers"][0]["uri"]), "rb").read()
+
+    def get(i):
+        a = doc["accessors"][i]
+        v = doc["bufferViews"][a["bufferView"]]
+        kind = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a["componentType"]]
+        wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        assert v.get("byteStride", 0) in [0, wide * kind().nbytes]
+        return np.frombuffer(blob, kind, a["count"] * wide, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, wide)
+
+    for node in doc["nodes"]:
+        if "mesh" in node:
+            names = [doc["nodes"][j]["name"] for j in doc["skins"][node["skin"]]["joints"]]
+            for part in doc["meshes"][node["mesh"]]["primitives"]:
+                at = part["attributes"]
+                points = get(at["POSITION"]).astype(float)
+                w = np.zeros((len(points), len(BONES)))
+                for bones, share in zip(get(at["JOINTS_0"]).T, get(at["WEIGHTS_0"]).T):
+                    np.add.at(w, (np.arange(len(points)), [BONES.index(names[b]) for b in bones]), share)
+                yield node["name"], points, get(at["NORMAL"]).astype(float), get(at["TEXCOORD_0"]).astype(float), get(part["indices"]).reshape(-1, 3).astype(int), w
+
+
+# Carries it to another body: joints, neck and head go to theirs and the space between bends smoothly, so that pieces
+# worn one on top of another stay so.
+def suit(asset, body, places):
+    head = BONES.index("Head")
+    _, old, _, _, _, w = max(read_gltf(glob.glob(packs + "/x_universal-base-characters/*/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf")[0]), key=lambda m: len(m[1]))
+    pelvis = BONES.index("pelvis")
+    size = (places[pelvis][1] - body[:, 1].min()) / PLACE[pelvis][1]
+    skull, other = old[w[:, head] > 0.5], body[WEIGHTS[:len(body), head] > 0.5]
+
+    def marks(points, w, places, skull):
+        middle = (places[BONES.index("neck_01")] + places[head]) / 2
+        neck = points[(np.abs(points[:, 1] - middle[1]) < 0.02 * np.ptp(skull[:, 1]) / 0.25) & (w[:, [head, BONES.index("neck_01")]].sum(1) > 0.5)]
+        ring = lambda p, y: [[p[:, 0].min(), y, p[:, 2].mean()], [p[:, 0].max(), y, p[:, 2].mean()], [0, y, p[:, 2].min()], [0, y, p[:, 2].max()]]
+        # With some air around.
+        air = lambda r: np.array(r) + (np.array(r) - np.mean(r, 0)) * 0.06 * (points is body)
+        return np.concatenate([places, air(ring(neck, middle[1])), air(ring(skull, skull[:, 1].max() * 0.4 + places[head][1] * 0.6)), [[0, skull[:, 1].max() + 0.06 * (points is body), skull[:, 2].mean()]]])
+    was, now = marks(old, w, PLACE, skull), marks(body, WEIGHTS[:len(body)], places, other)
+    _, once = np.unique(was.round(4), axis=0, return_index=True)
+    was, now = was[once], now[once]
+    distances = lambda p: np.linalg.norm(p[:, None] - was[None], axis=2)
+    bend = np.linalg.solve(distances(was), now - was * size)
+    for name, points, n, uv, faces, w in read_gltf(glob.glob(packs + "/x_modular-character-outfits-fantasy/*/Exports/glTF (Godot-Unreal)/Outfits/%s.gltf" % asset)[0]):
+        yield name[len(asset) - 6:].strip("_"), points * size + distances(points) @ bend, n, uv, faces, w
 
 
 # Neighbouring points share their bones, so that a skirt sways instead of splitting between the legs.
@@ -378,13 +429,21 @@ def build(name, person):
     # Clothes are listed from the inside out.
     layers = [f for f in fitted if f[0]["part"] not in ["beard", "moustache"]]
     for i, (spec, piece, at) in enumerate(fitted):
-        fitted[i][2] = at + normals(at, piece.obj[2]) * spec.get("puff", 0.0) * 10
+        puff = spec.get("puff", 0.0) * 10
+        if spec["part"] == "hood":
+            # Only what falls on the shoulders opens, not what surrounds the face.
+            puff = puff * np.clip((at[:, 1:2].min() + 1.6 - at[:, 1:2]) / 0.8, 0, 1)
+        fitted[i][2] = at + normals(at, piece.obj[2]) * puff
     order = [f for f in layers if f[0]["part"] == "hair"] + [f for f in layers if f[0]["part"] != "hair"]
     for i, under in enumerate(order):
         for over in order[i + 1:]:
             loose = under[0]["part"] == "hair"
-            if not loose or over[0]["part"] == "hood":
-                under[2] = tuck(under[2], over[2], over[1].obj[2], 0.15 if under[0]["part"] in ["trousers", "skirt"] else 0.06, 1.2 if loose else 0.7, under[1].obj[2])
+            if loose and over[0]["part"] == "hood":
+                under[2] = tuck(under[2], over[2], over[1].obj[2], 0.06, 1.2, under[1].obj[2])
+            elif not loose and over[0]["part"] != "hood":
+                # A sleeve hangs close to the side of a bodice, but not below it: pushed inwards, it folds at the armpit.
+                sleeve = under[1].bones()[:, [i for i, b in enumerate(BONES) if b.startswith(("upperarm", "lowerarm", "hand"))]].sum(1) > 0.15
+                under[2] = tuck(under[2], over[2], over[1].obj[2], 0.15 if under[0]["part"] in ["trousers", "skirt"] else 0.06, 0.35 if over[0]["part"] == "bodice" else 0.7, under[1].obj[2], sleeve)
             elif loose:
                 # Long hair falls over the clothes: seen from inside out, it is the hair that is pushed.
                 under[2] = tuck(under[2], over[2], over[1].obj[2][:, ::-1], 0.25, 1.0, under[1].obj[2])
@@ -406,16 +465,32 @@ def build(name, person):
     figure[bare] = points[bare]
     knee, hip = rig[1][BONES.index("calf_l")][1], rig[1][BONES.index("thigh_l")][1]
 
-    def add(part, at, uv, faces, corners, w, material, moving=None):
-        posed = skin(at, w, rig)
-        n = normals(posed, faces)
+    # What is already in the T of the animations brings its own normals.
+    def add(part, at, uv, faces, corners, w, material, moving=None, own=None, shift=0):
+        posed = skin(at, w, rig) + shift if own is None else at
+        n = normals(posed, faces) if own is None else own
         keys, back = np.unique(np.stack([faces.ravel(), corners.ravel()], 1), axis=0, return_inverse=True)
         extra = {}
         for shape_name, changed in (moving or {}).items():
-            moved = skin(changed, w, rig)
+            moved = skin(changed, w, rig) + shift
             extra[shape_name] = [(moved - posed)[keys[:, 0]], (normals(moved, faces) - n)[keys[:, 0]]]
         pieces.append([part, posed[keys[:, 0]], n[keys[:, 0]], uv[keys[:, 1]], back.reshape(-1, 3), w[keys[:, 0]], extra])
         notes[part] = material
+
+    worn = list(suit(person["suit"], skin(points, WEIGHTS, rig)[:BODY], rig[2])) if "suit" in person else []
+
+    # How far something has to go to be inside a part of the suit, of which only the outer side counts.
+    def inside(at, w, part):
+        if not worn:
+            return 0
+        _, over, _, _, faces, _ = next(p for p in worn if p[0].endswith(part))
+        a, b, c = over[faces].transpose(1, 0, 2)
+        middle = over[faces].mean(1) - (rig[2][BONES.index("Head")] + [0, 1, 0]) * ([1, 1, 1] if part == "Hood" else [1, 0, 1])
+        faces = faces[(np.cross(b - a, c - a) * middle * [1, part == "Hood", 1]).sum(1) > 0]
+        posed = skin(at, w, rig)
+        return tuck(posed, over, faces, 0.08, 1.0) - posed
+
+    shift = inside(figure, WEIGHTS, "_Body") * (WEIGHTS[:, [BONES.index("Head")]] < 0.5)
 
     body = (BASE_FACES < BODY).all(1)
     # A strip of skin goes on below the edges of the clothes, so that no gap opens there.
@@ -424,6 +499,8 @@ def build(name, person):
     body &= ~covered[BASE_FACES].all(1)
     # What the clothes hide without saying so.
     under = [BONES.index(bone) for spec in clothes for bone in spec.get("hides", [])]
+    if "suit" in person:
+        under = [i for i, bone in enumerate(BONES) if bone not in ["Head", "neck_01"]]
     body &= ~(WEIGHTS[:, sorted(set(under))].sum(1) > 0.5)[BASE_FACES].all(1)
     skin_name = person["skin"]
     folder = glob.glob(packs + "/mh/x_*/skins/%s" % skin_name)[0]
@@ -440,7 +517,7 @@ def build(name, person):
     mouth = body & inward & ((middle > low) & (middle < high)).all(1)
     body &= ~mouth
     moving = {k: v + figure - points for k, v in faces_made.items()}
-    add("Body", figure, BASE_UV, BASE_FACES[body], BASE_CORNERS[body], WEIGHTS, {"kind": "skin", "albedo": "face_" + skin_name, "color": person.get("tone", "ffffff")}, moving)
+    add("Body", figure, BASE_UV, BASE_FACES[body], BASE_CORNERS[body], WEIGHTS, {"kind": "skin", "albedo": "face_" + skin_name, "color": person.get("tone", "ffffff")}, moving, None, shift)
     add("Mouth", figure, BASE_UV, BASE_FACES[mouth], BASE_CORNERS[mouth], WEIGHTS, {"kind": "teeth", "albedo": "tongue", "color": "5a2c28"}, moving)
 
     for part, asset, kind in [("Eyes", "low-poly", "eye"), ("Teeth", "teeth_base", "teeth"), ("Tongue", "tongue01", "teeth"), ("Lashes", person.get("lashes", "eyelashes01"), "hair"), ("Brows", person.get("brows", "eyebrow001"), "hair")]:
@@ -508,7 +585,10 @@ def build(name, person):
             area = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()
             flat = np.abs((q - p)[:, 0] * (r - p)[:, 1] - (q - p)[:, 1] * (r - p)[:, 0]).sum()
             material = {"kind": kind, "color": color, "scale": float((area / max(flat, 1e-9)) ** 0.5)}
-        add(part, at, uv, faces, corners, w, material, {k: at + piece.fit(v) - piece.fit(points) for k, v in faces_made.items()} if spec["part"] in ["beard", "moustache"] else None)
+        add(part, at, uv, faces, corners, w, material, {k: at + piece.fit(v) - piece.fit(points) for k, v in faces_made.items()} if spec["part"] in ["beard", "moustache"] else None, None, inside(at, w, "Hood") if spec["part"] == "hair" else 0)
+
+    for part, at, n, uv, faces, w in worn:
+        add(part, at, uv * [1, -1] + [0, 1], faces, faces, w, {"kind": "suit", "albedo": person["suit_texture"]}, None, n)
 
     # Feet on the ground and the hips at the height the animations expect.
     floor = min(p[1][:, 1].min() for p in pieces)

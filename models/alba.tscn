@@ -212,10 +212,10 @@ bind/64/name = &""
 bind/64/bone = 64
 bind/64/pose = Transform3D(-1.0000001, -4.016756e-15, 1.6986575e-14, -2.8975676e-15, 2.735969e-07, 1.0000002, 1.7534761e-14, 1.0000004, -2.252954e-07, -0.10172283, -0.1715006, -0.029185774)
 
-[node name="Alba" type="Node3D" unique_id=1527100205]
+[node name="Alba" type="Node3D" unique_id=295850163]
 script = ExtResource("1_hkos2")
 
-[node name="Skeleton3D" type="Skeleton3D" parent="." unique_id=927238009]
+[node name="Skeleton3D" type="Skeleton3D" parent="." unique_id=1200920098]
 transform = Transform3D(0.9610451, 0, 0, 0, 0.9610451, 0, 0, 0, 0.9610451, 0, 0, 0)
 bones/0/name = "root"
 bones/0/parent = -1
@@ -738,7 +738,7 @@ bones/64/rotation = Quaternion(1.4901161e-08, 4.3711495e-08, 1.3559501e-14, 1)
 bones/64/scale = Vector3(1, 1, 1)
 bones/64/skin_scale = Vector3(1, 1, 1)
 
-[node name="Body" type="MeshInstance3D" parent="Skeleton3D" unique_id=5824027]
+[node name="Body" type="MeshInstance3D" parent="Skeleton3D" unique_id=656554244]
 mesh = ExtResource("2_cbvmk")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
@@ -749,7 +749,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Mouth" type="MeshInstance3D" parent="Skeleton3D" unique_id=849207153]
+[node name="Mouth" type="MeshInstance3D" parent="Skeleton3D" unique_id=1000922775]
 mesh = ExtResource("3_mkpke")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
@@ -760,12 +760,12 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Eyes" type="MeshInstance3D" parent="Skeleton3D" unique_id=1472997370]
+[node name="Eyes" type="MeshInstance3D" parent="Skeleton3D" unique_id=2034078475]
 mesh = ExtResource("4_2ekmv")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
 
-[node name="Teeth" type="MeshInstance3D" parent="Skeleton3D" unique_id=688776902]
+[node name="Teeth" type="MeshInstance3D" parent="Skeleton3D" unique_id=416846923]
 mesh = ExtResource("5_l7um3")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
@@ -776,7 +776,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Tongue" type="MeshInstance3D" parent="Skeleton3D" unique_id=1590847159]
+[node name="Tongue" type="MeshInstance3D" parent="Skeleton3D" unique_id=1426536721]
 mesh = ExtResource("6_cby1r")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
@@ -787,7 +787,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Lashes" type="MeshInstance3D" parent="Skeleton3D" unique_id=55513662]
+[node name="Lashes" type="MeshInstance3D" parent="Skeleton3D" unique_id=107291765]
 mesh = ExtResource("7_02igx")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
@@ -798,7 +798,7 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Brows" type="MeshInstance3D" parent="Skeleton3D" unique_id=522016416]
+[node name="Brows" type="MeshInstance3D" parent="Skeleton3D" unique_id=12672015]
 mesh = ExtResource("8_hb7ar")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
@@ -809,20 +809,20 @@ blend_shapes/joy = 0.0
 blend_shapes/stern = 0.0
 blend_shapes/sorrow = 0.0
 
-[node name="Boots" type="MeshInstance3D" parent="Skeleton3D" unique_id=1561615176]
+[node name="Boots" type="MeshInstance3D" parent="Skeleton3D" unique_id=1307785974]
 mesh = ExtResource("9_nmykd")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
 
-[node name="Robe" type="MeshInstance3D" parent="Skeleton3D" unique_id=2057114308]
+[node name="Robe" type="MeshInstance3D" parent="Skeleton3D" unique_id=723354867]
 mesh = ExtResource("10_sbhwa")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
 
-[node name="Hair" type="MeshInstance3D" parent="Skeleton3D" unique_id=313860223]
+[node name="Hair" type="MeshInstance3D" parent="Skeleton3D" unique_id=2014625057]
 mesh = ExtResource("11_s22c4")
 skin = SubResource("Skin_guepu")
 skeleton = NodePath("..")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2087540328]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1304614285]
 libraries/ = ExtResource("12_obwex")

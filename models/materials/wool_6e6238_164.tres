@@ -10,4 +10,4 @@ albedo_texture = ExtResource("1_3r2kq")
 roughness = 0.92
 normal_enabled = true
 normal_texture = ExtResource("2_kj4yw")
-uv1_scale = Vector3(5.4641223, 5.4641223, 5.4641223)
+uv1_scale = Vector3(5.457842, 5.457842, 5.457842)

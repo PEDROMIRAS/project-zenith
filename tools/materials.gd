@@ -1,8 +1,9 @@
 extends SceneTree
-# Materials of the props, the sword and the creatures. Run after textures.gd and an import.
+# Materials of the props, the sword, the suit of the hero and the creatures. Run after textures.gd and an import.
 func _initialize() -> void:
 	for kind in ["props", "metal", "furniture", "cloth"]:
 		cloth("trim_" + kind, "trim_" + kind)
+	cloth("ranger_hero", "ranger")
 	# The bronze of the pack, turned to steel by lowering its colour.
 	var steel: ORMMaterial3D = load("res://models/materials/trim_props.tres").duplicate()
 	steel.albedo_color = Color(0.86, 0.89, 0.93)

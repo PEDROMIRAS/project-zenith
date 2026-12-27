@@ -87,12 +87,20 @@ func close_up(model: Puppet, delta: float) -> void:
 	var share := 1.0 - exp(-6.0 * delta)
 	portrait.global_transform = portrait.global_transform.interpolate_with(view, share)
 	portrait.fov = lerpf(portrait.fov, 38.0, share)
+	_clear_view()
+
+
+# The player often stands where the camera goes.
+func _clear_view(_moment := 0.0) -> void:
+	player.model.visible = (portrait.global_position - player.global_position).slide(Vector3.UP).length() > 1.0
 
 
 func step_back() -> void:
 	framing = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	framing.tween_property(portrait, "global_transform", $Camera3D.global_transform, 0.45)
 	framing.parallel().tween_property(portrait, "fov", $Camera3D.fov, 0.45)
+	framing.parallel().tween_method(_clear_view, 0.0, 1.0, 0.45)
+	framing.tween_callback(player.model.show)
 	framing.tween_callback($Camera3D.make_current)
 
 

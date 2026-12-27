@@ -1,9 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[ext_resource type="Texture2D" path="res://models/textures/mh_viking_tunic.webp" id="1_dxttx"]
-
-[resource]
-cull_mode = 2
-albedo_color = Color(0.46210817, 0.5064212, 0.56550527, 1)
-albedo_texture = ExtResource("1_dxttx")
-roughness = 0.92

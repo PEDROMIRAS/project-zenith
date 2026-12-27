@@ -68,7 +68,7 @@ for t in tests/test_*.gd; do godot --headless --fixed-fps 60 --script $t || echo
 
 - Código: [MIT](LICENSE)
 - Personas y criaturas (`models/`, hechas con `tools/people.py`): cuerpos, caras, pieles, pelo y ropa de [MakeHuman](https://static.makehumancommunity.org) (datos de MPFB y paquetes de la comunidad, solo los CC0); telas de Poly Haven, CC0
-- Animaciones y espada (`models/`): [Quaternius](https://quaternius.com), CC0; corteza de [Poly Haven](https://polyhaven.com), CC0
+- Animaciones, espada y traje del protagonista (Modular Character Outfits - Fantasy) (`models/`): [Quaternius](https://quaternius.com), CC0; corteza de [Poly Haven](https://polyhaven.com), CC0
 - Escenario (`props/`, `terrain/`): casas y objetos de Quaternius (Medieval Village y Fantasy Props MegaKit), CC0; texturas de paredes, tejados, madera, metal y telas (`tools/scans.py`), plantas, rocas y cielo (`assets/sky.hdr`) de Poly Haven, CC0
 - Sonidos (`sounds/`): grabaciones CC0 preparadas con `tools/sounds.py`, de [OpenGameArt](https://opengameart.org) (Park ambiences, Fire Crackling, Fireplace Sound loop, Fantozzi's Footsteps, Fantasy Weapons and Apparel SFX Library, Swishes Sound Pack, 37 hits/punches, 75 CC0 breaking / falling / hit sfx, Male Grunt/Yelling sounds, Monster snarls, 16 Monster Growls, Bear Growls, 80 CC0 creature SFX, Ghost Monster Voice, Blacksmith's Hammer, Hammer on Anvil, Bell dings/chimes) y [Kenney](https://kenney.nl) (RPG Audio)
 - Letras (`fonts/`): Cinzel y Alegreya Sans, SIL Open Font License 1.1

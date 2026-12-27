@@ -4,7 +4,7 @@
 set -e
 "$GODOT" --headless --path . --script tools/textures.gd
 mkdir -p props/textures
-for job in houses furniture fabrics; do
+for job in houses furniture fabrics suit; do
 	"$BLENDER" -b --python-exit-code 1 -P tools/scans.py -- "$PACKS" "$PWD" $job
 done
 # The people need the MPFB extension in Blender and the packs of MakeHuman in $PACKS/mh.

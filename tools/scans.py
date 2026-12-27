@@ -1,6 +1,6 @@
 # Replaces the hand-painted textures of the kits with photographed materials, keeping the layout of each sheet.
-# Run once after textures.gd, whose furniture it reads and overwrites.
-# blender -b -P tools/scans.py -- <PACKS> <project> [houses|furniture|fabrics]
+# Run once after textures.gd, whose furniture and suit it reads and overwrites.
+# blender -b -P tools/scans.py -- <PACKS> <project> [houses|furniture|fabrics|suit]
 import bpy, sys
 import numpy as np
 packs, project, job = sys.argv[-3:]
@@ -220,6 +220,8 @@ if job == "houses":
     houses()
 elif job == "fabrics":
     fabrics()
+elif job == "suit":
+    dress(["ranger_hero"], "ranger", 2048)
 else:
     for name in ["props", "metal", "furniture", "cloth"]:
         dress(["trim_" + name], "trim_" + name, 1024, name != "cloth")

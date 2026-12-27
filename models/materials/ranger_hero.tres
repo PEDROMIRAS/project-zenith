@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/ranger_hero.webp" id="1_0sl52"]
+[ext_resource type="Texture2D" path="res://models/textures/ranger_normal.webp" id="2_mrswn"]
+[ext_resource type="Texture2D" path="res://models/textures/ranger_orm.webp" id="3_1jnk3"]
+
+[resource]
+albedo_texture = ExtResource("1_0sl52")
+orm_texture = ExtResource("3_1jnk3")
+normal_enabled = true
+normal_texture = ExtResource("2_mrswn")

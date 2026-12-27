@@ -38,12 +38,9 @@ def bodice(color, cloth="leather"):
     return dict(asset="toigo_bodice-style_top", part="bodice", color=color, cloth=cloth, puff=0.016)
 
 
-def mail(color):
-    return dict(asset="rehmanpolanski_viking_tunic", part="tunic", color=color, puff=0.004, hides=TRUNK + ["spine_03", "clavicle_l", "clavicle_r", "lowerarm_l", "lowerarm_r"])
-
-
+# Over the shoulders of the habit, which it would cross otherwise.
 def hood(color):
-    return dict(asset="donitz_monk_robe_hood", part="hood", color=color)
+    return dict(asset="donitz_monk_robe_hood", part="hood", color=color, puff=0.02)
 
 
 def hair(asset, part="hair"):
@@ -55,7 +52,7 @@ MOUSTACHE = hair("rehmanpolanski_moustache_viking", "moustache")
 
 PEOPLE = {
     "hero": dict(gender=1.0, age=0.54, muscle=0.75, weight=0.48, proportions=0.7, tall=1.8, skin="young_caucasian_male", eyes="grey", hair_color="2c211b",
-        face={"nose-hump-incr": 0.4, "chin-prominent-incr": 0.4, "cheek-bones-incr": 0.5}, clothes=[trousers("35343a"), boots(), mail("5b6470"), hood("33415a")]),
+        face={"nose-hump-incr": 0.4, "chin-prominent-incr": 0.4, "cheek-bones-incr": 0.5}, clothes=[], hair=[hair("short02")], suit="Male_Ranger", suit_texture="ranger_hero"),
     "alba": dict(gender=0.0, age=0.52, muscle=0.5, weight=0.42, proportions=0.8, tall=1.72, skin="young_caucasian_female", eyes="ice", hair_color="d9c08c", brows="eyebrow009",
         face={"cheek-bones-incr": 0.5, "head-oval": 0.4, "eye-scale-incr": 0.25, "mouth-lowerlip-volume-incr": 0.4}, clothes=[boots("8a7760"), tunic("c9c2b2", part="robe")], hair=[hair("long01")]),
     "tobar": dict(gender=1.0, age=0.66, muscle=0.95, weight=0.66, tall=1.83, skin="middleage_caucasian_male", tone="ecd5c2", eyes="brown", hair_color="211a16", brows="eyebrow006",

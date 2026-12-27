@@ -96,6 +96,9 @@ const FABRICS := { linen = 0.35, wool = 0.3, leather = 0.4 }
 # Equal descriptions share one material; the file is named after its texture and colour.
 func person_material(notes: Dictionary) -> String:
 	var kind: String = notes.kind
+	# Made by materials.gd.
+	if kind == "suit":
+		return notes.albedo
 	var file: String = "%s_%s" % [notes.get("albedo", kind), notes.color]
 	if notes.has("scale"):
 		file += "_%d" % roundi(notes.scale * 100)

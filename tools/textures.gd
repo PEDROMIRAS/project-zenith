@@ -8,6 +8,12 @@ func _initialize() -> void:
 		shrink(props + kind + "_BaseColor.png", "trim_" + kind.to_lower(), 1024)
 		shrink(props + kind + "_ORM.png", "trim_%s_orm" % kind.to_lower(), 1024)
 		shrink(props + kind + "_Normal.png", "trim_%s_normal" % kind.to_lower(), 1024)
+	var suit := packs + "x_modular-character-outfits-fantasy/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_"
+	shrink(suit + "BaseColor.png", "ranger_hero", 2048)
+	shrink(suit + "ORM.png", "ranger_orm", 1024)
+	shrink(suit + "Normal.png", "ranger_normal", 1024)
+	# The green of the ranger becomes the blue of the hero.
+	dye("ranger_hero", func(c: Color) -> Color: return Color.from_hsv(0.6, c.s * 0.62, c.v * 0.72))
 	creatures()
 	quit()
 
@@ -18,6 +24,17 @@ func shrink(from: String, to: String, size: int) -> void:
 		return
 	image.resize(mini(size, image.get_width()), mini(size, image.get_height()), Image.INTERPOLATE_LANCZOS)
 	image.save_webp("res://models/textures/%s.webp" % to, true, 0.92)
+
+
+func dye(texture: String, change: Callable) -> void:
+	var image := Image.load_from_file("res://models/textures/%s.webp" % texture)
+	image.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+	for y in image.get_height():
+		for x in image.get_width():
+			var c := image.get_pixel(x, y)
+			if c.h > 0.2 and c.h < 0.5 and c.s > 0.12:
+				image.set_pixel(x, y, change.call(c))
+	image.save_webp("res://models/textures/%s.webp" % texture, true, 0.92)
 
 
 # Bark, glowing veins and bone for the creatures; the bark comes from Poly Haven (CC0).
