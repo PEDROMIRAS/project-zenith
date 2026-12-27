@@ -8,7 +8,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`. No se ha subido nada a GitHub ni se ha tocado `main`.
+**Rama:** `valle-de-alba`, subida a GitHub. `main` sigue en el primer combate (`d47dd6b`): falta juntarla cuando se decida.
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
@@ -51,7 +51,7 @@ Reglas que valen para todo lo que se haga:
 | `58951fa` | Sin chepa en ninguna animación; espada pegada a la espalda |
 
 | `f23f227` | Este diario y `tools/test.sh` |
-| El siguiente a `f23f227` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
+| `c614e6c` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
 
 ## Cómo se trabaja
 
