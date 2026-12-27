@@ -24,7 +24,9 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
   - Las plantas salen blancas: `leaves.gdshader` usa `textureQueryLod`, que ahí no existe.
   - Se pierden la niebla volumétrica, el suavizado de bordes SMAA, el desenfoque de las conversaciones y la luz bajo la piel; la luz general sale más dura.
   - Las texturas importadas ocupan unos 450 MB: hay que reducirlas para que cargue en un tiempo razonable.
+  - En el PC el juego usa hasta 1,3 GB de memoria de vídeo: es mucho para un navegador.
   - Faltan la configuración de exportación y las plantillas de exportación de Godot.
+  - Pendiente de decidir: descargar las plantillas y preparar una versión de prueba.
 
 ## Lo que ha pedido quien dirige el juego
 
@@ -54,7 +56,6 @@ Reglas que valen para todo lo que se haga:
 | `38e81b2` | Espaldas rectas y objetos que se usan en marcha |
 | `7c84b7f` | Protagonista más fuerte; correas y hombrera en su sitio |
 | `58951fa` | Sin chepa en ninguna animación; espada pegada a la espalda |
-
 | `f23f227` | Este diario y `tools/test.sh` |
 | `c614e6c` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
 
@@ -96,6 +97,7 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - Las pruebas que guardan partida no pueden ir a la vez: comparten archivo. `tools/test.sh` ya las pone en fila.
 - Un error de programa en Godot no cambia el código de salida: hay que buscar `SCRIPT ERROR` en el registro.
 - Se mide la fluidez con el juego cerrado; con otra ventana abierta el dato no vale. Referencia: aldea 4,6 ms, dentro de una casa 3,9 ms y taberna 3,5 ms por imagen.
+- Fluidez por zonas a 1920x1080 (27 de diciembre de 2026, media / peor imagen en ms; el límite para 60 imágenes por segundo es 16,6): pueblo 4,4 / 11,3; mercado 4,4 / 6,5; lago 4,6 / 29,9; bosque 6,6 / 8,8; templo 4,4 / 6,2; combate 4,5 / 7,1. Se repite con `load.gd`, en `project-zenith-recursos/scripts`.
 - Con el paquete de animaciones, el pecho sale doblado hacia delante: `straighten()` lo corrige en `tools/characters.gd`. Los marchitos se quedan encorvados a propósito.
 
 - Las casas de la aldea se pisan de verdad, sin cambio de escena; solo la taberna está bajo el valle.
@@ -105,6 +107,7 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 
 ## Defectos conocidos
 
+- Al llegar al lago hay un tirón de una sola imagen (30 ms). Parece la primera carga de esa zona; la causa no está comprobada.
 - Las casas están vacías de gente: sus dueños pasan el día fuera.
 - Las puertas de las casas están siempre abiertas; no se cierran.
 - Los libros de Aldara son todos del mismo color pálido.
