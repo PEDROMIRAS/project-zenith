@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/trim_furniture.webp" id="1_gdu3j"]
+[ext_resource type="Texture2D" path="res://models/textures/trim_furniture_normal.webp" id="2_6415e"]
+[ext_resource type="Texture2D" path="res://models/textures/trim_furniture_orm.webp" id="3_aod4k"]
+
+[resource]
+albedo_texture = ExtResource("1_gdu3j")
+orm_texture = ExtResource("3_aod4k")
+normal_enabled = true
+normal_texture = ExtResource("2_6415e")

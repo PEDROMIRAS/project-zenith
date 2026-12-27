@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/trim_cloth.webp" id="1_x56dc"]
+[ext_resource type="Texture2D" path="res://models/textures/trim_cloth_normal.webp" id="2_oanwu"]
+[ext_resource type="Texture2D" path="res://models/textures/trim_cloth_orm.webp" id="3_s3k26"]
+
+[resource]
+albedo_texture = ExtResource("1_x56dc")
+orm_texture = ExtResource("3_s3k26")
+normal_enabled = true
+normal_texture = ExtResource("2_oanwu")

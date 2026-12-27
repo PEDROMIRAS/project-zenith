@@ -21,9 +21,17 @@ func _ready() -> void:
 	withering.set_shader_parameter("center", global_position)
 	withering.set_shader_parameter("blight", BLIGHT)
 	withering.set_shader_parameter("max_radius", RADIUS)
+	if Game.tree_restored:
+		restored = true
+		radius = RADIUS
+		$Canopy.show()
+		$Motes.emitting = true
+		$Light.light_energy = 3.0
+		$Withering.hide()
+		get_tree().call_group.call_deferred("dark_roots", "queue_free")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not restored and get_tree().get_nodes_in_group("quest_target").is_empty():
 		_restore()
 	# Sky and mist darken as the camera enters the withered land.
@@ -32,11 +40,16 @@ func _process(_delta: float) -> void:
 	gloom *= clampf(1.0 - radius / RADIUS, 0.0, 1.0)
 	environment.fog_light_color = LIVE_MIST.lerp(DEAD_MIST, gloom)
 	withering.set_shader_parameter("gloom", gloom)
+	Sound.ambience(gloom, delta)
 	withering.set_shader_parameter("radius", radius)
 
 
 func _restore() -> void:
 	restored = true
+	Game.tree_restored = true
+	Game.save()
+	Sound.play("bloom")
+	UI.victory("La luz ha vuelto")
 	$Canopy.show()
 	$Canopy.scale = Vector3.ONE * 0.01
 	$Motes.emitting = true

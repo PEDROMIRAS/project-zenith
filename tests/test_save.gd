@@ -1,0 +1,77 @@
+extends SceneTree
+
+var game: Node
+var player: CharacterBody3D
+
+
+func _initialize() -> void:
+	# Autoloads enter the tree with the first frame.
+	await process_frame
+	game = root.get_node("Game")
+	var apart: bool = game.save_path != "user://partida.json"
+	if game.has_save():
+		DirAccess.remove_absolute(game.save_path)
+	change_scene_to_file("res://main.tscn")
+	await _begin()
+	var starts_away := player.position.distance_to(game.REST_PLACE) > 10.0
+
+	# Upgrades need enough light, and there is a last level.
+	game.light = 100
+	var bought: bool = game.buy("sword") and game.light == 20 and game.damage() == 2
+	var too_dear: bool = not game.buy("sword") and game.light == 20
+	game.light = 1000
+	var last: bool = game.buy("sword") and not game.buy("sword") and game.price("sword") == -1
+
+	# Falling leaves the light behind and wakes the player by the brazier, healed.
+	game.light = 70
+	player.position = Vector3(3, 0.1, 20)
+	await _frames(20)
+	var fell_at := player.position
+	player.flasks = 0
+	player.take_damage(player.health)
+	await _begin()
+	var back := player.position.distance_to(game.REST_PLACE) < 1.0
+	var healed: bool = player.health == game.max_health() and player.flasks == game.max_flasks()
+	var lost: bool = game.light == 0 and game.lost_light == 70 and game.lost_place.distance_to(fell_at) < 1.0
+
+	# Everything comes back from the file.
+	game.quest = game.Quest.ACTIVE
+	game.save()
+	game.new_game()
+	var cleared: bool = game.damage() == 1 and game.lost_light == 0
+	var loaded: bool = game.load_save() and game.damage() == 3 and game.lost_light == 70 and game.quest == game.Quest.ACTIVE
+
+	# Walking over the lost light recovers it, without the bonus of the charm.
+	game.levels.charm = 1
+	player.position = game.lost_place
+	await _frames(60)
+	var recovered: bool = game.light == 70 and game.lost_light == 0
+
+	# A broken file must not break the game.
+	FileAccess.open(game.save_path, FileAccess.WRITE).store_string("{ roto")
+	var survives: bool = not game.load_save() and game.light == 0
+	DirAccess.remove_absolute(game.save_path)
+
+	# With the tree restored the beast is gone and the roots too.
+	game.tree_restored = true
+	change_scene_to_file("res://main.tscn")
+	await _begin()
+	var stays_dead: bool = not current_scene.has_node("Boss") and current_scene.get_node("LightTree").restored and get_nodes_in_group("dark_roots").is_empty()
+
+	var results := {
+		apart = apart, starts_away = starts_away, bought = bought, too_dear = too_dear, last = last, back = back, healed = healed, lost = lost,
+		cleared = cleared, loaded = loaded, recovered = recovered, survives = survives, stays_dead = stays_dead,
+	}
+	print(results)
+	quit(1 if false in results.values() else 0)
+
+
+func _begin() -> void:
+	await scene_changed
+	await _frames(20)
+	player = current_scene.get_node("Player")
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame

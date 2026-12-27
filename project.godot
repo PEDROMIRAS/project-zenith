@@ -3,8 +3,23 @@ config_version=5
 [application]
 
 config/name="Project Zenith"
-run/main_scene="res://main.tscn"
+run/main_scene="res://title.tscn"
 config/features=PackedStringArray("4.8")
+
+[autoload]
+
+Sound="*res://sound.gd"
+Game="*res://game.gd"
+UI="*res://ui.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [editor_plugins]
 
@@ -39,6 +54,10 @@ interact={
 dodge={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventKey,"physical_keycode":4194325)]
+}
+drink={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":70)]
 }
 camera_left={
 "deadzone": 0.2,

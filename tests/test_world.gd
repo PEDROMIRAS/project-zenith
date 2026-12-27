@@ -15,9 +15,11 @@ var player: CharacterBody3D
 
 
 func _initialize() -> void:
-	var main: Node = load("res://main.tscn").instantiate()
-	root.add_child(main)
-	current_scene = main
+	# Autoloads enter the tree with the first frame.
+	await process_frame
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	var main: Node = current_scene
 	player = main.get_node("Player")
 	# Groups are only filled once the scene has entered the tree.
 	await physics_frame

@@ -1,0 +1,612 @@
+extends CanvasLayer
+# Autoload "UI": status, dialogue, menus and full screens. While a window is open the world waits.
+
+signal advanced
+signal chosen(index: int)
+
+const GOLD := Color("d9b872")
+const PAPER := Color("efe7d6")
+const DIM := Color("a89f8e")
+const INK := Color(0.035, 0.035, 0.05, 0.88)
+const BLOOD := Color("a8322c")
+const LETTERS_PER_SECOND := 55.0
+const TITLE_FONT := preload("res://fonts/Cinzel.ttf")
+const TEXT_FONT := preload("res://fonts/AlegreyaSans-Medium.ttf")
+const BOLD_FONT := preload("res://fonts/AlegreyaSans-Bold.ttf")
+
+var player: CharacterBody3D
+var boss: CharacterBody3D
+var talker: Node3D
+var in_dialogue := false
+var in_menu := false
+# The title and death screens hide the status and block the pause menu.
+var full_screen := false
+var area := ""
+var shown_light := 0.0
+
+var status := Control.new()
+var hearts := HBoxContainer.new()
+var flasks := HBoxContainer.new()
+var light_label: Label
+var objective: Label
+var prompt: PanelContainer
+var prompt_text: Label
+var toasts := VBoxContainer.new()
+var area_title: Label
+var boss_box := VBoxContainer.new()
+var boss_bar := ProgressBar.new()
+var wound := TextureRect.new()
+var window: PanelContainer
+var speaker: Label
+var speech: Label
+var hint: Label
+var options := VBoxContainer.new()
+var menu := ColorRect.new()
+var menu_box := VBoxContainer.new()
+var curtain := ColorRect.new()
+var verdict: Label
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	layer = 10
+	var root := Control.new()
+	root.theme = _theme()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_wound(root)
+	root.add_child(status)
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_status()
+	_window(root)
+	_menu(root)
+	curtain.color = Color.BLACK
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(curtain)
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	curtain.modulate.a = 0.0
+	verdict = _label(root, "", 64, GOLD, TITLE_FONT)
+	verdict.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	verdict.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	verdict.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	verdict.modulate.a = 0.0
+	_point()
+
+
+# --- building blocks
+
+func _theme() -> Theme:
+	var theme := Theme.new()
+	theme.default_font = TEXT_FONT
+	theme.default_font_size = 22
+	theme.set_color("font_color", "Label", PAPER)
+	for state in { normal = Color.TRANSPARENT, hover = Color(GOLD, 0.16), pressed = Color(GOLD, 0.3), focus = Color(GOLD, 0.16), disabled = Color.TRANSPARENT }:
+		var box := StyleBoxFlat.new()
+		box.bg_color = { normal = Color.TRANSPARENT, hover = Color(GOLD, 0.16), pressed = Color(GOLD, 0.3), focus = Color(GOLD, 0.16), disabled = Color.TRANSPARENT }[state]
+		box.border_width_left = 3
+		box.border_color = GOLD if state in ["hover", "focus", "pressed"] else Color.TRANSPARENT
+		box.set_content_margin_all(8)
+		box.content_margin_left = 16
+		box.content_margin_right = 16
+		theme.set_stylebox(state, "Button", box)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		theme.set_color(state, "Button", PAPER if state == "font_color" else Color("fff3d6"))
+	theme.set_color("font_disabled_color", "Button", Color(DIM, 0.55))
+	theme.set_stylebox("panel", "PanelContainer", _box(INK, 24))
+	theme.set_stylebox("background", "ProgressBar", _box(Color(0, 0, 0, 0.6), 0))
+	theme.set_stylebox("slider", "HSlider", _box(Color(DIM, 0.4), 3))
+	theme.set_stylebox("grabber_area", "HSlider", _box(GOLD, 3))
+	theme.set_stylebox("grabber_area_highlight", "HSlider", _box(GOLD, 3))
+	return theme
+
+
+func _box(color: Color, margin: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = Color(GOLD, 0.55)
+	if margin > 3:
+		box.set_border_width_all(1)
+	box.set_content_margin_all(margin)
+	return box
+
+
+func _label(parent: Node, text: String, size: int, color := PAPER, font: Font = TEXT_FONT) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+
+func _button(parent: Node, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.pressed.connect(func() -> void:
+		Sound.play("accept")
+		action.call())
+	button.focus_entered.connect(Sound.play.bind("move"))
+	button.mouse_entered.connect(button.grab_focus)
+	parent.add_child(button)
+	return button
+
+
+# --- status
+
+func _status() -> void:
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	left.position = Vector2(32, 28)
+	status.add_child(left)
+	hearts.add_theme_constant_override("separation", 4)
+	flasks.add_theme_constant_override("separation", 7)
+	left.add_child(hearts)
+	left.add_child(flasks)
+
+	objective = _label(status, "", 20)
+	objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	objective.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	objective.offset_right = -32
+	objective.offset_top = 26
+	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	light_label = _label(status, "", 30, GOLD, TITLE_FONT)
+	light_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	light_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	light_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	light_label.offset_right = -32
+	light_label.offset_bottom = -24
+
+	prompt = PanelContainer.new()
+	prompt.add_theme_stylebox_override("panel", _box(INK, 10))
+	status.add_child(prompt)
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	prompt.offset_bottom = -120
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	prompt.add_child(row)
+	_label(row, "E", 22, GOLD, BOLD_FONT)
+	prompt_text = _label(row, "", 22)
+
+	status.add_child(toasts)
+	toasts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	toasts.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	toasts.offset_bottom = -180
+
+	area_title = _label(status, "", 46, GOLD, TITLE_FONT)
+	area_title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	area_title.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	area_title.offset_top = 120
+	area_title.modulate.a = 0.0
+
+	status.add_child(boss_box)
+	boss_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	boss_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	boss_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	boss_box.offset_bottom = -44
+	boss_box.hide()
+	_label(boss_box, "La Bestia del Templo", 24, PAPER, TITLE_FONT)
+	boss_bar.custom_minimum_size = Vector2(620, 14)
+	boss_bar.show_percentage = false
+	boss_bar.add_theme_stylebox_override("background", _box(Color(0, 0, 0, 0.65), 0))
+	boss_bar.add_theme_stylebox_override("fill", _box(Color("8d3bb0"), 0))
+	boss_box.add_child(boss_bar)
+
+
+func _wound(root: Control) -> void:
+	var gradient := GradientTexture2D.new()
+	gradient.gradient = Gradient.new()
+	gradient.gradient.set_color(0, Color(BLOOD, 0.0))
+	gradient.gradient.set_offset(0, 0.55)
+	gradient.gradient.set_color(1, Color(BLOOD, 0.75))
+	gradient.fill = GradientTexture2D.FILL_RADIAL
+	gradient.fill_from = Vector2(0.5, 0.5)
+	gradient.fill_to = Vector2(1.05, 0.5)
+	wound.texture = gradient
+	wound.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(wound)
+	wound.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wound.modulate.a = 0.0
+
+
+# Draws a row of diamonds or drops, full first; only touched when something changes.
+func _pips(row: HBoxContainer, full: int, total: int, size: Vector2, color: Color) -> void:
+	if row.get_meta("shown", Vector2i(-1, -1)) == Vector2i(full, total):
+		return
+	row.set_meta("shown", Vector2i(full, total))
+	for child in row.get_children():
+		child.queue_free()
+	for i in total:
+		var pip := Panel.new()
+		pip.custom_minimum_size = size
+		var box := StyleBoxFlat.new()
+		box.bg_color = color if i < full else Color(0, 0, 0, 0.55)
+		box.border_color = Color(GOLD, 0.8 if i < full else 0.4)
+		box.set_border_width_all(1)
+		box.skew = Vector2(0.35, 0) if size.x > size.y else Vector2.ZERO
+		box.set_corner_radius_all(0 if size.x > size.y else 6)
+		box.anti_aliasing = true
+		pip.add_theme_stylebox_override("panel", box)
+		row.add_child(pip)
+
+
+func _process(delta: float) -> void:
+	status.visible = not full_screen and is_instance_valid(player) and not in_menu
+	if not status.visible:
+		return
+	_pips(hearts, player.health, Game.max_health(), Vector2(34, 13), BLOOD)
+	_pips(flasks, player.flasks, Game.max_flasks(), Vector2(13, 19), Color("e0a83c"))
+	if shown_light != Game.light:
+		shown_light = move_toward(shown_light, Game.light, maxf(30.0, absf(shown_light - Game.light) * 4.0) * delta)
+	light_label.text = "✦ %d" % roundi(shown_light)
+	# The last point of life beats at the edges of the screen.
+	var pulse := 0.3 + 0.12 * sin(Time.get_ticks_msec() * 0.005) if player.health == 1 else 0.0
+	wound.modulate.a = move_toward(wound.modulate.a, pulse, delta * 1.6)
+
+	match Game.quest:
+		Game.Quest.NOT_STARTED:
+			objective.text = "Habla con la guardiana de la aldea"
+		Game.Quest.ACTIVE:
+			objective.text = "Vuelve con Alba" if get_tree().get_nodes_in_group("quest_target").is_empty() else "Derrota a la bestia del templo"
+		Game.Quest.COMPLETED:
+			objective.text = ""
+
+	talker = null if in_dialogue else _nearest_talker()
+	prompt.visible = talker != null
+	if talker:
+		prompt_text.text = talker.invitation()
+
+	var here := Game.area_at(player.global_position)
+	if here != area:
+		area = here
+		_announce(area)
+
+	boss_box.visible = is_instance_valid(boss) and boss.awake()
+	if boss_box.visible:
+		boss_bar.max_value = boss.MAX_HEALTH
+		boss_bar.value = lerpf(boss_bar.value, boss.health, 1.0 - exp(-12.0 * delta))
+
+
+func _nearest_talker() -> Node3D:
+	var nearest: Node3D = null
+	var best := 2.6
+	for candidate: Node3D in get_tree().get_nodes_in_group("talkers"):
+		var distance := candidate.global_position.distance_to(player.global_position)
+		if distance < best:
+			best = distance
+			nearest = candidate
+	return nearest
+
+
+func _announce(text: String) -> void:
+	area_title.text = text
+	var tween := create_tween()
+	tween.tween_property(area_title, "modulate:a", 1.0, 1.0).from(0.0)
+	tween.tween_interval(1.8)
+	tween.tween_property(area_title, "modulate:a", 0.0, 1.2)
+
+
+func hurt() -> void:
+	wound.modulate.a = 1.0
+
+
+func toast(text: String) -> void:
+	var label := _label(toasts, text, 22, GOLD)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tween := label.create_tween()
+	tween.tween_interval(2.4)
+	tween.tween_property(label, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(label.queue_free)
+
+
+# --- dialogue
+
+func _window(root: Control) -> void:
+	window = PanelContainer.new()
+	root.add_child(window)
+	window.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	window.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	window.anchor_left = 0.18
+	window.anchor_right = 0.82
+	window.offset_bottom = -44
+	window.hide()
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	window.add_child(column)
+	speaker = _label(column, "", 24, GOLD, TITLE_FONT)
+	speech = _label(column, "", 25)
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech.custom_minimum_size = Vector2(300, 68)
+	column.add_child(options)
+	hint = _label(column, "E  Continuar", 17, DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _open(who: String) -> void:
+	in_dialogue = true
+	get_tree().paused = true
+	speaker.text = who
+	window.show()
+	_point()
+
+
+func _close() -> void:
+	in_dialogue = false
+	get_tree().paused = false
+	window.hide()
+	_point()
+
+
+func say(who: String, lines: Array) -> void:
+	_open(who)
+	options.hide()
+	hint.show()
+	for line: String in lines:
+		_type(line)
+		await advanced
+	_close()
+
+
+# Shows the options below a line and returns the index of the one taken; the last one means leaving.
+func choose(who: String, text: String, choices: Array, disabled := []) -> int:
+	_open(who)
+	_type(text)
+	hint.hide()
+	options.show()
+	for child in options.get_children():
+		child.free()
+	for i in choices.size():
+		_button(options, choices[i], chosen.emit.bind(i)).disabled = i in disabled
+	for button: Button in options.get_children():
+		if not button.disabled:
+			button.grab_focus.call_deferred()
+			break
+	var answer: int = await chosen
+	_close()
+	return answer
+
+
+func _type(text: String) -> void:
+	speech.text = text
+	speech.visible_ratio = 0.0
+	var tween := speech.create_tween()
+	speech.set_meta("tween", tween)
+	tween.tween_property(speech, "visible_ratio", 1.0, text.length() / LETTERS_PER_SECOND)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if in_dialogue:
+			if options.visible:
+				chosen.emit(options.get_child_count() - 1)
+		elif in_menu and not full_screen:
+			close_menu()
+		elif not full_screen and is_instance_valid(player) and player.health > 0:
+			pause_menu()
+	elif event.is_action_pressed("interact") or in_dialogue and event is InputEventMouseButton and event.pressed:
+		if in_dialogue:
+			if speech.visible_ratio < 1.0:
+				speech.get_meta("tween").kill()
+				speech.visible_ratio = 1.0
+			elif not options.visible:
+				Sound.play("move")
+				advanced.emit()
+			elif event.is_action_pressed("interact") and get_viewport().gui_get_focus_owner() is Button:
+				get_viewport().gui_get_focus_owner().pressed.emit()
+		elif talker and not in_menu and player.health > 0:
+			talker.interact()
+
+
+# --- menus
+
+func _menu(root: Control) -> void:
+	menu.color = Color(0.02, 0.02, 0.035, 0.72)
+	root.add_child(menu)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(menu_box)
+	menu_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	menu_box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	menu_box.offset_left = 110
+	menu_box.custom_minimum_size.x = 420
+	menu_box.add_theme_constant_override("separation", 6)
+	menu.hide()
+
+
+func _page(title: String, size := 40) -> void:
+	for child in menu_box.get_children():
+		child.free()
+	_label(menu_box, title, size, GOLD, TITLE_FONT)
+	var line := ColorRect.new()
+	line.color = Color(GOLD, 0.5)
+	line.custom_minimum_size.y = 1
+	menu_box.add_child(line)
+	in_menu = true
+	menu.show()
+	_point()
+
+
+func _focus_first() -> void:
+	for child in menu_box.get_children():
+		if child is Button and not child.disabled:
+			child.grab_focus()
+			return
+
+
+func close_menu() -> void:
+	in_menu = false
+	menu.hide()
+	Game.save_settings()
+	if not full_screen:
+		get_tree().paused = false
+	_point()
+
+
+func pause_menu() -> void:
+	get_tree().paused = true
+	_page("Pausa")
+	_button(menu_box, "Continuar", close_menu)
+	_button(menu_box, "Ajustes", settings_menu.bind(pause_menu))
+	_button(menu_box, "Controles", controls_menu.bind(pause_menu))
+	_button(menu_box, "Guardar y volver al título", func() -> void:
+		Game.save()
+		close_menu()
+		get_tree().change_scene_to_file(Game.TITLE))
+	_focus_first()
+
+
+func settings_menu(back: Callable) -> void:
+	_page("Ajustes")
+	_slider("Sensibilidad del ratón", 0.2, 3.0, "sensitivity")
+	_slider("Volumen", 0.0, 1.0, "volume")
+	var invert := _button(menu_box, "", func() -> void: Game.invert_y = not Game.invert_y)
+	var name_invert := func() -> void: invert.text = "Invertir el eje vertical: %s" % ("sí" if Game.invert_y else "no")
+	invert.pressed.connect(name_invert)
+	name_invert.call()
+	_button(menu_box, "Pantalla completa", func() -> void:
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN))
+	_button(menu_box, "Atrás", func() -> void:
+		Game.save_settings()
+		back.call())
+	_focus_first()
+
+
+func _slider(text: String, low: float, high: float, setting: String) -> void:
+	_label(menu_box, text, 20, DIM)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 0.05
+	slider.value = Game.get(setting)
+	slider.custom_minimum_size.y = 26
+	slider.value_changed.connect(func(value: float) -> void:
+		Game.set(setting, value)
+		if setting == "volume":
+			AudioServer.set_bus_volume_db(0, linear_to_db(value)))
+	menu_box.add_child(slider)
+
+
+func controls_menu(back: Callable) -> void:
+	_page("Controles")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 36)
+	menu_box.add_child(grid)
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio o Mayús", "Rodar"], ["F", "Beber del frasco"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
+		_label(grid, row[0], 21, GOLD)
+		_label(grid, row[1], 21)
+	_button(menu_box, "Atrás", back)
+	_focus_first()
+
+
+func title_menu() -> void:
+	full_screen = true
+	area = ""
+	menu.color.a = 0.0
+	_page("Zenith", 92)
+	_label(menu_box, "La luz que cae", 26, PAPER)
+	if Game.has_save():
+		_button(menu_box, "Continuar", func() -> void:
+			if Game.load_save():
+				_start()
+			else:
+				toast_error("La partida guardada no se puede leer. Empieza una nueva."))
+	_button(menu_box, "Nueva partida", func() -> void:
+		if Game.has_save():
+			_page("¿Empezar de nuevo?")
+			_label(menu_box, "La partida guardada se perderá cuando descanses.", 21)
+			_button(menu_box, "Empezar de nuevo", _start_new)
+			_button(menu_box, "Volver", title_menu)
+			_focus_first()
+		else:
+			_start_new())
+	_button(menu_box, "Ajustes", settings_menu.bind(title_menu))
+	_button(menu_box, "Controles", controls_menu.bind(title_menu))
+	if not OS.has_feature("web"):
+		_button(menu_box, "Salir", get_tree().quit)
+	_focus_first()
+
+
+func toast_error(text: String) -> void:
+	_label(menu_box, text, 20, Color("e08a7a"))
+
+
+func _start_new() -> void:
+	Game.new_game()
+	_start()
+
+
+func _start() -> void:
+	Game.save_settings()
+	in_menu = false
+	await fade(1.0, 0.5)
+	menu.hide()
+	menu.color.a = 0.72
+	full_screen = false
+	get_tree().change_scene_to_file(Game.WORLD)
+	fade(0.0, 1.2)
+
+
+# --- full screens
+
+func fade(darkness: float, seconds: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(curtain, "modulate:a", darkness, seconds)
+	await tween.finished
+
+
+func _verdict(text: String, color: Color) -> void:
+	verdict.text = text
+	verdict.add_theme_color_override("font_color", color)
+	create_tween().tween_property(verdict, "modulate:a", 1.0, 0.8).from(0.0)
+
+
+# Darkens, lets the world start again and opens the eyes.
+func fallen(change: Callable) -> void:
+	await get_tree().create_timer(1.0).timeout
+	Sound.play("bell")
+	_verdict("Has caído", BLOOD.lightened(0.25))
+	await fade(1.0, 1.8)
+	await _reopen(change)
+
+
+func resting(change: Callable) -> void:
+	Sound.play("rest")
+	await fade(1.0, 0.7)
+	await _reopen(change)
+
+
+func _reopen(change: Callable) -> void:
+	change.call()
+	create_tween().tween_property(verdict, "modulate:a", 0.0, 0.5)
+	await get_tree().create_timer(0.4).timeout
+	await fade(0.0, 0.9)
+
+
+func victory(text: String) -> void:
+	_verdict(text, GOLD)
+	await get_tree().create_timer(3.0).timeout
+	create_tween().tween_property(verdict, "modulate:a", 0.0, 1.2)
+
+
+# The pointer belongs to the camera unless something has to be chosen.
+func _point() -> void:
+	var free := in_menu or in_dialogue
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if free else Input.MOUSE_MODE_CAPTURED
+
+
+# A browser takes the pointer back on its own; a click returns it to the camera.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and not in_menu and not in_dialogue and not full_screen:
+		_point()

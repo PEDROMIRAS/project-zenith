@@ -1,69 +1,65 @@
 extends StaticBody3D
+# Alba, guardian of the tree of light: gives the quest, lets the traveller rest and strengthens them.
 
-enum Quest { NOT_STARTED, ACTIVE, COMPLETED }
-
-const TALK_REACH := 2.0
-const OFFER: Array[String] = [
-	"¡Un viajero! Soy Alba, la guardiana del árbol de luz.",
-	"El árbol se muere en el viejo templo, más allá del bosque. Si cae, el valle entero caerá con él.",
-	"Una bestia alimenta las raíces oscuras. Derrótala y vuelve conmigo.",
+const NAME := "Alba"
+const OFFER := [
+	"Has abierto los ojos. Te encontré al pie del camino, sin nombre y sin memoria.",
+	"Soy Alba. Guardo el árbol de luz de este valle… lo que queda de él.",
+	"Se marchita en el viejo templo, al norte, tras el bosque. Una bestia vela sus raíces negras. Si el árbol cae, caeremos con él.",
+	"Los que encuentres en el camino fueron vecinos nuestros. Libéralos, y trae contigo la luz que dejen.",
 ]
-const REMINDER: Array[String] = ["Sigue el camino hacia el norte. Si una criatura brilla en amarillo, apártate."]
-const THANKS: Array[String] = ["Lo he sentido, viajero: el árbol ha despertado.", "Las raíces se retiran. El valle respira de nuevo."]
-const AFTER: Array[String] = ["La luz ha vuelto al valle. Gracias, viajero."]
-
-var quest := Quest.NOT_STARTED
-var lines: Array[String] = []
+const REMINDER := ["Sigue el sendero hacia el norte. Cuando un cuerpo arda en oro, va a golpear: rueda."]
+const THANKS := ["Lo he sentido en las manos. El árbol ha despertado.", "Tú ya habías hecho esto antes, viajero. Aunque no lo recuerdes, él sí te recuerda."]
+const AFTER := ["El valle respira. Pero hay otros árboles, y otras guardianas que ya no contestan."]
 
 @onready var player: CharacterBody3D = get_tree().get_first_node_in_group("player")
+@onready var model: Puppet = $Model
 
 
-func _process(_delta: float) -> void:
-	$Prompt.visible = lines.is_empty() and _player_is_near()
-	match quest:
-		Quest.NOT_STARTED:
-			$HUD/Objective.text = ""
-		Quest.ACTIVE:
-			$HUD/Objective.text = "Misión: vuelve con Alba" if _target_defeated() else "Misión: derrota a la bestia del templo"
-		Quest.COMPLETED:
-			$HUD/Objective.text = "Misión completada"
+func _ready() -> void:
+	model.dress({ outfit = "Ranger", cloth = "ranger_alba", hair = ["Hair_Long"], hair_color = "blond", without = ["Hood", "Pauldron", "Knee"] })
+	model.loop("idle")
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact"):
-		return
-	if not lines.is_empty():
-		lines.pop_front()
-		_show_line()
-	elif _player_is_near():
-		lines = _talk()
-		_show_line()
+func _process(delta: float) -> void:
+	var offset := player.global_position - global_position
+	offset.y = 0.0
+	if offset.length() < 6.0:
+		model.face(offset, delta * 0.4)
 
 
-func _talk() -> Array[String]:
-	if quest == Quest.COMPLETED:
-		return AFTER.duplicate()
-	# Also covers defeating the creature before accepting the quest.
-	if _target_defeated():
-		quest = Quest.COMPLETED
-		return THANKS.duplicate()
-	if quest == Quest.ACTIVE:
-		return REMINDER.duplicate()
-	quest = Quest.ACTIVE
-	return OFFER.duplicate()
+func invitation() -> String:
+	return "Hablar con Alba"
 
 
-func _show_line() -> void:
-	var talking := not lines.is_empty()
-	get_tree().paused = talking
-	$HUD/Dialogue.visible = talking
-	if talking:
-		$HUD/Dialogue/Text.text = "Alba: %s\n[E] Continuar" % lines[0]
+func interact() -> void:
+	model.loop("talk", 1.0, 0.3)
+	# Also covers defeating the beast before accepting the quest.
+	if Game.quest != Game.Quest.COMPLETED and get_tree().get_nodes_in_group("quest_target").is_empty():
+		await UI.say(NAME, THANKS)
+		Game.quest = Game.Quest.COMPLETED
+		Game.save()
+	elif Game.quest == Game.Quest.NOT_STARTED:
+		await UI.say(NAME, OFFER)
+		Game.quest = Game.Quest.ACTIVE
+		Game.save()
+	else:
+		await _offer()
+	model.loop("idle", 1.0, 0.3)
 
 
-func _player_is_near() -> bool:
-	return global_position.distance_to(player.global_position) <= TALK_REACH
-
-
-func _target_defeated() -> bool:
-	return get_tree().get_nodes_in_group("quest_target").is_empty()
+func _offer() -> void:
+	var cost := Game.price("life")
+	var strengthen := "Fortalecer el vigor   ✦ %d" % cost if cost > 0 else "Fortalecer el vigor   (al máximo)"
+	match await UI.choose(NAME, "El fuego está encendido. ¿Qué necesitas?", ["Descansar", strengthen, "Hablar", "Seguir mi camino"], [1] if cost < 0 or Game.light < cost else []):
+		0:
+			# Heals, refills the flasks and saves; the creatures come back.
+			await UI.resting(Game.rest)
+		1:
+			Game.buy("life")
+			player.health = Game.max_health()
+			Sound.play("heal")
+			Game.sparks(player.global_position + Vector3.UP, Color("ffc860"), 40, 4.0)
+			UI.toast("Vigor aumentado")
+		2:
+			await UI.say(NAME, AFTER if Game.quest == Game.Quest.COMPLETED else REMINDER)

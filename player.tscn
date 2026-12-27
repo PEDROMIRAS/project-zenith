@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://player.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/player.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/slash.svg" id="3"]
+[ext_resource type="PackedScene" path="res://models/hero.tscn" id="2"]
+[ext_resource type="Script" path="res://trail.gd" id="3"]
 [ext_resource type="Script" path="res://camera_rig.gd" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
@@ -12,6 +12,13 @@ height = 1.9
 [sub_resource type="SphereShape3D" id="camera_shape"]
 radius = 0.4
 
+[sub_resource type="StandardMaterial3D" id="trail"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1")
 
@@ -19,39 +26,20 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("shape")
 
-[node name="Sprite3D" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
-pixel_size = 0.04
-billboard = 2
-alpha_cut = 2
-texture_filter = 0
-texture = ExtResource("2")
-hframes = 15
-vframes = 3
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Trail" type="MeshInstance3D" parent="."]
+material_override = SubResource("trail")
+cast_shadow = 0
+script = ExtResource("3")
 
 [node name="CameraRig" type="SpringArm3D" parent="."]
-process_mode = 3
-transform = Transform3D(1, 0, 0, 0, 0.951, 0.309, 0, -0.309, 0.951, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 1.7, 0)
 collision_mask = 2
 shape = SubResource("camera_shape")
-spring_length = 15.8
+spring_length = 6.5
 script = ExtResource("4")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.8)
-fov = 45.0
-
-[node name="Slash" type="Sprite3D" parent="."]
-visible = false
-pixel_size = 0.04
-billboard = 1
-texture = ExtResource("3")
-
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Health" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 12.0
-theme_override_font_sizes/font_size = 28
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.5)
+fov = 60.0

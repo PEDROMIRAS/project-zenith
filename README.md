@@ -1,6 +1,6 @@
 # project-zenith
 
-RPG de acción con personajes 2D en un mundo 3D, hecho con Godot 4.8.
+RPG de acción en 3D hecho con Godot 4.8.
 
 **Estado:** prototipo inicial. De momento, hay una primera zona (pueblo, lago, bosque y templo en ruinas) con enemigos y una misión.
 
@@ -9,9 +9,21 @@ RPG de acción con personajes 2D en un mundo 3D, hecho con Godot 4.8.
 1. Instala [Godot 4.8](https://godotengine.org/download).
 2. Importa `project.godot` desde Godot y pulsa F5.
 
-Muévete con WASD o las flechas, ataca con J o el clic izquierdo y rueda con Espacio o Mayús: mientras ruedas no te pueden herir. Mueve el ratón para girar la cámara (también con Q y R); Esc libera el puntero y un clic lo vuelve a capturar. Habla con Alba pulsando E para empezar la misión. Los enemigos brillan en amarillo justo antes de golpear: aléjate o golpéalos para interrumpirlos. Si te quedas sin vida, la partida se reinicia.
+| Tecla | Acción |
+|---|---|
+| WASD o flechas | Moverse |
+| Ratón, Q y R | Girar la cámara |
+| Clic izquierdo o J | Atacar; mantén o repite para encadenar tres golpes |
+| Espacio o Mayús | Rodar: mientras ruedas no te pueden herir |
+| F | Beber del frasco |
+| E | Hablar y continuar |
+| Esc | Pausa, ajustes y controles |
+
+Los enemigos brillan en dorado justo antes de golpear: rueda, o golpéalos antes para interrumpirlos. Al caer dejan luz, que sirve para mejorar. Descansar junto a Alba te cura, rellena los frascos y guarda la partida, pero las criaturas vuelven. Si caes, despiertas junto a Alba y tu luz se queda donde caíste: si vuelves a caer antes de recogerla, la pierdes.
 
 En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
+
+`models/` y `sounds/` se generan con `tools/build.sh` a partir de los paquetes descargados.
 
 El diseño completo del juego está en [DISENO.md](DISENO.md).
 
@@ -23,20 +35,20 @@ El diseño completo del juego está en [DISENO.md](DISENO.md).
 - [x] Árbol de luz y tierra marchita que recupera el color
 - [x] Animaciones y esquiva del protagonista, cámara giratoria
 - [x] Jefe del templo con animaciones y barra de vida
-- [ ] Guardado de partida
+- [x] Personajes 3D, combo de tres golpes, sonido y menús
+- [x] Descanso, guardado, muerte con luz recuperable y mejoras
 
 ## Prueba
 
 ```sh
 godot --headless --import
-godot --headless --script tests/test_player.gd
-godot --headless --script tests/test_quest.gd
-godot --headless --script tests/test_movement.gd
-godot --headless --fixed-fps 60 --script tests/test_world.gd
-godot --headless --fixed-fps 60 --script tests/test_boss.gd
+for t in tests/test_*.gd; do godot --headless --fixed-fps 60 --script $t || echo "FALLA $t"; done
 ```
 
 ## Licencias
 
 - Código: [MIT](LICENSE)
+- Personajes, ropa, animaciones y espada (`models/`): [Quaternius](https://quaternius.com), CC0; corteza de [Poly Haven](https://polyhaven.com), CC0
+- Sonidos (`sounds/`): paquetes CC0 de [OpenGameArt](https://opengameart.org) (80 CC0 RPG SFX, 80 CC0 creature SFX, 100 CC0 SFX 2, 100 CC0 metal and wood SFX, 20 sword sound effects, CC0 deep monster roar) y sonidos generados por `tools/sounds.gd`
+- Letras (`fonts/`): Cinzel y Alegreya Sans, SIL Open Font License 1.1
 - Contenido de `assets/`: [CC BY 4.0](LICENSE-ASSETS)

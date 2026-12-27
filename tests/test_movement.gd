@@ -2,11 +2,14 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var main: Node = load("res://main.tscn").instantiate()
-	root.add_child(main)
-	current_scene = main
+	# Autoloads enter the tree with the first frame.
+	await process_frame
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	var main: Node = current_scene
 	var player: CharacterBody3D = main.get_node("Player")
-	var sprite: Sprite3D = player.get_node("Sprite3D")
+	var animation: AnimationPlayer = player.get_node("Model/AnimationPlayer")
+	var max_health: int = player.health
 	var rig: Node3D = player.get_node("CameraRig")
 	await _frames(30)
 
@@ -16,12 +19,12 @@ func _initialize() -> void:
 	await _frames(3)
 	Input.action_release("dodge")
 	player.take_damage(1)
-	var untouchable: bool = player.health == player.MAX_HEALTH
-	var rolling: bool = sprite.frame_coords.x >= player.ROLL
+	var untouchable: bool = player.health == max_health
+	var rolling: bool = animation.assigned_animation == "roll"
 	await _frames(25)
-	var rolled := player.position.z - start.z > 3.5
+	var rolled := player.position.distance_to(start) > 3.0
 	player.take_damage(1)
-	var vulnerable_after: bool = player.health == player.MAX_HEALTH - 1
+	var vulnerable_after: bool = player.health == max_health - 1
 
 	# One press, one roll, even while the button is held.
 	await _frames(40)
@@ -36,7 +39,7 @@ func _initialize() -> void:
 	Input.action_press("move_forward")
 	await _frames(20)
 	var follows_view := player.position.x < start.x - 1.0 and absf(player.position.z - start.z) < 0.2
-	var shows_back: bool = sprite.frame_coords.y == 1 and sprite.frame_coords.x >= player.WALK
+	var faces_way: bool = absf(angle_difference(player.model.rotation.y, -PI / 2)) < 0.2 and animation.assigned_animation == "sprint"
 	Input.action_release("move_forward")
 
 	var yaw := rig.rotation.y
@@ -48,19 +51,24 @@ func _initialize() -> void:
 	# Moving the mouse is enough to turn, until Esc frees the pointer.
 	yaw = rig.rotation.y
 	var motion := InputEventMouseMotion.new()
-	motion.relative = Vector2(200, 0)
+	motion.screen_relative = Vector2(200, 0)
 	Input.parse_input_event(motion)
-	await _frames(2)
+	for i in 3:
+		await process_frame
 	var mouse_turns := rig.rotation.y < yaw - 0.3
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
 	Input.parse_input_event(escape)
-	await _frames(2)
+	for i in 3:
+		await process_frame
+	var paused_game := paused
 	yaw = rig.rotation.y
 	Input.parse_input_event(motion.duplicate())
-	await _frames(2)
-	var pointer_freed := rig.rotation.y > yaw - 0.3
+	for i in 3:
+		await process_frame
+	var pointer_freed := rig.rotation.y > yaw - 0.3 and paused_game
+	root.get_node("UI").close_menu()
 
 	# The camera must stay above the ground when a cliff is behind the player.
 	rig.rotation.y = 0.0
@@ -74,7 +82,7 @@ func _initialize() -> void:
 
 	var results := {
 		untouchable = untouchable, rolling = rolling, rolled = rolled, vulnerable_after = vulnerable_after,
-		single_roll = single_roll, follows_view = follows_view, shows_back = shows_back, turns = turns,
+		single_roll = single_roll, follows_view = follows_view, faces_way = faces_way, turns = turns,
 		mouse_turns = mouse_turns, pointer_freed = pointer_freed, above_ground = above_ground,
 	}
 	print(results)

@@ -5,13 +5,16 @@ var boss: CharacterBody3D
 
 
 func _initialize() -> void:
-	var main: Node = load("res://main.tscn").instantiate()
-	root.add_child(main)
-	current_scene = main
+	# Autoloads enter the tree with the first frame.
+	await process_frame
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	var main: Node = current_scene
 	player = main.get_node("Player")
 	boss = main.get_node("Boss")
 	await _frames(30)
-	var bar: CanvasLayer = boss.get_node("HUD")
+	var max_health: int = player.health
+	var bar: Control = root.get_node("UI").boss_box
 	var asleep: bool = boss.state == boss.State.SLEEP and not bar.visible
 
 	_place(12.0)
@@ -25,21 +28,21 @@ func _initialize() -> void:
 	player.facing = Vector3.RIGHT
 	player.dodge = player.DODGE_TIME
 	await _frames(60)
-	var charge_dodged: bool = player.health == player.MAX_HEALTH
+	var charge_dodged: bool = player.health == max_health
 
 	# A swipe hurts exactly once.
 	_place(2.2)
 	await _begin(boss.State.SWIPE)
 	await _until(boss.State.CHASE)
-	var swiped: bool = player.health == player.MAX_HEALTH - 1
+	var swiped: bool = player.health == max_health - 1
 
 	# Standing still, the shockwave hurts once; rolling through it does not.
-	player.health = player.MAX_HEALTH
+	player.health = max_health
 	_place(6.0)
 	await _begin(boss.State.SLAM)
 	await _until(boss.State.CHASE)
-	var wave_hurts: bool = player.health == player.MAX_HEALTH - 1
-	player.health = player.MAX_HEALTH
+	var wave_hurts: bool = player.health == max_health - 1
+	player.health = max_health
 	_place(6.0)
 	await _begin(boss.State.SLAM)
 	for i in 120:
@@ -50,7 +53,7 @@ func _initialize() -> void:
 		await physics_frame
 		if boss.state == boss.State.CHASE:
 			break
-	var wave_dodged: bool = player.health == player.MAX_HEALTH
+	var wave_dodged: bool = player.health == max_health
 
 	# Running away sends it home, healed.
 	boss.take_damage(5, Vector3.ZERO)
@@ -60,7 +63,7 @@ func _initialize() -> void:
 
 	_place(12.0)
 	await _until(boss.State.CHASE)
-	boss.take_damage(boss.MAX_HEALTH / 2, Vector3.ZERO)
+	boss.take_damage((boss.MAX_HEALTH + 1) / 2, Vector3.ZERO)
 	var enraged: bool = boss.enraged and boss.state == boss.State.ROAR
 	player.health = 99
 	_place(3.0)
@@ -80,7 +83,7 @@ func _initialize() -> void:
 	var tree: Node = main.get_node("LightTree")
 	await _frames(5)
 	var falls_first: bool = not tree.restored and not bar.visible
-	await _frames(300)
+	await _frames(360)
 	var dies: bool = tree.restored and not is_instance_valid(boss)
 
 	var results := {

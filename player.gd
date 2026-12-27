@@ -1,102 +1,275 @@
 extends CharacterBody3D
 
 const SPEED := 6.5
-const MAX_HEALTH := 5
+const ACCELERATION := 45.0
 # From the edge of the enemy, whatever its size.
 const ATTACK_REACH := 1.4
-const ATTACK_COOLDOWN := 0.4
-const ATTACK_TIME := 0.27
-const SLASH_TIME := 0.12
-const DODGE_SPEED := 13.0
-const DODGE_TIME := 0.35
+# How far an attack turns by itself towards an enemy in front.
+const AIM_REACH := 4.0
+# Seconds of each clip: where it starts, where the edge meets the enemy and where the next blow may follow.
+const COMBO := [
+	{ clip = "swing_a", from = 0.06, hit = 0.22, end = 0.42, speed = 1.25, recovery = "swing_a_end", extra = 0, reach = 0.0, lunge = 5.0 },
+	{ clip = "swing_b", from = 0.05, hit = 0.24, end = 0.45, speed = 1.25, recovery = "swing_b_end", extra = 0, reach = 0.0, lunge = 5.0 },
+	{ clip = "swing_c", from = 0.22, hit = 0.68, end = 1.1, speed = 1.75, recovery = "", extra = 1, reach = 0.4, lunge = 7.0 },
+]
+# Time to continue the combo after a blow ends.
+const COMBO_WINDOW := 0.45
+const DODGE_SPEED := 11.0
+const DODGE_TIME := 0.42
 const DODGE_COOLDOWN := 0.7
+const MERCY_TIME := 0.8
+const STAGGER_TIME := 0.32
+const DRINK_TIME := 0.85
+const DRINK_HEALS := 3
+# The sword goes to the back when nothing has threatened for this long.
+const ARMED_TIME := 5.0
+const DANGER := 11.0
+const STRIDE := 2.1
+const IN_HAND := Transform3D(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(-0.03, 0.09, 0))
 
-# First column of each animation in the sheet, whose rows are front, back and side.
-const IDLE := 0
-const WALK := 2
-const ATTACK := 8
-const ROLL := 11
-
-var health := MAX_HEALTH
-var facing := Vector3.BACK
-var cooldown := 0.0
+var health := 5
+var flasks := 2
+var facing := Vector3.FORWARD
 var dodge := 0.0
 var dodge_cooldown := 0.0
-var clock := 0.0
+var mercy := 0.0
+var stagger := 0.0
+var drink := 0.0
+var armed := 0.0
+# The blow being given, as one of COMBO, and the second of its clip.
+var swing := {}
+var swing_time := 0.0
+var struck := false
+var queued := false
+var combo := -1
+var since_swing := 1.0
+var walked := 0.0
 
+var sword := MeshInstance3D.new()
+var sheathed := MeshInstance3D.new()
+
+@onready var model: Puppet = $Model
 @onready var camera_rig: Node3D = $CameraRig
 
 
 func _ready() -> void:
-	_update_health_label()
+	health = Game.max_health()
+	flasks = Game.max_flasks()
+	UI.player = self
+	sword.mesh = preload("res://models/meshes/hero_sword.res")
+	sheathed.mesh = sword.mesh
+	model.hold(sword, "hand_r", IN_HAND)
+	model.hold(sheathed, "spine_03", _on_back())
+	$Trail.sword = sword
+	if Game.rested:
+		position = Game.REST_PLACE
+		facing = Vector3(-0.6, 0, -1).normalized()
+	model.face(facing)
+	if Game.lost_light > 0:
+		var orb: Node3D = preload("res://light_orb.tscn").instantiate()
+		orb.amount = Game.lost_light
+		orb.lost = true
+		get_parent().add_child.call_deferred(orb)
+		orb.position = Game.lost_place
+
+
+func _on_back() -> Transform3D:
+	var bone: Transform3D = model.skeleton.get_bone_global_rest(model.skeleton.find_bone("spine_03"))
+	# Hilt over the right shoulder, blade down across the back.
+	var blade := Vector3(0.45, -0.88, 0.0).normalized()
+	return bone.affine_inverse() * Transform3D(Basis(blade.cross(Vector3.BACK), blade, Vector3.BACK), Vector3(-0.17, 1.62, -0.17))
 
 
 func _physics_process(delta: float) -> void:
+	velocity += get_gravity() * delta
+	if health <= 0:
+		_slide(Vector3.ZERO, delta)
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := Vector3(input.x, 0, input.y).rotated(Vector3.UP, camera_rig.rotation.y)
-	cooldown -= delta
 	dodge -= delta
 	dodge_cooldown -= delta
-	if dodge <= 0.0:
-		if direction != Vector3.ZERO:
-			facing = direction.normalized()
+	mercy -= delta
+	stagger -= delta
+	armed -= delta
+	since_swing += delta
+	if get_tree().get_nodes_in_group("enemies").any(func(e): return e.global_position.distance_to(global_position) < DANGER):
+		armed = maxf(armed, 1.0)
+
+	if dodge <= 0.0 and stagger <= 0.0:
 		if Input.is_action_just_pressed("dodge") and dodge_cooldown <= 0.0:
-			dodge = DODGE_TIME
-			dodge_cooldown = DODGE_COOLDOWN
-		elif Input.is_action_pressed("attack") and cooldown <= 0.0:
-			attack()
-	var motion := facing * DODGE_SPEED if dodge > 0.0 else direction * SPEED
-	velocity.x = motion.x
-	velocity.z = motion.z
-	velocity += get_gravity() * delta
+			_roll(direction)
+		elif not swing.is_empty():
+			_swing(direction, delta)
+		elif drink > 0.0:
+			_drink(delta)
+		elif Input.is_action_pressed("attack"):
+			attack(direction)
+		elif Input.is_action_just_pressed("drink"):
+			_open_flask()
+		elif direction != Vector3.ZERO:
+			facing = direction.normalized()
+
+	var motion := direction * SPEED
+	if dodge > 0.0:
+		motion = facing * DODGE_SPEED
+	elif stagger > 0.0:
+		motion = Vector3.ZERO
+	elif not swing.is_empty():
+		motion = facing * swing.lunge if not struck and not _touching() else Vector3.ZERO
+	elif drink > 0.0:
+		motion *= 0.35
+	_slide(motion, delta)
+	_animate(delta)
+
+
+func _slide(motion: Vector3, delta: float) -> void:
+	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(motion, ACCELERATION * (3.0 if dodge > 0.0 else 1.0) * delta)
+	velocity.x = flat.x
+	velocity.z = flat.z
 	move_and_slide()
 
-	$Slash.visible = dodge <= 0.0 and cooldown > ATTACK_COOLDOWN - SLASH_TIME
-	clock += delta
-	_animate(direction != Vector3.ZERO)
+
+# --- attack
+
+func attack(direction := Vector3.ZERO) -> void:
+	combo = (combo + 1) % COMBO.size() if since_swing < COMBO_WINDOW else 0
+	swing = COMBO[combo]
+	swing_time = swing.from
+	struck = false
+	queued = false
+	armed = ARMED_TIME
+	drink = 0.0
+	if direction != Vector3.ZERO:
+		facing = direction.normalized()
+	_aim()
+	model.act(swing.clip, swing.speed, swing.from)
+	Sound.play("heavy" if swing.extra else "swing")
 
 
-func attack() -> void:
-	cooldown = ATTACK_COOLDOWN
-	$Slash.position = facing + Vector3.UP
-	$Slash.flip_h = seen_from_camera(facing).x < 0.0
-	$Slash.show()
+func _swing(direction: Vector3, delta: float) -> void:
+	swing_time += delta * swing.speed
+	if Input.is_action_just_pressed("attack"):
+		queued = true
+	if not struck and swing_time >= swing.hit:
+		struck = true
+		_strike()
+	elif swing_time >= swing.end:
+		var recovery: String = swing.recovery
+		swing = {}
+		since_swing = 0.0
+		if queued or Input.is_action_pressed("attack"):
+			attack(direction)
+		elif direction == Vector3.ZERO and recovery:
+			model.act(recovery, 1.4)
+
+
+# Turns to the enemy in front that needs the smallest turn.
+func _aim() -> void:
+	var best := 0.35
 	for enemy in get_tree().get_nodes_in_group("enemies"):
-		var offset: Vector3 = enemy.global_position - global_position
-		offset.y = 0.0
-		if offset.length() - enemy.BODY_RADIUS <= ATTACK_REACH and facing.dot(offset.normalized()) > 0.3:
-			enemy.take_damage(1, offset.normalized())
+		var offset := _flat(enemy.global_position - global_position)
+		if offset.length() - enemy.BODY_RADIUS < AIM_REACH and facing.dot(offset.normalized()) > best:
+			best = facing.dot(offset.normalized())
+			facing = offset.normalized()
 
 
-func take_damage(amount: int) -> void:
-	if health <= 0 or dodge > 0.0:
+func _strike() -> void:
+	var landed := false
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var offset := _flat(enemy.global_position - global_position)
+		if offset.length() - enemy.BODY_RADIUS > ATTACK_REACH + swing.reach or facing.dot(offset.normalized()) < 0.2:
+			continue
+		landed = true
+		var way := offset.normalized()
+		Game.sparks(enemy.global_position - way * enemy.BODY_RADIUS + Vector3.UP * 1.2, Color("ffd9a0"), 26 if swing.extra else 16, 8.0)
+		enemy.take_damage(Game.damage() + swing.extra, way * (1.7 if swing.extra else 1.0))
+	if landed:
+		Sound.play("cut", global_position)
+		Sound.play("wood", global_position, 0.8 if swing.extra else 1.0)
+		camera_rig.shake(0.3 if swing.extra else 0.14)
+		Game.hit_stop(0.11 if swing.extra else 0.06)
+
+
+func _touching() -> bool:
+	return get_tree().get_nodes_in_group("enemies").any(func(e): return _flat(e.global_position - global_position).length() < e.BODY_RADIUS + 0.75)
+
+
+# --- roll, flask and wounds
+
+func _roll(direction: Vector3) -> void:
+	if direction != Vector3.ZERO:
+		facing = direction.normalized()
+	dodge = DODGE_TIME
+	dodge_cooldown = DODGE_COOLDOWN
+	swing = {}
+	drink = 0.0
+	model.face(facing)
+	model.act("roll", 0.95 / DODGE_TIME, 0.08)
+	Sound.play("roll")
+
+
+func _open_flask() -> void:
+	if flasks <= 0:
+		UI.toast("No te quedan tragos. Descansa junto a Alba.")
+	elif health < Game.max_health():
+		drink = DRINK_TIME
+		model.act("drink", 1.33 / DRINK_TIME)
+		Sound.play("drink")
+
+
+# The healing comes at the end: a blow before that wastes the moment but not the flask.
+func _drink(delta: float) -> void:
+	drink -= delta
+	if drink <= 0.0:
+		flasks -= 1
+		health = mini(health + DRINK_HEALS, Game.max_health())
+		Sound.play("heal")
+		Game.sparks(global_position + Vector3.UP, Color("ffc860"), 24, 3.0)
+
+
+func take_damage(amount: int, from := Vector3.INF) -> void:
+	if health <= 0 or dodge > 0.0 or mercy > 0.0:
 		return
 	health -= amount
-	_update_health_label()
-	$Sprite3D.modulate = Color.RED
-	create_tween().tween_property($Sprite3D, "modulate", Color.WHITE, 0.25)
+	mercy = MERCY_TIME
+	stagger = STAGGER_TIME
+	swing = {}
+	drink = 0.0
+	armed = ARMED_TIME
+	if from != Vector3.INF:
+		var push := _flat(global_position - from).normalized()
+		velocity += push * 7.0
+	UI.hurt()
+	Sound.play("hurt")
+	camera_rig.shake(0.45)
+	Game.hit_stop(0.08)
 	if health <= 0:
-		get_tree().reload_current_scene.call_deferred()
+		model.act("death", 1.2)
+		UI.fallen(Game.fall.bind(global_position))
+	else:
+		model.act("hit_head" if combo % 2 else "hit")
 
 
-func _animate(moving: bool) -> void:
-	var view := seen_from_camera(facing)
-	var row := 2 if absf(view.x) > absf(view.z) else 0 if view.z > 0.0 else 1
-	var column := IDLE + int(clock * 1.6) % 2
-	var since_attack := ATTACK_COOLDOWN - cooldown
-	if dodge > 0.0:
-		column = ROLL + mini(int((1.0 - dodge / DODGE_TIME) * 4.0), 3)
-	elif since_attack < ATTACK_TIME:
-		column = ATTACK + int(since_attack / ATTACK_TIME * 3.0)
-	elif moving:
-		column = WALK + int(clock * 13.0) % 6
-	$Sprite3D.frame_coords = Vector2i(column, row)
-	$Sprite3D.flip_h = view.x < 0.0 and row == 2
+func _animate(delta: float) -> void:
+	model.face(facing, delta)
+	sword.visible = armed > 0.0
+	sheathed.visible = not sword.visible
+	$Trail.cutting = not swing.is_empty() and swing_time < swing.hit + 0.16
+	model.glow(Color(1, 0.3, 0.25, 0.55 * clampf(stagger / STAGGER_TIME, 0.0, 1.0)))
+	if dodge > 0.0 or stagger > 0.0 or drink > 0.0 or not swing.is_empty():
+		return
+	var pace := Vector2(velocity.x, velocity.z).length()
+	if pace > 0.4:
+		var running := pace > 3.4
+		model.loop("sprint" if running else "walk", pace / (6.4 if running else 1.6))
+		walked += pace * delta
+		if walked > STRIDE * (1.0 if running else 0.4) and is_on_floor():
+			walked = 0.0
+			Sound.play("step")
+	elif not model.animation.is_playing() or not model.animation.assigned_animation.ends_with("_end"):
+		model.loop("guard" if armed > 0.0 else "idle", 1.0, 0.25)
 
 
-func seen_from_camera(direction: Vector3) -> Vector3:
-	return direction.rotated(Vector3.UP, -camera_rig.rotation.y)
-
-
-func _update_health_label() -> void:
-	$HUD/Health.text = "Vida: %d/%d" % [health, MAX_HEALTH]
+func _flat(vector: Vector3) -> Vector3:
+	return Vector3(vector.x, 0, vector.z)
