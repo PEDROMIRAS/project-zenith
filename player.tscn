@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://player.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/player.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/slash.svg" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 1.9
 
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -24,3 +25,18 @@ texture = ExtResource("2")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.755, 0.656, 0, -0.656, 0.755, 0, 8, 8)
+
+[node name="Slash" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.04
+billboard = 1
+texture = ExtResource("3")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Health" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+theme_override_font_sizes/font_size = 28
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
