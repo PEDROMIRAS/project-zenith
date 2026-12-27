@@ -132,7 +132,8 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(func() -> void:
 		Sound.play("accept")
-		action.call())
+		# Once the button has finished: the action may delete it.
+		action.call_deferred())
 	button.focus_entered.connect(Sound.play.bind("move"))
 	button.mouse_entered.connect(button.grab_focus)
 	parent.add_child(button)
@@ -480,7 +481,7 @@ func settings_menu(back: Callable) -> void:
 	_slider("Volumen", 0.0, 1.0, "volume")
 	var invert := _button(menu_box, "", func() -> void: Game.invert_y = not Game.invert_y)
 	var name_invert := func() -> void: invert.text = "Invertir el eje vertical: %s" % ("sí" if Game.invert_y else "no")
-	invert.pressed.connect(name_invert)
+	invert.pressed.connect(name_invert, CONNECT_DEFERRED)
 	name_invert.call()
 	_button(menu_box, "Pantalla completa", func() -> void:
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
