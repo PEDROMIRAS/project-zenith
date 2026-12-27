@@ -19,7 +19,12 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 - Primer poder del árbol y salida hacia el bosque profundo (segunda región)
 - Segundo tipo de enemigo
 - Música
-- Versión web
+- Versión web. Probado el 27 de diciembre de 2026 en el PC con el motor gráfico de los navegadores (`--rendering-method gl_compatibility`), todavía no en un navegador:
+  - El juego arranca, y Terrain3D y Effekseer traen versión web. Voxel Tools no, pero no se usa.
+  - Las plantas salen blancas: `leaves.gdshader` usa `textureQueryLod`, que ahí no existe.
+  - Se pierden la niebla volumétrica, el suavizado de bordes SMAA, el desenfoque de las conversaciones y la luz bajo la piel; la luz general sale más dura.
+  - Las texturas importadas ocupan unos 450 MB: hay que reducirlas para que cargue en un tiempo razonable.
+  - Faltan la configuración de exportación y las plantillas de exportación de Godot.
 
 ## Lo que ha pedido quien dirige el juego
 
