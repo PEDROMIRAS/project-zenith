@@ -334,11 +334,11 @@ func add(parent: Node, child: Node, n: String) -> void:
 	child.owner = parent if parent.owner == null else parent.owner
 
 
-func shape(b: Node, s: Shape3D, where: Vector3, turn := 0.0) -> void:
+func shape(b: Node, s: Shape3D, where: Vector3, turn := Vector3.ZERO) -> void:
 	var c := CollisionShape3D.new()
 	c.shape = s
 	c.position = where
-	c.rotation_degrees.y = turn
+	c.rotation_degrees = turn
 	add(b, c, "CollisionShape3D%d" % b.get_child_count())
 
 
@@ -353,6 +353,20 @@ func block(s: Vector3) -> BoxShape3D:
 	var c := BoxShape3D.new()
 	c.size = s
 	return c
+
+
+# Collision that follows the shape of a mesh, in convex pieces.
+func fitted(b: Node, mesh: Mesh, pieces := 12) -> void:
+	var from := MeshInstance3D.new()
+	from.mesh = mesh
+	var how := MeshConvexDecompositionSettings.new()
+	how.max_convex_hulls = pieces
+	how.max_concavity = 0.01
+	how.resolution = 60000
+	from.create_multiple_convex_collisions(how)
+	for piece: CollisionShape3D in from.get_child(0).get_children():
+		shape(b, piece.shape, Vector3.ZERO)
+	from.free()
 
 
 func seen(b: Node, mesh: Mesh, n := "Mesh") -> MeshInstance3D:
@@ -379,7 +393,7 @@ func nature() -> void:
 		put(pile, cards + n[1] + "_tree.glb", where, names)
 		var height: float = n[2] * (3.4 if n[1] == "island" else 4.55)
 		size = n[2] * (4.3 if n[1] == "island" else 4.55 * 1.02)
-		tree(n[0], pile, n[1] + "_far", size, height, 0.55)
+		tree(n[0], pile, n[1] + "_far", size, height, 0.55 if n[1] == "island" else 0.2)
 	for n in 3:
 		var pile := Pile.new()
 		var h := 9.0 + n * 2.4
@@ -463,7 +477,10 @@ func fir(pile: Pile, h: float) -> void:
 func solid(n: String, pile: Pile) -> void:
 	var mesh := commit(n, pile)
 	var b := body(n)
-	shape(b, mesh.create_convex_shape(true, true), Vector3.ZERO)
+	if n == "log":
+		fitted(b, mesh)
+	else:
+		shape(b, mesh.create_convex_shape(true, true), Vector3.ZERO)
 	seen(b, mesh)
 	save(b, n)
 
@@ -489,10 +506,13 @@ func roots() -> void:
 					var thorn: Vector3 = (Vector3.UP + side * rng.randf_range(-1.2, 1.2) + dir * 0.4).normalized() * rng.randf_range(0.3, 0.7)
 					tube(pile, "dark_root", [points[i], points[i] + thorn * 0.55 + side * 0.05, points[i] + thorn], [r * 0.4, r * 0.22, 0.004], 6)
 			tube(pile, "dark_root", points, radii, 10)
-		var b := Node3D.new()
-		b.name = "Root%d" % (n + 1)
+		var b := body("root%d" % (n + 1))
+		# Only the player bumps into them: the creatures were born of these roots.
+		b.collision_layer = 4
 		b.add_to_group("dark_roots", true)
-		seen(b, commit("root%d" % (n + 1), pile))
+		var mesh := commit("root%d" % (n + 1), pile)
+		fitted(b, mesh, 24)
+		seen(b, mesh)
 		save(b, "root%d" % (n + 1))
 
 
@@ -552,7 +572,9 @@ func ruins() -> void:
 			box(pile, "stone", Vector3(1.55, 0.3, 1.55), Vector3(0, n[1] + 0.12, 0))
 			box(pile, "old_stone", Vector3(2.1, 0.45, 2.1), Vector3(0, n[1] + 0.48, 0))
 		var b := body(n[0])
-		shape(b, cylinder(1.0, n[1] + 2.0), Vector3(0, n[1] / 2, 0))
+		shape(b, cylinder(0.75, n[1] + 2.0), Vector3(0, n[1] / 2, 0))
+		shape(b, block(Vector3(2.3, 0.8, 2.3)), Vector3(0, 0.1, 0))
+		shape(b, block(Vector3(1.95, 0.3, 1.95)), Vector3(0, 0.62, 0))
 		seen(b, commit(n[0], pile))
 		save(b, n[0])
 	var fallen := Pile.new()
@@ -561,8 +583,9 @@ func ruins() -> void:
 	for i in 8:
 		box(fallen, "old_stone", Vector3(0.6, 0.4, 0.5) * rng.randf_range(0.5, 1.2), Vector3(rng.randf_range(-3, 3), 0.1, rng.randf_range(-1.6, 1.8)), Vector3(rng.randf_range(-25, 25), rng.randf() * 180, 10))
 	var b := body("column_fallen")
-	shape(b, block(Vector3(6.6, 2.6, 1.8)), Vector3(0, 0.6, 0.2))
-	seen(b, commit("column_fallen", fallen))
+	var lying := commit("column_fallen", fallen)
+	fitted(b, lying)
+	seen(b, lying)
 	save(b, "column_fallen")
 
 
@@ -604,12 +627,16 @@ func shaft(pile: Pile, where: Transform3D, height: float, low: float, high: floa
 
 const KIT := { WoodTrim = "wood_trim", Plaster = "plaster", UnevenBrick = "uneven_brick", RoundTiles = "round_tiles", RockTrim = "rock_trim", Brick = "brick", MetalOrnaments = "ornaments", WindowGlass = "glass", Vine = "vine" }
 
+# Height of the floor of the houses over the ground.
+const FLOOR := 0.06
+
 func kit(pile: Pile, piece: String, x: float, y: float, z: float, turn: float) -> void:
 	put(pile, village + piece + ".gltf", Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), Vector3(x, y, z)), KIT)
 
 
 # The ridge runs along X and the door looks to +Z. The letters of each floor are its front walls:
-# D door, W window with shutters, w small window, . plain.
+# D door, O open door, W window with shutters, w small window, . plain. Those with an open door have a floor and a hearth;
+# with two floors, also a loft: see homes() for what is inside.
 func house(n: String, span: int, fronts: Array, lower: String, upper: String, chimney: float) -> void:
 	var pile := Pile.new()
 	var long: int = fronts[0].length() * 2
@@ -633,25 +660,93 @@ func house(n: String, span: int, fronts: Array, lower: String, upper: String, ch
 	kit(pile, "Roof_RoundTiles_%dx%d" % [span, long], 0, top, 0, 90)
 	kit(pile, "Roof_Front_Brick%d" % span, half, top, 0, 90)
 	kit(pile, "Roof_Front_Brick%d" % span, -half, top, 0, -90)
-	kit(pile, "Prop_Chimney", half * chimney, top + span * 0.2, -deep * 0.45, 0)
+	var flue := Vector3(half * chimney, top + 0.7, 0.6 - deep)
+	kit(pile, "Prop_Chimney", flue.x, flue.y, flue.z, 0)
+	var open: bool = "O" in fronts[0]
+	var door: float = -half + 1 + maxi(fronts[0].find("O"), fronts[0].find("D")) * 2
 	# Stone below the ground line, for uneven land.
-	box(pile, "wall_stone", Vector3(long + 0.25, 1.6, span + 0.25), Vector3(0, -0.72, 0))
-	box(pile, "wall_stone", Vector3(2.0, 0.24, 1.0), Vector3(-half + 1 + fronts[0].find("D") * 2, 0.0, deep + 0.6))
+	box(pile, "wall_stone", Vector3(long + 0.25, 1.6, span + 0.25), Vector3(0, -0.77, 0))
+	box(pile, "wall_stone", Vector3(2.0, 0.24, 1.0), Vector3(door, -0.06, deep + 0.6))
 	var b := body(n)
-	shape(b, block(Vector3(long + 0.5, 10, span + 0.5)), Vector3(0, 4, 0))
-	seen(b, commit(n, pile))
-	var smoke := Marker3D.new()
-	smoke.position = Vector3(half * chimney, top + span * 0.2 + 3.1, -deep * 0.45)
-	add(b, smoke, "Smoke")
+	# Also stops the camera.
+	b.collision_layer = 3
+	shape(b, block(Vector3(long + 0.5, 1, span + 0.5)), Vector3(0, FLOOR - 0.5, 0))
+	shape(b, block(Vector3(long, top, 0.35)), Vector3(0, top / 2, 0.08 - deep))
+	for x in [-1, 1]:
+		shape(b, block(Vector3(0.35, top + span * 0.7, span)), Vector3(x * (half - 0.08), top / 2 + span * 0.35, 0))
+	# The two slopes of the roof.
+	var ridge := deep * 1.36 + 0.6
+	for z in [-1, 1]:
+		shape(b, block(Vector3(long + 1.6, 0.3, (deep + 1.1) * 1.69)), Vector3(0, top + ridge - 0.68 * (deep + 1.1), z * (deep + 1.1) / 2), Vector3(z * 53.7, 0, 0))
+	if open:
+		for part in [[-half, door - 0.56], [door + 0.56, half]]:
+			shape(b, block(Vector3(part[1] - part[0], top, 0.35)), Vector3((part[0] + part[1]) / 2, top / 2, deep - 0.08))
+		shape(b, block(Vector3(1.2, top - 2.4, 0.35)), Vector3(door, top / 2 + 1.2, deep - 0.08))
+		shape(b, block(Vector3(0.1, 2.3, 1.0)), Vector3(door - 0.6, 1.2, deep - 0.6), Vector3(0, 10, 0))
+		for i in span * 3:
+			box(pile, "planks", Vector3(long - 0.2, 0.1, 0.331), Vector3(0, FLOOR - 0.05 - 0.004 * (i % 3), 0.17 - deep + i / 3.0))
+		hearth(b, pile, Vector3(flue.x, FLOOR, 0.2 - deep), flue.y + 0.8)
+		if fronts.size() > 1:
+			loft(b, pile)
+	else:
+		shape(b, block(Vector3(long, top, 0.35)), Vector3(0, top / 2, deep - 0.08))
+	seen(b, lasting(n, pile))
+	for mark in [["Smoke", flue + Vector3(0, 3.1, 0)], ["Doorstep", Vector3(door, 0, deep + 1.1)]]:
+		var marker := Marker3D.new()
+		marker.position = mark[1]
+		add(b, marker, mark[0])
 	save(b, n)
+
+
+# A fire against the back wall, with its stack up to the roof.
+func hearth(b: Node, pile: Pile, at: Vector3, stack: float) -> void:
+	for part in [[Vector3(0.38, 1.25, 0.7), Vector3(-0.8, 0.62, 0.35)], [Vector3(0.38, 1.25, 0.7), Vector3(0.8, 0.62, 0.35)], [Vector3(2.15, 0.3, 0.85), Vector3(0, 1.4, 0.42)], [Vector3(1.4, 1.3, 0.08), Vector3(0, 0.65, 0.04)], [Vector3(2.1, 0.1, 1.2), Vector3(0, 0.02, 0.6)], [Vector3(1.3, stack - 1.5, 0.7), Vector3(0, stack / 2 + 0.75, 0.35)], [Vector3(1.15, 2.0, 1.1), Vector3(0, stack + 0.45, 0.42)]]:
+		box(pile, "wall_stone", part[0], at + part[1])
+	for i in 4:
+		tube(pile, "fir_bark", [at + Vector3(-0.45 + i * 0.05, 0.14 + i * 0.05, 0.3 + i * 0.06), at + Vector3(0.45 - i * 0.07, 0.16 + i * 0.05, 0.45 - i * 0.05)], [0.07, 0.06], 7)
+	shape(b, block(Vector3(2.1, stack, 0.8)), at + Vector3(0, stack / 2, 0.4))
+	var fire: Node3D = load("res://fire.tscn").instantiate()
+	fire.position = at + Vector3(0, 0.25, 0.4)
+	fire.scale = Vector3.ONE * 0.75
+	add(b, fire, "Fire")
+	b.set_editable_instance(fire, true)
+	# The walls keep the light and the crackling inside.
+	fire.get_node("Light").shadow_enabled = true
+	fire.get_node("Light").position.z = 0.45
+	fire.get_node("Crackle").max_distance = 7.0
+
+
+# Half a floor over the back of a house of 6 x 6 metres, and the stairs along its right wall.
+func loft(b: Node, pile: Pile) -> void:
+	for i in 9:
+		box(pile, "planks", Vector3(3.75, 0.08, 0.345), Vector3(-0.92, 2.96 + FLOOR, -2.65 + i * 0.35))
+	for i in 3:
+		box(pile, "planks", Vector3(1.9, 0.08, 0.36), Vector3(1.85, 2.96 + FLOOR, -2.65 + i * 0.36))
+	for z in [-0.9, 0.35]:
+		box(pile, "planks", Vector3(3.75, 0.2, 0.18), Vector3(-0.92, 2.82 + FLOOR, z))
+	put(pile, village + "Stair_Interior_Solid.gltf", Transform3D(Basis().scaled(Vector3(1, 1, 0.72)), Vector3(1.87, FLOOR, 1.43)), KIT)
+	for rail in [[Vector3(3.7, 0.08, 0.1), Vector3(-0.9, 0.95, 0.42)], [Vector3(3.7, 0.06, 0.06), Vector3(-0.9, 0.5, 0.42)], [Vector3(0.1, 0.08, 2.1), Vector3(0.92, 0.95, -0.63)], [Vector3(0.06, 0.06, 2.1), Vector3(0.92, 0.5, -0.63)]]:
+		box(pile, "planks", rail[0], rail[1] + Vector3(0, 3.0 + FLOOR, 0))
+	for post in [Vector2(-1.7, 0.42), Vector2(-0.4, 0.42), Vector2(0.92, 0.42), Vector2(0.92, -0.6), Vector2(0.92, -1.62)]:
+		box(pile, "planks", Vector3(0.11, 1.0, 0.11), Vector3(post.x, 3.5 + FLOOR, post.y))
+	shape(b, block(Vector3(3.75, 0.2, 3.2)), Vector3(-0.92, 2.9 + FLOOR, -1.2))
+	shape(b, block(Vector3(1.9, 0.2, 1.1)), Vector3(1.85, 2.9 + FLOOR, -2.28))
+	shape(b, block(Vector3(3.75, 1.0, 0.1)), Vector3(-0.92, 3.5 + FLOOR, 0.42))
+	shape(b, block(Vector3(0.1, 1.0, 2.1)), Vector3(0.92, 3.5 + FLOOR, -0.63))
+	var ramp := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for x in [0.98, 2.76]:
+		points.append_array([Vector3(x, FLOOR - 0.02, 1.7), Vector3(x, 3.0 + FLOOR, -1.73), Vector3(x, FLOOR - 0.02, -1.73)])
+	ramp.points = points
+	shape(b, ramp, Vector3.ZERO)
 
 
 func wall(pile: Pile, style: String, kind: String, x: float, y: float, z: float, turn: float) -> void:
 	match kind:
-		"D":
+		"D", "O":
 			kit(pile, "Wall_%s_Door_Round" % style, x, y, z, turn)
 			kit(pile, "DoorFrame_Round_WoodDark", x, y, z, turn)
-			var door := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), Vector3(x, y, z)) * Transform3D(Basis.IDENTITY, Vector3(-0.51, 0, -0.08))
+			var door := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), Vector3(x, y, z)) * Transform3D(Basis(Vector3.UP, 1.75 if kind == "O" else 0.0), Vector3(-0.51, 0, -0.08))
 			put(pile, village + "Door_2_Round.gltf", door, KIT)
 		"W":
 			kit(pile, "Wall_%s_Window_Wide_Flat" % style, x, y, z, turn)
@@ -661,12 +756,12 @@ func wall(pile: Pile, style: String, kind: String, x: float, y: float, z: float,
 			kit(pile, "Wall_%s_Window_Thin_Round" % style, x, y, z, turn)
 			kit(pile, "Window_Thin_Round1", x, y, z, turn)
 		_:
-			kit(pile, "Wall_Plaster_WoodGrid" if style == "Plaster" else "Wall_%s_Straight" % style, x, y, z, turn)
+			kit(pile, "Wall_%s_Straight" % style, x, y, z, turn)
 
 
 func buildings() -> void:
-	house("house_low", 6, ["WDW."], "Plaster", "Plaster", 0.6)
-	house("house_tall", 6, ["wDW", "W.W"], "UnevenBrick", "Plaster", -0.55)
+	house("house_low", 6, ["WOW."], "Plaster", "Plaster", 0.6)
+	house("house_tall", 6, ["wOW", "W.W"], "UnevenBrick", "Plaster", -0.55)
 	forge()
 	house("tavern", 8, ["WwDWW", "W.W.W"], "UnevenBrick", "Plaster", 0.7)
 	var well := Pile.new()
@@ -719,7 +814,11 @@ func forge() -> void:
 		box(pile, "wall_stone", side[0], hearth + side[1])
 	for i in 26:
 		box(pile, "glass" if i % 3 else "fir_bark", Vector3.ONE * rng.randf_range(0.08, 0.2), hearth + Vector3(rng.randf_range(-0.55, 0.55), 0.9, rng.randf_range(-0.45, 0.45)), Vector3(rng.randf() * 90, rng.randf() * 90, 0))
-	shape(b, block(Vector3(5.6, 4, 2.4)), Vector3(0, 1.6, -1.0))
+	for x in [-2.6, 2.6]:
+		for z in [-1.9, 1.9]:
+			shape(b, cylinder(0.17, 4), Vector3(x, 1.6, z))
+	shape(b, block(Vector3(5.4, 4, 0.5)), Vector3(0, 1.6, -2.0))
+	shape(b, block(Vector3(2.0, 4, 1.35)), hearth + Vector3(0, 1.6, 0))
 	seen(b, commit("forge", pile))
 	var light := OmniLight3D.new()
 	light.light_color = Color("ff7a2e")
@@ -734,9 +833,42 @@ func forge() -> void:
 	commit("hammer", hammer)
 
 
+# Walls that stop the camera, which is always close to them: they must not dissolve like the rest.
+func lasting(n: String, pile: Pile) -> Mesh:
+	var mesh := commit(n, pile)
+	for i in mesh.get_surface_count():
+		var solid := mesh.surface_get_material(i).duplicate()
+		if solid is BaseMaterial3D:
+			solid.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED
+		var path := "res://props/room_%s.tres" % pile.tools.keys()[i]
+		ResourceSaver.save(solid, path)
+		mesh.surface_set_material(i, load(path))
+	ResourceSaver.save(mesh, mesh.resource_path, ResourceSaver.FLAG_COMPRESS)
+	return mesh
+
+
 # --- market and work places
 
-const TRIM := { Banner = "trim_cloth", Cloth = "trim_cloth", Furniture = "trim_furniture", Metal = "trim_metal", Props = "trim_props" }
+const TRIM := { Banner = "trim_cloth", Cloth = "trim_cloth", Furniture = "trim_furniture", Metal = "trim_metal", Props = "trim_props", Page = "plaster" }
+
+# Where a piece of furniture goes. The seats of the pack are too high for the people.
+func stand(piece: String, at: Vector3, turn := 0.0) -> Transform3D:
+	var low := Vector3(1, 0.8, 1) if piece in ["Bench", "Stool"] else Vector3.ONE
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled_local(low), at)
+
+
+# Pieces of furniture: name, place and turn. Those on the floor, or on that of a loft, are solid.
+func furnish(b: Node, pile: Pile, things: Array) -> void:
+	for thing in things:
+		var where := stand(thing[0], Vector3(thing[1], thing[2], thing[3]), thing[4])
+		put(pile, fantasy + thing[0] + ".gltf", where, TRIM)
+		var bulk := AABB()
+		for part in scan(fantasy + thing[0] + ".gltf"):
+			var held: AABB = part[3] * part[0].get_aabb()
+			bulk = bulk.merge(held) if bulk.size else held
+		if thing[2] in [0, 3] and bulk.size.y > 0.3:
+			shape(b, block(bulk.size * where.basis.get_scale()), where * bulk.get_center(), Vector3(0, thing[4], 0))
+
 
 func market() -> void:
 	var files := {
@@ -746,11 +878,11 @@ func market() -> void:
 	}
 	for n in files:
 		var pile := Pile.new()
-		put(pile, fantasy + files[n] + ".gltf", Transform3D.IDENTITY, TRIM)
+		put(pile, fantasy + files[n] + ".gltf", stand(files[n], Vector3.ZERO), TRIM)
 		if n == "weapons":
 			for i in 4:
 				put(pile, fantasy + ("Sword_Bronze" if i < 3 else "Axe_Bronze") + ".gltf", Transform3D(Basis.from_euler(Vector3(-0.28, 0, PI)), Vector3(-0.42 + i * 0.28, 0.95, 0.1)), { "": "steel" })
-		goods(n, pile, n not in ["bucket", "bag", "shelf", "banner"])
+		goods(n, pile, n not in ["shelf", "banner"])
 	var yard := { wagon = "Prop_Wagon", fence = "Prop_WoodenFence_Single" }
 	for n in yard:
 		var pile := Pile.new()
@@ -763,6 +895,7 @@ func market() -> void:
 		tube(pit, "fir_bark", [Vector3(cos(a) * 0.45, 0.1, sin(a) * 0.45), Vector3(cos(a + 2.8) * 0.12, 0.42, sin(a + 2.8) * 0.12)], [0.06, 0.05], 7)
 	goods("fire_pit", pit, true)
 	tavern_inside()
+	homes()
 	items()
 
 
@@ -770,8 +903,7 @@ func goods(n: String, pile: Pile, blocks: bool) -> void:
 	var mesh := commit(n, pile)
 	var b := body(n)
 	if blocks:
-		var size := mesh.get_aabb()
-		shape(b, block(size.size), size.get_center())
+		fitted(b, mesh)
 	seen(b, mesh)
 	print(n, " ", mesh.get_aabb())
 	save(b, n)
@@ -824,15 +956,7 @@ func tavern_inside() -> void:
 		box(pile, "wall_stone", part[0], part[1])
 	for i in 4:
 		tube(pile, "fir_bark", [Vector3(5.5, 0.2 + i * 0.05, -1.5 + i * 0.1), Vector3(5.4 + i * 0.05, 0.22 + i * 0.05, -0.5 - i * 0.12)], [0.08, 0.07], 7)
-	var room := commit("tavern_room", pile)
-	# The camera is always close to these walls: they must not dissolve like the rest.
-	for i in room.get_surface_count():
-		var solid := room.surface_get_material(i).duplicate()
-		solid.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED
-		var path := "res://props/room_%s.tres" % pile.tools.keys()[i]
-		ResourceSaver.save(solid, path)
-		room.surface_set_material(i, load(path))
-	ResourceSaver.save(room, room.resource_path, ResourceSaver.FLAG_COMPRESS)
+	var room := lasting("tavern_room", pile)
 	pile = Pile.new()
 	# Counter.
 	box(pile, "planks", Vector3(4.6, 1.0, 0.5), Vector3(-2.9, 0.5, -2.1))
@@ -848,9 +972,8 @@ func tavern_inside() -> void:
 	for x in [3.4, -3.4]:
 		var z := 1.9 if x > 0 else 1.6
 		things.append_array([["CandleStick", x, top, z, 0], ["Mug", x - 0.5, top, z - 0.25, 60], ["Table_Plate", x + 0.5, top, z + 0.25, 0], ["Mug", x + 0.8, top, z + 0.2, 200], ["Table_Plate", x - 0.6, top, z + 0.3, 0]])
-	for thing in things:
-		put(pile, fantasy + thing[0] + ".gltf", Transform3D(Basis(Vector3.UP, deg_to_rad(thing[4])), Vector3(thing[1], thing[2], thing[3])), TRIM)
 	var b := body("tavern_inside")
+	furnish(b, pile, things)
 	# Also stops the camera.
 	b.collision_layer = 3
 	seen(b, room, "Room")
@@ -860,7 +983,6 @@ func tavern_inside() -> void:
 		[Vector3(17, 6, 0.5), Vector3(-2, 2.5, -4.2)], [Vector3(17, 6, 0.5), Vector3(-2, 2.5, 4.2)], [Vector3(0.5, 6, 9), Vector3(6.2, 2.5, 0)], [Vector3(0.5, 6, 9), Vector3(-10.2, 2.5, 0)],
 		[Vector3(0.3, 6, 4.4), Vector3(-6, 2.5, -1.8)], [Vector3(0.3, 6, 2.4), Vector3(-6, 2.5, 2.8)],
 		[Vector3(1.2, 5, 2.8), Vector3(5.5, 2.5, -1)], [Vector3(4.9, 1.1, 0.75), Vector3(-2.9, 0.55, -2.1)], [Vector3(5.6, 1.1, 2.0), Vector3(-3.2, 0.55, -3.2)],
-		[Vector3(2.2, 0.9, 1.1), Vector3(3.4, 0.45, 1.9)], [Vector3(2.2, 0.9, 1.1), Vector3(-3.4, 0.45, 1.6)], [Vector3(1.9, 0.8, 2.4), Vector3(-8.9, 0.4, -2.65)], [Vector3(1.8, 1.0, 0.9), Vector3(5.1, 0.5, 3.5)],
 	]:
 		shape(b, block(s[0]), s[1])
 	for l in [[Vector3(0, 3.0, 0.4), 2.2, 11.0], [Vector3(-2, 1.7, -2.4), 0.7, 5.0], [Vector3(-7.7, 1.5, -2.9), 1.1, 6.0], [Vector3(-3.4, 1.4, 1.6), 0.5, 4.0], [Vector3(3.4, 1.4, 1.9), 0.5, 4.0]]:
@@ -882,6 +1004,41 @@ func tavern_inside() -> void:
 	air.intensity = 0.4
 	add(b, air, "Air")
 	save(b, "tavern_inside")
+
+
+# What each neighbour keeps at home: piece, place and turn. It stands inside house_low (7.4 x 5.4 metres, the hearth at the back
+# on the right) or house_tall (5.4 x 5.4, the hearth at the back on the left, a loft at 3 metres and stairs on the right).
+func homes() -> void:
+	var table: float = 0.81
+	var low := [
+		["Bed_Twin1", -2.7, 0, -1.5, 0], ["Nightstand_Shelf", -1.35, 0, -2.55, 0], ["Table_Large", 1.35, 0, 0.7, 90], ["CandleStick", 1.35, table, 0.6, 20], ["Pot_1", 1.4, table, 1.25, 0],
+		["Table_Plate", 1.15, table, 0.1, 0], ["Mug", 1.55, table, 0.25, 70], ["Chair_1", 0.45, 0, 0.3, 90], ["Chest_Wood", -3.3, 0, 1.6, 90], ["Candle_1", -1.35, 1.2, -2.55, 0], ["Book_5", -1.35, 0.7, -2.5, 15],
+	]
+	var tall := [
+		["Bed_Twin2", -1.5, 3, -0.75, 90], ["CandleStick", -2.5, 3, -1.9, 0], ["Table_Large", -1.95, 0, 1.1, 90], ["CandleStick", -1.95, table, 1.0, 20], ["Pot_1", -1.9, table, 1.6, 0],
+		["Table_Plate", -1.75, table, 0.5, 0], ["Mug", -2.15, table, 0.7, 70], ["Stool", -1.1, 0, 0.8, 0], ["Chest_Wood", 0.2, 0, -2.35, 0],
+	]
+	var own := {
+		tobar = low + [["Workbench", 3.15, 0, 1.55, -90], ["Whetstone", 0.1, 0, -2.2, 90], ["Shield_Wooden", 3.79, 1.9, 0, -90], ["Pickaxe_Bronze", 3.6, 0.5, -0.4, 80], ["Crate_Metal", 2.6, 0, 2.45, 0], ["Bucket_Metal", 0.6, 0, -1.5, 0], ["Shelf_Simple", 3.0, 1.9, 2.79, 180], ["Pot_1", 3.1, 2.02, 2.6, 0], ["Stool", 2.25, 0, 0.7, 0], ["Anvil", 3.3, 0, -0.3, 80]],
+		nerea = low + [["Cabinet", 3.55, 0, 1.5, -90], ["Shelf_Small_Bottles", 3.0, 1.5, 2.79, 180], ["Shelf_Arch", 3.79, 1.7, 0, -90], ["Cauldron", 0.6, 0, -2.1, 20], ["Vase_4", 3.4, 0, -0.4, 0], ["Vase_2", 3.3, 0, 0.35, 0], ["BookStand", 2.6, 0, 2.3, 150], ["SmallBottles_1", 1.2, table, 1.7, 40], ["Potion_4", 1.55, table, 1.8, 0], ["Potion_1", 1.65, table, 1.55, 0], ["Stool", 2.25, 0, 0.7, 0], ["Potion_2", 3.5, 1.0, 1.7, 0]],
+		bren = low + [["WeaponStand", 3.1, 0, 1.5, -90], ["Shield_Wooden", 3.79, 1.9, 0, -90], ["Banner_1", -0.4, 2.55, -2.72, 0], ["Barrel", 3.3, 0, 0.1, 0], ["Peg_Rack", 3.0, 1.8, 2.79, 180], ["Crate_Wooden", 2.9, 0, 2.3, 8], ["Rope_1", 0.6, 0, -2.2, 0], ["Stool", 2.25, 0, 0.5, 0], ["Bucket_Wooden_1", 0.9, 0, -1.7, 0]],
+		iria = low + [["Crate_Wooden", 3.15, 0, 2.2, 10], ["FarmCrate_Apple", 3.35, 0, 1.2, 80], ["FarmCrate_Carrot", 3.3, 0, 0.5, 100], ["Bag", 2.35, 0, 2.4, 30], ["Bag", 3.4, 0, -0.3, 80], ["Coin_Pile", 1.45, table, 1.75, 0], ["Coin_Pile_2", 1.2, table, 1.65, 60], ["Pouch_Large", 1.6, table, 1.5, 200], ["Barrel_Apples", 0.5, 0, -2.3, 0], ["Shelf_Simple", 3.79, 1.8, 0, -90], ["Vase_4", 3.6, 1.9, 0.2, 0], ["Potion_2", 3.62, 1.92, -0.3, 0], ["Vase_2", 1.05, 0, -2.4, 0]],
+		aldara = tall + [["Bookcase_2", -0.3, 3, -2.58, 0], ["BookGroup_Medium_1", -0.3, 3.76, -2.55, 0], ["BookGroup_Medium_2", -0.3, 4.16, -2.55, 0], ["BookGroup_Medium_3", -0.3, 4.54, -2.55, 0], ["Scroll_2", -0.4, 4.94, -2.55, 0], ["BookGroup_Small_1", -0.3, 3.16, -2.55, 0], ["BookGroup_Small_2", -2.65, 1.84, 2.1, 90], ["BookStand", 0.35, 3, 0.0, -160], ["Book_Stack_1", -2.1, table, 1.95, 30], ["Book_7", -1.7, table, 1.95, 80], ["CandleStick_Stand", -2.45, 0, 2.45, 0], ["Chair_1", -0.75, 0, -1.2, -120], ["Vase_4", 0.7, 0.7, -2.4, 0], ["Shelf_Arch", -2.79, 1.7, 2.0, 90]],
+		lia = tall + [["Nightstand_Shelf", -0.45, 3, -2.55, 0], ["Cage_Small", 0.75, 0.72, -2.35, 30], ["Rope_2", 0.4, 0, -1.4, 0], ["Shield_Wooden", -2.79, 1.9, 2.0, 90], ["Barrel", -2.4, 0, 2.45, 0], ["Bag", 0.5, 3, -0.1, 40], ["Rope_1", 0.45, 3, -2.3, 0]],
+		elio = tall + [["Nightstand_Shelf", -0.45, 3, -2.55, 0], ["FarmCrate_Carrot", 0.6, 0.7, -2.35, 0], ["Bag", 0.55, 0, -1.4, 60], ["Bag", -0.1, 0, -1.55, 10], ["Pickaxe_Bronze", 2.6, 0.55, 2.55, 40], ["Barrel_Apples", -2.4, 0, 2.45, 0], ["Vase_2", 0.45, 3, -0.1, 0], ["FarmCrate_Empty", 0.45, 3, -2.4, 90], ["Shelf_Simple", -2.79, 1.7, 2.0, 90], ["Vase_4", -2.62, 1.8, 2.1, 0]],
+	}
+	for who in own:
+		var pile := Pile.new()
+		var b := body("home_" + who)
+		furnish(b, pile, own[who])
+		seen(b, commit("home_" + who, pile))
+		var candle := OmniLight3D.new()
+		candle.light_color = Color("ffb469")
+		candle.light_energy = 0.6
+		candle.omni_range = 3.5
+		candle.position = Vector3(1.35, 1.25, 0.6) if own[who][0][0] == "Bed_Twin1" else Vector3(-2.3, 3.9, -1.7)
+		add(b, candle, "Candle")
+		save(b, "home_" + who)
 
 
 func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float, y := 0.0) -> void:

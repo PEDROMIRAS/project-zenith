@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/home_nerea.res" id="1_4croi"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogwq1"]
+size = Vector3(1.8757235, 0.80510354, 2.4118981)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qf0w5"]
+size = Vector3(0.69332373, 1.2156308, 0.393488)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7m3ic"]
+size = Vector3(2.8484929, 0.8134466, 1.0966624)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qew66"]
+size = Vector3(0.58051825, 1.1232843, 0.5489381)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8tduw"]
+size = Vector3(1.2760466, 0.71522725, 0.75541085)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crrrh"]
+size = Vector3(1.3618283, 0.99741644, 0.3570645)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_luclw"]
+size = Vector3(0.989101, 0.81553286, 0.9439575)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6jj54"]
+size = Vector3(0.35963455, 0.4854581, 0.35963455)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k5tua"]
+size = Vector3(0.6946827, 0.5163135, 0.69468266)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e8cfq"]
+size = Vector3(0.5071145, 1.4467922, 0.5111871)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ey4py"]
+size = Vector3(0.47460806, 0.4709784, 0.4746081)
+
+[node name="HomeNerea" type="StaticBody3D" unique_id=996569517]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=343474578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.4030051, -1.5)
+shape = SubResource("BoxShape3D_ogwq1")
+
+[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=588312838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.6016431, -2.5464208)
+shape = SubResource("BoxShape3D_qf0w5")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=741380508]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.3563457, 0.40798616, 0.7)
+shape = SubResource("BoxShape3D_7m3ic")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=2116760113]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.43292215, 0.5589361, 0.3)
+shape = SubResource("BoxShape3D_qew66")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=2050175923]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3, 0.33491674, 1.6004227)
+shape = SubResource("BoxShape3D_8tduw")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1251133297]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.5520148, 0.49889573, 1.5)
+shape = SubResource("BoxShape3D_crrrh")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=1633060094]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 0.59999996, 0.40493447, -2.1)
+shape = SubResource("BoxShape3D_luclw")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=301549061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.24351147, -0.4)
+shape = SubResource("BoxShape3D_6jj54")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=734689949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.2572623, 0.35)
+shape = SubResource("BoxShape3D_k5tua")
+
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="." unique_id=533911776]
+transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 2.5999725, 0.7208966, 2.2998962)
+shape = SubResource("BoxShape3D_e8cfq")
+
+[node name="CollisionShape3D10" type="CollisionShape3D" parent="." unique_id=1442060384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2496934, 0.23033038, 0.69969344)
+shape = SubResource("BoxShape3D_ey4py")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1061781176]
+mesh = ExtResource("1_4croi")
+
+[node name="Candle" type="OmniLight3D" parent="." unique_id=673623295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.25, 0.6)
+light_color = Color(1, 0.7058824, 0.4117647, 1)
+light_energy = 0.6
+omni_range = 3.5

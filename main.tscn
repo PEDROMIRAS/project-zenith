@@ -8,7 +8,14 @@
 [ext_resource type="PackedScene" path="res://enemy.tscn" id="enemy"]
 [ext_resource type="PackedScene" path="res://props/house_low.tscn" id="house_low"]
 [ext_resource type="PackedScene" path="res://smoke.tscn" id="smoke"]
+[ext_resource type="PackedScene" path="res://props/home_tobar.tscn" id="home_tobar"]
+[ext_resource type="PackedScene" path="res://props/home_nerea.tscn" id="home_nerea"]
 [ext_resource type="PackedScene" path="res://props/house_tall.tscn" id="house_tall"]
+[ext_resource type="PackedScene" path="res://props/home_aldara.tscn" id="home_aldara"]
+[ext_resource type="PackedScene" path="res://props/home_lia.tscn" id="home_lia"]
+[ext_resource type="PackedScene" path="res://props/home_bren.tscn" id="home_bren"]
+[ext_resource type="PackedScene" path="res://props/home_iria.tscn" id="home_iria"]
+[ext_resource type="PackedScene" path="res://props/home_elio.tscn" id="home_elio"]
 [ext_resource type="PackedScene" path="res://props/tavern.tscn" id="tavern"]
 [ext_resource type="PackedScene" path="res://props/fire_pit.tscn" id="props/fire_pit"]
 [ext_resource type="PackedScene" path="res://fire.tscn" id="fire"]
@@ -198,49 +205,70 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -6.0, 9.524
 transform = Transform3D(0.035, 0.0, -0.999, 0.0, 1.0, 0.0, 0.999, 0.0, 0.035, 29.0, 0.0, -2.0)
 
 [node name="Smoke1" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 30.433, 7.3, 0.351)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 31.482, 6.8, 0.315)
+
+[node name="Home1" parent="." instance=ExtResource("home_tobar")]
+transform = Transform3D(0.035, 0.0, -0.999, 0.0, 1.0, 0.0, 0.999, 0.0, 0.035, 29.0, 0.06, -2.0)
 
 [node name="House2" parent="." instance=ExtResource("house_low")]
 transform = Transform3D(0.07, 0.0, 0.998, 0.0, 1.0, 0.0, -0.998, 0.0, 0.07, -26.0, 0.0, -3.0)
 
 [node name="Smoke2" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -27.179, 7.3, -5.488)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -28.227, 6.8, -5.562)
+
+[node name="Home2" parent="." instance=ExtResource("home_nerea")]
+transform = Transform3D(0.07, 0.0, 0.998, 0.0, 1.0, 0.0, -0.998, 0.0, 0.07, -26.0, 0.06, -3.0)
 
 [node name="House3" parent="." instance=ExtResource("house_tall")]
-transform = Transform3D(0.545, 0.0, 0.839, 0.0, 1.0, 0.0, -0.839, 0.0, 0.545, -29.0, 0.007, -20.0)
+transform = Transform3D(0.545, 0.0, 0.839, 0.0, 1.0, 0.0, -0.839, 0.0, 0.545, -29.0, 0.0, -20.0)
 
 [node name="Smoke3" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -31.031, 10.345, -19.351)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -31.911, 9.8, -19.923)
+
+[node name="Home3" parent="." instance=ExtResource("home_aldara")]
+transform = Transform3D(0.545, 0.0, 0.839, 0.0, 1.0, 0.0, -0.839, 0.0, 0.545, -29.0, 0.06, -20.0)
 
 [node name="House4" parent="." instance=ExtResource("house_tall")]
-transform = Transform3D(0.545, 0.0, -0.839, 0.0, 1.0, 0.0, 0.839, 0.0, 0.545, 33.0, 0.077, -22.0)
+transform = Transform3D(0.545, 0.0, -0.839, 0.0, 1.0, 0.0, 0.839, 0.0, 0.545, 33.0, 0.0, -22.0)
 
 [node name="Smoke4" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 33.234, 10.4, -24.119)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 34.114, 9.8, -24.691)
+
+[node name="Home4" parent="." instance=ExtResource("home_lia")]
+transform = Transform3D(0.545, 0.0, -0.839, 0.0, 1.0, 0.0, 0.839, 0.0, 0.545, 33.0, 0.06, -22.0)
 
 [node name="House5" parent="." instance=ExtResource("house_low")]
 transform = Transform3D(0.906, 0.0, -0.423, 0.0, 1.0, 0.0, 0.423, 0.0, 0.906, 14.0, 0.0, -31.0)
 
 [node name="Smoke5" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 16.746, 7.311, -31.209)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.189, 6.8, -32.161)
+
+[node name="Home5" parent="." instance=ExtResource("home_bren")]
+transform = Transform3D(0.906, 0.0, -0.423, 0.0, 1.0, 0.0, 0.423, 0.0, 0.906, 14.0, 0.06, -31.0)
 
 [node name="House6" parent="." instance=ExtResource("house_low")]
-transform = Transform3D(-0.391, 0.0, 0.921, 0.0, 1.0, 0.0, -0.921, 0.0, -0.391, -33.0, 0.01, 13.0)
+transform = Transform3D(-0.391, 0.0, 0.921, 0.0, 1.0, 0.0, -0.921, 0.0, -0.391, -33.0, 0.0, 13.0)
 
 [node name="Smoke6" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -35.18, 7.321, 11.318)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -36.147, 6.8, 11.729)
+
+[node name="Home6" parent="." instance=ExtResource("home_iria")]
+transform = Transform3D(-0.391, 0.0, 0.921, 0.0, 1.0, 0.0, -0.921, 0.0, -0.391, -33.0, 0.06, 13.0)
 
 [node name="House7" parent="." instance=ExtResource("house_tall")]
-transform = Transform3D(-0.545, 0.0, -0.839, 0.0, 1.0, 0.0, 0.839, 0.0, -0.545, 34.0, -0.188, 21.0)
+transform = Transform3D(-0.545, 0.0, -0.839, 0.0, 1.0, 0.0, 0.839, 0.0, -0.545, 34.0, 0.0, 21.0)
 
 [node name="Smoke7" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 36.031, 10.015, 20.351)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 36.911, 9.8, 20.923)
+
+[node name="Home7" parent="." instance=ExtResource("home_elio")]
+transform = Transform3D(-0.545, 0.0, -0.839, 0.0, 1.0, 0.0, 0.839, 0.0, -0.545, 34.0, 0.06, 21.0)
 
 [node name="Tavern" parent="." instance=ExtResource("tavern")]
 transform = Transform3D(0.53, 0.0, -0.848, 0.0, 1.0, 0.0, 0.848, 0.0, 0.53, 20.0, 0.0, -14.0)
 
 [node name="Smoke8" parent="." instance=ExtResource("smoke")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 23.381, 10.7, -11.986)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 24.738, 9.8, -12.834)
 
 [node name="FirePit1" parent="." instance=ExtResource("props/fire_pit")]
 transform = Transform3D(0.94, 0.0, 0.342, 0.0, 1.0, 0.0, -0.342, 0.0, 0.94, -3.4, 0.0, -7.4)
@@ -420,7 +448,7 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 25.0, 0.0, 
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 25.0, -0.017, 25.0)
 
 [node name="Fence22" parent="." instance=ExtResource("props/fence")]
-transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 26.0, -0.018, 24.0)
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 26.0, -0.013, 24.0)
 
 [node name="Fence23" parent="." instance=ExtResource("props/fence")]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 14.0, 0.0, 24.0)
@@ -513,7 +541,7 @@ item = "oil"
 id = "oil_-7"
 
 [node name="Pickup3" parent="." instance=ExtResource("pickup")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 26.8, -0.065, 26.5)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 26.8, -0.061, 26.5)
 item = "apple"
 id = "apple_-26"
 

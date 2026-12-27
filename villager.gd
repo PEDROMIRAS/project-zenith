@@ -96,6 +96,9 @@ const PEOPLE := {
 const PACE := 1.35
 const BARK_DISTANCE := 7.0
 const BARK_TIME := 3.2
+# Height of the benches, and from there to the bone of the thigh.
+const SEAT := 0.42
+const THIGH := 0.08
 
 @export var who := "tobar"
 
@@ -123,6 +126,16 @@ func _ready() -> void:
 		_carry("res://models/meshes/hero_sword.res", "spine_03", player.on_back())
 	if person.clip.begins_with("sit"):
 		$CollisionShape3D.position.y = 0.6
+		_sit()
+
+
+# The clips sit in the air, behind the feet: the thighs are brought onto the bench where this person stands.
+func _sit() -> void:
+	model.animation.advance(0.0)
+	var bones := model.skeleton
+	var hip := to_local(bones.global_transform * bones.get_bone_global_pose(bones.find_bone("thigh_l")).origin)
+	var knee := to_local(bones.global_transform * bones.get_bone_global_pose(bones.find_bone("calf_l")).origin)
+	model.position = Vector3(0, SEAT + THIGH - minf(hip.y, knee.y), -hip.z)
 
 
 # The awakening of the tree changes every face.

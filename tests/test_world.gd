@@ -31,6 +31,35 @@ func _initialize() -> void:
 		reached = reached and await _walk_to(point)
 	var enclosed := _is_enclosed(main.get_node("Terrain3D").data)
 
+	# From the plaza to the hearth of every house: on a way without grass, through the door and up to the loft.
+	for walker in get_nodes_in_group("talkers"):
+		if walker.get("person") and walker.person.has("path"):
+			walker.free()
+	var homes := main.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("House"))
+	var welcoming := homes.size() == 7
+	for home: Node3D in homes:
+		var step: Node3D = home.get_node_or_null("Doorstep")
+		var way := _way(main.get_node("Terrain3D").data, step.global_position) if step else []
+		if way.is_empty():
+			welcoming = false
+			print("no way to ", home.name)
+			continue
+		player.position = Vector3(way[0].x, 0.3, way[0].y)
+		var inside := []
+		var tall := "tall" in home.scene_file_path
+		for spot: Vector3 in [step.position + Vector3(0, 0, -2.0)] + ([Vector3(0.3, 0, 2.2), Vector3(1.85, 0, 2.2), Vector3(1.85, 0, -2.3), Vector3(0.4, 0, -1.8), Vector3(0.4, 0, -0.9)] if tall else [Vector3(-0.8, 0, -1.2)]):
+			var place := home.to_global(spot)
+			inside.append(Vector2(place.x, place.z))
+		for point: Vector2 in way + inside:
+			if not await _walk_to(point):
+				welcoming = false
+				print("on the way to ", home.name)
+				break
+		var floor_height: float = player.position.y - home.position.y
+		if not player.is_on_floor() or absf(floor_height - (3.0 if tall else 0.0)) > 0.3:
+			welcoming = false
+			print(home.name, " ends at height ", floor_height)
+
 	# The southern wall must hold.
 	player.position = Vector3(12, 1, 34)
 	Input.action_press("move_back")
@@ -39,8 +68,8 @@ func _initialize() -> void:
 	_release()
 	var walled := player.position.z < SOUTH_WALL
 
-	print({ reached = reached, enclosed = enclosed, walled = walled })
-	quit(0 if reached and enclosed and walled else 1)
+	print({ reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming })
+	quit(0 if reached and enclosed and walled and welcoming else 1)
 
 
 func _walk_to(point: Vector2) -> bool:
@@ -55,6 +84,33 @@ func _walk_to(point: Vector2) -> bool:
 	print("stuck at ", player.position, " going to ", point)
 	_release()
 	return false
+
+
+# The shortest free way over earth or cobbles from the plaza to a door, in metres; empty when there is only grass.
+func _way(data: Object, door: Vector3) -> Array:
+	var space := player.get_world_3d().direct_space_state
+	var body := PhysicsShapeQueryParameters3D.new()
+	body.shape = SphereShape3D.new()
+	body.shape.radius = 0.45
+	body.exclude = [player.get_rid()]
+	var goal := Vector2i(roundi(door.x), roundi(door.z))
+	var before := { Vector2i.ZERO: Vector2i.ZERO }
+	var queue: Array[Vector2i] = [Vector2i.ZERO]
+	while not queue.is_empty() and not before.has(goal):
+		var cell: Vector2i = queue.pop_front()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + step
+			var place := Vector3(next.x, 0, next.y)
+			body.transform.origin = place + Vector3.UP
+			if not before.has(next) and data.get_control_blend(place) > 0.4 and data.get_control_overlay_id(place) in [1, 4] and space.intersect_shape(body).is_empty():
+				before[next] = cell
+				queue.append(next)
+	var way := []
+	var cell := goal
+	while before.has(cell) and cell != Vector2i.ZERO:
+		way.push_front(Vector2(cell))
+		cell = before[cell]
+	return way
 
 
 # Flood fill over every slope the player can climb (45 degrees).

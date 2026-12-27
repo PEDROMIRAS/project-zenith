@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/shelf.res" id="1_or1ww"]
 
-[node name="Shelf" type="StaticBody3D" unique_id=1261817693]
+[node name="Shelf" type="StaticBody3D" unique_id=1953694346]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=280431912]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=53483720]
 mesh = ExtResource("1_or1ww")

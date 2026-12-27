@@ -61,6 +61,20 @@ func _initialize() -> void:
 					clear = false
 					print(one.who, " is blocked between ", from, " and ", to)
 
+	# Those who sit do it on something: thighs on the seat, neither floating behind it nor sunk into it.
+	var seated := true
+	for one: Node3D in neighbours.filter(func(n: Node) -> bool: return n.person.clip.begins_with("sit")):
+		var skeleton: Skeleton3D = one.model.skeleton
+		var hip := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("thigh_l")).origin
+		var knee := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("calf_l")).origin
+		var ray := PhysicsRayQueryParameters3D.create(one.global_position + Vector3.UP * 1.2, one.global_position)
+		ray.exclude = [one.get_rid()]
+		var seat := space.intersect_ray(ray)
+		var back: float = one.to_local(hip).z
+		if seat.is_empty() or absf(minf(hip.y, knee.y) - seat.position.y - 0.08) > 0.05 or absf(back) > 0.12:
+			seated = false
+			print(one.who, " is not on the seat: ", seat.get("position"), " hip ", hip, " knee ", knee, " back ", back)
+
 	# Those with a route walk it, and stop for the player.
 	var walker: Node3D = current_scene.get_node("VillagerLia")
 	var before := walker.position
@@ -98,7 +112,7 @@ func _initialize() -> void:
 	for one in neighbours:
 		changes = changes and not one.person.after.is_empty() and not one.person.after_barks.is_empty()
 
-	var checks := { everyone = everyone, upright = upright, grounded = grounded, clear = clear, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
+	var checks := { everyone = everyone, upright = upright, grounded = grounded, clear = clear, seated = seated, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
 	print(checks)
 	quit(0 if checks.values().all(func(ok: bool) -> bool: return ok) else 1)
 

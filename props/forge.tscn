@@ -2,19 +2,58 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/forge.res" id="1_g2n1l"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_cqdiw"]
-size = Vector3(5.6, 4, 2.4)
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cqdiw"]
+height = 4.0
+radius = 0.17
 
-[node name="Forge" type="StaticBody3D" unique_id=1370078974]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_e2val"]
+height = 4.0
+radius = 0.17
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1426564840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1)
-shape = SubResource("BoxShape3D_cqdiw")
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_gaju2"]
+height = 4.0
+radius = 0.17
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=790818922]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jtgb6"]
+height = 4.0
+radius = 0.17
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bykiv"]
+size = Vector3(5.4, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rssou"]
+size = Vector3(2, 4, 1.35)
+
+[node name="Forge" type="StaticBody3D" unique_id=1582089052]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1572454954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.6, -1.9)
+shape = SubResource("CylinderShape3D_cqdiw")
+
+[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=603210793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.6, 1.9)
+shape = SubResource("CylinderShape3D_e2val")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1864910525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.6, -1.9)
+shape = SubResource("CylinderShape3D_gaju2")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=392983050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.6, 1.9)
+shape = SubResource("CylinderShape3D_jtgb6")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=63786276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -2)
+shape = SubResource("BoxShape3D_bykiv")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1658009712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1.1)
+shape = SubResource("BoxShape3D_rssou")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1930812564]
 mesh = ExtResource("1_g2n1l")
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1024334280]
+[node name="Light" type="OmniLight3D" parent="." unique_id=131511034]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.2)
 light_color = Color(1, 0.47843137, 0.18039216, 1)
 light_energy = 3.0

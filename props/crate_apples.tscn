@@ -2,14 +2,13 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/crate_apples.res" id="1_r1al3"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_uomkt"]
-size = Vector3(0.7137976, 0.24377729, 0.41416)
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_uomkt"]
+points = PackedVector3Array(0.33453137, 0.15715528, -0.05140664, -0.2749825, 0.018718539, -0.19849999, -0.053510115, -0.014599999, -0.19037025, -0.3000103, -0.014599999, 0.1953861, -0.2901179, 0.2278, 0.18902606, 0.2999948, -0.014599999, 0.1953861, -0.2901179, 0.2278, -0.18397166, 0.2901024, 0.2278, 0.18902606, 0.28523538, 0.20185542, -0.20595603, 0.2999948, -0.014599999, -0.19033039, -0.36256504, 0.09164316, -0.042755034, 0.2901024, 0.2278, -0.18397166, -0.3000103, -0.014599999, -0.19033039, 0.36254954, 0.09164316, -0.042755034, 0.27986082, 0.2000989, 0.20704398, -0.27977353, 0.20008732, 0.2070181, -0.2749825, 0.20909636, -0.19849999, 0.36254954, 0.09164316, 0.036476217, -0.36256504, 0.09164316, 0.036476217, 0.278505, 0.017583592, -0.20103726, -0.33453122, 0.15715301, -0.051404122, -0.2681209, 0.020962188, 0.19849999, 0.26817, 0.020962188, 0.19849999)
 
-[node name="CrateApples" type="StaticBody3D" unique_id=726401125]
+[node name="CrateApples" type="StaticBody3D" unique_id=1384481239]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=527675996]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.10590325, 0)
-shape = SubResource("BoxShape3D_uomkt")
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=2037665738]
+shape = SubResource("ConvexPolygonShape3D_uomkt")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=318557]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1149351505]
 mesh = ExtResource("1_r1al3")

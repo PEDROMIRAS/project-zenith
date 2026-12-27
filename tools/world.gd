@@ -5,6 +5,17 @@ const LAKE := Vector2(-34, -78)
 # Trodden earth: x, z and radius.
 const YARDS: Array[Vector3] = [Vector3(15, 4, 7), Vector3(-15, -2, 6), Vector3(-12, 10, 6), Vector3(13, -13, 9), Vector3(20, 18, 10)]
 const INSIDE := Vector3(20, -60, -14)
+# Who lives there, kind of house, x, z, turn, and the way from its door to the plaza or the street.
+const HOMES := [
+	["tobar", "low", 29, -2, -88, [Vector2(20, -3.8), Vector2(10, -2.8)]],
+	["nerea", "low", -26, -3, 86, [Vector2(-18.5, 0.8), Vector2(-14, 2.8), Vector2(-9, 2)]],
+	["aldara", "tall", -29, -20, 57, [Vector2(-21, -14.5), Vector2(-14.5, -9.5), Vector2(-8.5, -6)]],
+	["lia", "tall", 33, -22, -57, [Vector2(27.5, -20.5), Vector2(19.5, -24), Vector2(9, -23.6), Vector2(0, -24.5)]],
+	["bren", "low", 14, -31, -25, [Vector2(9.5, -24)]],
+	["iria", "low", -33, 13, 113, [Vector2(-24, 13.2), Vector2(-16, 15.5), Vector2(-7, 15.2), Vector2(0, 17)]],
+	["elio", "tall", 34, 21, -123, [Vector2(28.2, 15), Vector2(24, 11), Vector2(17, 9.9), Vector2(8, 9), Vector2(0, 10)]],
+]
+const TAVERN := ["", "", 20, -14, -58, [Vector2(13.8, -8.2), Vector2(9.5, -3)]]
 const FIELD := Rect2(14, 13, 12, 12)
 var rng := RandomNumberGenerator.new()
 var n1 := FastNoiseLite.new()
@@ -16,7 +27,24 @@ var taken: Array[Vector3] = []
 var data: Object
 # Scenes used by the layout, by name.
 var used := {}
+# From every door to the street, as in HOMES.
+var lanes: Array[PackedVector2Array] = []
 
+# Where a mark of a house stands in the valley.
+func mark(res: String, n: String, x: float, z: float, yaw: float) -> Vector3:
+	return load("res://props/%s.tscn" % res).instantiate().get_node(n).position.rotated(Vector3.UP, deg_to_rad(yaw)) + Vector3(x, 0, z)
+# Metres to the nearest way of a house.
+func lane(x: float, z: float) -> float:
+	var near := INF
+	if z > -36.0 and absf(x) < 40.0:
+		var here := Vector2(x, z)
+		for way in lanes:
+			for i in way.size() - 1:
+				near = minf(near, here.distance_to(Geometry2D.get_closest_point_to_segment(here, way[i], way[i + 1])))
+	return near
+# Metres to the middle of the nearest house.
+func home(x: float, z: float) -> float:
+	return HOMES.map(func(h: Array) -> float: return Vector2(h[2] - x, h[3] - z).length()).min()
 func path_x(z: float) -> float:
 	return 20.0 * sin(PI * 3.0 * (-z - 35.0) / 200.0) if z < -35.0 and z > -235.0 else 0.0
 func half_width(x: float, z: float) -> float:
@@ -29,6 +57,9 @@ func outside(x: float, z: float) -> float:
 func height(x: float, z: float) -> float:
 	var wild := smoothstep(34.0, 60.0, Vector2(x, z).length()) * (1.0 - smoothstep(-225.0, -245.0, z))
 	var lake := smoothstep(27.0, 13.0, Vector2(x, z).distance_to(LAKE) + n2.get_noise_2d(x, z) * 5.0)
+	# Flat under the houses.
+	if wild > 0.0 and z > -40.0:
+		wild *= smoothstep(6.0, 10.0, home(x, z))
 	var h := wild * (n1.get_noise_2d(x, z) * 5.0 + n2.get_noise_2d(x, z) * 0.7)
 	h = lerpf(h, 0.0, smoothstep(50.0, 26.0, Vector2(x, z).distance_to(LAKE)))
 	h = lerpf(h, -1.9, lake)
@@ -79,6 +110,9 @@ func _initialize() -> void:
 	root.add_child(t)
 	await process_frame
 	data = t.data
+	for h in HOMES + [TAVERN]:
+		var door := mark("house_" + h[1] if h[1] else "tavern", "Doorstep", h[2], h[3], h[4])
+		lanes.append(PackedVector2Array([Vector2(door.x, door.z)] + h[5]))
 	for rx in [-1, 0]:
 		for rz in [-2, -1, 0]: data.add_region_blank(Vector2i(rx, rz), false)
 	# Heights and textures are written per region as images: far faster than per pixel calls.
@@ -100,6 +134,7 @@ func _initialize() -> void:
 			path = maxf(path, 0.8 * (1.0 - smoothstep(20.0, 29.0, Vector2(x, z).distance_to(LAKE) + j * 3.0)))
 			for spot in YARDS:
 				path = maxf(path, 0.9 * (1.0 - smoothstep(spot.z * 0.7, spot.z, Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) + j * 2.5)))
+			path = maxf(path, 1.0 - smoothstep(0.9, 1.9, lane(x, z) + j * 0.7))
 			var plaza := 1.0 - smoothstep(9.5, 12.5, Vector2(x, z + 1).length() + j * 2.0)
 			# The way from the wall to the plaza and out to the north is paved too.
 			plaza = maxf(plaza, (1.0 - smoothstep(1.5, 2.6, absf(x - path_x(z)) + j)) * smoothstep(-34.0, -28.0, z) * (1.0 - smoothstep(34.0, 39.0, z)))
@@ -173,9 +208,15 @@ func layout() -> void:
 	put("Oak", "oak2", -11, -18, 40, 1.35, 0.1, 6)
 	put("Boss", "boss", 0, -272)
 	for e in [[9, -246], [-8, -112], [-22, -128], [6, -158], [22, -170], [20, -205], [-6, -238]]: put("Creature", "enemy", e[0], e[1])
-	for h in [["low", 29, -2, -88], ["low", -26, -3, 86], ["tall", -29, -20, 57], ["tall", 33, -22, -57], ["low", 14, -31, -25], ["low", -33, 13, 113], ["tall", 34, 21, -123]]:
-		house("House", "house_" + h[0], h[1], h[2], h[3])
-	house("Tavern", "tavern", 20, -14, -58)
+	for h in HOMES:
+		house("House", "house_" + h[1], h[2], h[3], h[4])
+		put("Home", "home_" + h[0], h[2], h[3], h[4], 1, 0, 0, "", preload("res://tools/props.gd").FLOOR)
+	house("Tavern", "tavern", TAVERN[2], TAVERN[3], TAVERN[4])
+	for way in lanes:
+		for i in way.size() - 1:
+			for step in 5:
+				var at := way[i].lerp(way[i + 1], step / 5.0)
+				taken.append(Vector3(at.x, 1.0, at.y))
 	village()
 	tavern_rooms()
 	treasure()
@@ -216,9 +257,8 @@ func layout() -> void:
 
 func house(n: String, res: String, x: float, z: float, yaw: float) -> void:
 	put(n, res, x, z, yaw, 1.0, 0.0, 6.5)
-	var smoke: Marker3D = load("res://props/%s.tscn" % res).instantiate().get_node("Smoke")
-	var at := smoke.position.rotated(Vector3.UP, deg_to_rad(yaw))
-	put("Smoke", "smoke", x + at.x, z + at.z, 0, 1, 0, 0, "", at.y)
+	var at := mark(res, "Smoke", x, z, yaw)
+	put("Smoke", "smoke", at.x, at.z, 0, 1, 0, 0, "", at.y)
 
 # Shops, tables, field and neighbours.
 func village() -> void:
@@ -261,6 +301,9 @@ func scatter(t: Node3D) -> void:
 		if YARDS.any(func(yard): return Vector2(x, z).distance_to(Vector2(yard.x, yard.y)) < yard.z * 0.85 + j * 2.0) or FIELD.has_point(Vector2(x, z)):
 			continue
 		var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z))
+		# Neither on the ways nor inside the houses.
+		if z > -40.0 and (lane(x, z) < 1.35 + j * 0.5 or home(x, z) < 6.0 and indoors(x, z)):
+			continue
 		if absf(x) < 9.0 and z < -243.0 or j < -0.35 or rng.randf() < forest * 0.75:
 			continue
 		add_to(lists[0], x, z, rng.randf_range(0.32, 0.72) * (1.0 + j * 0.5))
@@ -287,6 +330,10 @@ func scatter(t: Node3D) -> void:
 		typed.assign(lists[id])
 		t.instancer.add_transforms(id, typed)
 		counts["inst%d" % id] = typed.size()
+func indoors(x: float, z: float) -> bool:
+	return HOMES.any(func(h: Array) -> bool:
+		var at := Vector2(x - h[2], z - h[3]).rotated(deg_to_rad(h[4]))
+		return absf(at.x) < (4.3 if h[1] == "low" else 3.3) and absf(at.y) < 3.3)
 func add_to(list: Array, x: float, z: float, s: float) -> void:
 	list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, data.get_height(Vector3(x, 0, z)), z)))
 

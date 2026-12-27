@@ -12,5 +12,6 @@ shader_parameter/brightness = 2.6
 shader_parameter/glow = 0.9
 shader_parameter/sway = 0.05
 shader_parameter/rooted = null
+shader_parameter/ground = null
 shader_parameter/fade_start = null
 shader_parameter/fade_end = null

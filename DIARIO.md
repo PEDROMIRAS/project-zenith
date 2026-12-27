@@ -10,14 +10,9 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Rama:** `valle-de-alba`. No se ha subido nada a GitHub ni se ha tocado `main`.
 
-**Hecho:** la primera región se juega de principio a fin: aldea con vecinos y tiendas, taberna, lago, bosque y templo con su jefe.
+**Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso (27 de diciembre de 2026):**
-
-- [ ] Caminos hasta la puerta de cada casa
-- [ ] Casas amuebladas en las que se puede entrar
-- [ ] Vecinos bien sentados en los bancos
-- [ ] Colisiones ajustadas a la forma de cada objeto
+**En curso:** nada a medias (27 de diciembre de 2026).
 
 **Siguiente, propuesto y sin empezar:**
 
@@ -55,6 +50,9 @@ Reglas que valen para todo lo que se haga:
 | `7c84b7f` | Protagonista más fuerte; correas y hombrera en su sitio |
 | `58951fa` | Sin chepa en ninguna animación; espada pegada a la espalda |
 
+| `f23f227` | Este diario y `tools/test.sh` |
+| El siguiente a `f23f227` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
+
 ## Cómo se trabaja
 
 **Jugar:** abrir `project.godot` con Godot 4.8 y pulsar F5.
@@ -66,7 +64,8 @@ Reglas que valen para todo lo que se haga:
 | Para cambiar… | Se edita | Y se ejecuta |
 |---|---|---|
 | Dónde está cada cosa en el valle | `tools/world.gd` | `world.gd` y `map.gd` |
-| Casas, muebles, árboles, objetos | `tools/props.gd` | `props.gd`; `world.gd` si cambian sitios |
+| Quién vive en cada casa y su camino | `HOMES` en `tools/world.gd` | `world.gd` y `map.gd` |
+| Casas, muebles, árboles, objetos | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
 | Sonidos | `tools/sounds.py` | `sounds.py` |
@@ -91,11 +90,20 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - Los interiores de la taberna están 60 m bajo el valle (`Game.UNDERGROUND`).
 - Las pruebas que guardan partida no pueden ir a la vez: comparten archivo. `tools/test.sh` ya las pone en fila.
 - Un error de programa en Godot no cambia el código de salida: hay que buscar `SCRIPT ERROR` en el registro.
-- Se mide la fluidez con el juego cerrado; con otra ventana abierta el dato no vale. Referencia: aldea 4,2 ms y taberna 3,5 ms por imagen.
+- Se mide la fluidez con el juego cerrado; con otra ventana abierta el dato no vale. Referencia: aldea 4,6 ms, dentro de una casa 3,9 ms y taberna 3,5 ms por imagen.
 - Con el paquete de animaciones, el pecho sale doblado hacia delante: `straighten()` lo corrige en `tools/characters.gd`. Los marchitos se quedan encorvados a propósito.
+
+- Las casas de la aldea se pisan de verdad, sin cambio de escena; solo la taberna está bajo el valle.
+- El jugador se atasca si al final de una escalera hay menos de un metro de rellano.
+- Las colisiones se sacan de la malla con `fitted()`. Sin `max_concavity` bajo, Godot las deja en un solo bloque y aparecen paredes invisibles.
+- Las raíces del templo solo frenan al jugador (capa 3); las criaturas las atraviesan a propósito.
 
 ## Defectos conocidos
 
+- Las casas están vacías de gente: sus dueños pasan el día fuera.
+- Las puertas de las casas están siempre abiertas; no se cierran.
+- Los libros de Aldara son todos del mismo color pálido.
+- La colisión de las raíces es aproximada: bajo algún arco no se puede pasar.
 - En guardia, el pantalón atraviesa un poco la rodillera y hay una mancha oscura en el faldón de la túnica.
 - El cuello de cuero roza la mandíbula del protagonista.
 - Costura más clara en los pantalones de Tobar y Mateo.
