@@ -43,7 +43,7 @@ En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres a
 
 `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` se generan con `tools/build.sh` a partir de los paquetes descargados. Lo que cambies a mano en `main.tscn` se pierde al regenerarlo: la distribución del valle está en `tools/world.gd`.
 
-El diseño completo del juego está en [DISENO.md](DISENO.md).
+El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pendiente y cómo retomar el trabajo, en [DIARIO.md](DIARIO.md).
 
 ## Próximos pasos
 
@@ -65,7 +65,7 @@ El diseño completo del juego está en [DISENO.md](DISENO.md).
 
 ```sh
 godot --headless --import
-for t in tests/test_*.gd; do godot --headless --fixed-fps 60 --script $t || echo "FALLA $t"; done
+sh tools/test.sh
 ```
 
 ## Licencias
