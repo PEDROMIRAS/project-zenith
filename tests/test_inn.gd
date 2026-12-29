@@ -90,9 +90,15 @@ func _initialize() -> void:
 	var back: bool = player.health == before and player.position.distance_to(game.BED_PLACE) < 0.5
 	DirAccess.remove_absolute(game.save_path)
 
+	# What walks in the valley, right above, does not reach down here.
+	current_scene.get_node("Creature1").global_position = Vector3(game.BED_PLACE.x, 0.2, game.BED_PLACE.z + 1.0)
+	player.mercy = 0.0
+	await _frames(90)
+	var sheltered: bool = player.health == before
+
 	var checks := {
 		reachable = reachable, picked = picked, kept = kept, interrupted = interrupted, eaten = eaten, oiled = oiled, listed = listed,
-		inside = inside, outside = outside, unpaid = unpaid, dreams = dreams, slept = slept, back = back,
+		inside = inside, outside = outside, unpaid = unpaid, dreams = dreams, slept = slept, back = back, sheltered = sheltered,
 	}
 	print(checks)
 	quit(1 if false in checks.values() else 0)

@@ -79,7 +79,21 @@ func _initialize() -> void:
 		if waves > 0 and boss.state == boss.State.CHASE:
 			break
 	var slams_twice := waves == 2
-	boss.take_damage(boss.health, Vector3.ZERO)
+
+	# The last blow freezes the world for as long as the beast asks, which is longer than any other blow.
+	_place(2.2)
+	player.facing = Vector3.FORWARD
+	player.mercy = 99.0
+	boss.health = 1
+	player.attack()
+	var frozen := 0
+	for i in 90:
+		await process_frame
+		if Engine.time_scale < 1.0:
+			frozen += 1
+		elif boss.health <= 0:
+			break
+	var lingers := frozen >= 20
 	var tree: Node = main.get_node("LightTree")
 	await _frames(5)
 	var falls_first: bool = not tree.restored and not bar.visible
@@ -89,7 +103,7 @@ func _initialize() -> void:
 	var results := {
 		asleep = asleep, wakes = wakes, charges = charges, charge_dodged = charge_dodged, swiped = swiped,
 		wave_hurts = wave_hurts, wave_dodged = wave_dodged, gives_up = gives_up, enraged = enraged, slams_twice = slams_twice,
-		falls_first = falls_first, dies = dies,
+		falls_first = falls_first, dies = dies, lingers = lingers,
 	}
 	print(results)
 	quit(1 if false in results.values() else 0)

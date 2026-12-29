@@ -39,6 +39,7 @@ const NO_DREAM := ["Duermes sin soñar. No sabías cuánto lo necesitabas."]
 const AREAS := [[-34.0, "Aldea de Alba"], [-225.0, "Bosque del Susurro"], [-INF, "Templo Marchito"]]
 
 var save_path := "user://partida.json"
+var settings_path := "user://ajustes.cfg"
 var light := 0
 var levels := { life = 0, sword = 0, flasks = 0, charm = 0 }
 var quest := Quest.NOT_STARTED
@@ -59,12 +60,15 @@ var taken := []
 var sensitivity := 1.0
 var volume := 0.8
 var invert_y := false
+# The moment for which the world is frozen, or the last one it was.
+var freeze: SceneTreeTimer
 
 
 func _ready() -> void:
 	# Tests run with --script and must never touch the real game.
 	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
 		save_path = "user://prueba.json"
+		settings_path = "user://prueba.cfg"
 	load_settings()
 
 
@@ -204,7 +208,10 @@ func save() -> void:
 		UI.toast("No se ha podido guardar la partida")
 		return
 	file.close()
-	DirAccess.rename_absolute(save_path + ".new", save_path)
+	var error := DirAccess.rename_absolute(save_path + ".new", save_path)
+	if error:
+		push_error("the game could not be saved: %s" % error_string(error))
+		UI.toast("No se ha podido guardar la partida")
 
 
 # False when there is no save or it cannot be read; the current state is then a new game.
@@ -236,7 +243,7 @@ func load_save() -> bool:
 
 func load_settings() -> void:
 	var file := ConfigFile.new()
-	file.load("user://ajustes.cfg")
+	file.load(settings_path)
 	sensitivity = clampf(file.get_value("ajustes", "sensitivity", sensitivity), 0.2, 3.0)
 	volume = clampf(file.get_value("ajustes", "volume", volume), 0.0, 1.0)
 	invert_y = file.get_value("ajustes", "invert_y", invert_y)
@@ -248,16 +255,21 @@ func save_settings() -> void:
 	var file := ConfigFile.new()
 	for setting in ["sensitivity", "volume", "invert_y"]:
 		file.set_value("ajustes", setting, get(setting))
-	file.save("user://ajustes.cfg")
+	file.save(settings_path)
 
 
 # --- the weight of a blow
 
-# Freezes the world for a moment, in real seconds.
+# Freezes the world for a moment, in real seconds. A shorter one never cuts a longer one.
 func hit_stop(seconds: float) -> void:
+	if freeze and freeze.time_left > seconds:
+		return
+	var mine := get_tree().create_timer(seconds, true, false, true)
+	freeze = mine
 	Engine.time_scale = 0.05
-	await get_tree().create_timer(seconds, true, false, true).timeout
-	Engine.time_scale = 1.0
+	await mine.timeout
+	if freeze == mine:
+		Engine.time_scale = 1.0
 
 
 # Splinters of light flying from a blow.

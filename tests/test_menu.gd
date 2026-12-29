@@ -33,7 +33,42 @@ func _initialize() -> void:
 	await _press(ui.options, "cuatro")
 	var answered := answers == [0, 1]
 
-	var checks := { replaced = replaced, toggles = toggles, returned = returned, resumed = resumed, asked_again = asked_again, answered = answered }
+	# A blocked option can be pointed at, but the key does not take it.
+	answers.clear()
+	_ask_blocked(answers)
+	await _frames(3)
+	ui.options.get_child(0).grab_focus()
+	# The first time it only finishes the sentence.
+	for i in 2:
+		await _key(KEY_E)
+	var refused: bool = answers.is_empty() and ui.in_dialogue
+	if refused:
+		ui.options.get_child(1).grab_focus()
+		await _key(KEY_E)
+		refused = answers == [1]
+
+	# The wheel turns no page, and the click that ends a conversation is not a blow.
+	var player: CharacterBody3D = current_scene.get_node("Player")
+	ui.say("Alba", ["uno", "dos"])
+	for i in 2:
+		await _click(MOUSE_BUTTON_WHEEL_DOWN)
+	var stays: bool = ui.speech.text == "uno"
+	while ui.in_dialogue and ui.speech.text == "uno":
+		await _click(MOUSE_BUTTON_LEFT)
+	var swung := false
+	while ui.in_dialogue:
+		swung = await _click(MOUSE_BUTTON_LEFT, func() -> bool: return not player.swing.is_empty())
+	var peaceful := not swung
+
+	# The key that opens the bag closes it, though it also moves between buttons.
+	game.items = { apple = 1 }
+	await _key(KEY_TAB)
+	var bag: bool = ui.in_menu and ui.details.visible
+	await _key(KEY_TAB)
+	bag = bag and not ui.in_menu and not paused
+
+	var checks := { replaced = replaced, toggles = toggles, returned = returned, resumed = resumed, asked_again = asked_again, answered = answered,
+		refused = refused, stays = stays, peaceful = peaceful, bag = bag }
 	print(checks)
 	quit(0 if checks.values().all(func(ok: bool) -> bool: return ok) else 1)
 
@@ -41,6 +76,10 @@ func _initialize() -> void:
 func _ask(answers: Array) -> void:
 	answers.append(await ui.choose("Alba", "¿Primera?", ["uno", "dos"]))
 	answers.append(await ui.choose("Alba", "¿Segunda?", ["tres", "cuatro"]))
+
+
+func _ask_blocked(answers: Array) -> void:
+	answers.append(await ui.choose("Alba", "¿Tercera?", ["cinco", "seis"], [0]))
 
 
 func _texts(box: Node) -> Array:
@@ -53,4 +92,34 @@ func _press(box: Node, text: String) -> void:
 			child.pressed.emit()
 			break
 	for i in 3:
+		await process_frame
+
+
+func _key(code: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.pressed = pressed
+		Input.parse_input_event(key)
+		await _frames(3)
+
+
+# Away from every button. Tells whether something happened at any moment of the click.
+func _click(button: MouseButton, happened := func() -> bool: return false) -> bool:
+	var seen := false
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = button
+		click.pressed = pressed
+		click.position = Vector2(5, 5)
+		Input.parse_input_event(click)
+		for i in 4:
+			await physics_frame
+			seen = seen or happened.call()
+	return seen
+
+
+func _frames(count: int) -> void:
+	for i in count:
 		await process_frame

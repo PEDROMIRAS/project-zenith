@@ -477,9 +477,7 @@ func _type(text: String) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
-		if in_menu and details.visible:
-			close_menu()
-		elif not in_menu and not in_dialogue and not full_screen and is_instance_valid(player) and player.health > 0:
+		if not in_menu and not in_dialogue and not full_screen and is_instance_valid(player) and player.health > 0:
 			inventory()
 		return
 	if event.is_action_pressed("ui_cancel"):
@@ -490,7 +488,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_menu()
 		elif not full_screen and is_instance_valid(player) and player.health > 0:
 			pause_menu()
-	elif event.is_action_pressed("interact") or in_dialogue and event is InputEventMouseButton and event.pressed:
+	# The click counts when it is released: still pressed, it would be a blow once the world goes on.
+	elif event.is_action_pressed("interact") or in_dialogue and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		if in_dialogue:
 			if speech.visible_ratio < 1.0:
 				speech.get_meta("tween").kill()
@@ -498,7 +497,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif not options.visible:
 				Sound.play("move")
 				advanced.emit()
-			elif event.is_action_pressed("interact") and get_viewport().gui_get_focus_owner() is Button:
+			elif event.is_action_pressed("interact") and get_viewport().gui_get_focus_owner() is Button and not get_viewport().gui_get_focus_owner().disabled:
 				get_viewport().gui_get_focus_owner().pressed.emit()
 		elif talker and not in_menu and not full_screen and player.health > 0:
 			partner = talker if talker.get("model") else null
@@ -716,7 +715,7 @@ func title_menu() -> void:
 	_button(menu_box, "Nueva partida", func() -> void:
 		if Game.has_save():
 			_page("¿Empezar de nuevo?")
-			_label(menu_box, "La partida guardada se perderá cuando descanses.", 21)
+			_label(menu_box, "La partida guardada se perderá.", 21)
 			_button(menu_box, "Empezar de nuevo", _start_new)
 			_button(menu_box, "Volver", title_menu)
 			_focus_first()
@@ -741,10 +740,13 @@ func _start_new() -> void:
 func _start() -> void:
 	Game.save_settings()
 	in_menu = false
+	# Nothing else can be chosen while it darkens.
+	menu_box.propagate_call("set_disabled", [true])
 	await fade(1.0, 0.5)
 	menu.hide()
 	menu.color.a = 0.72
 	full_screen = false
+	_point()
 	get_tree().change_scene_to_file(Game.WORLD)
 	fade(0.0, 1.2)
 
@@ -821,3 +823,13 @@ func _point() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and not in_menu and not in_dialogue and not full_screen:
 		_point()
+	# Here, before the buttons: they would take Tab to move between them.
+	elif event.is_action_pressed("inventory") and in_menu and details.visible:
+		close_menu()
+		get_viewport().set_input_as_handled()
+
+
+# Closing the window is leaving: what was won since the last rest is kept.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not full_screen and is_instance_valid(player) and player.health > 0:
+		Game.save()

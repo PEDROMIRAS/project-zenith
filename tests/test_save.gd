@@ -8,7 +8,7 @@ func _initialize() -> void:
 	# Autoloads enter the tree with the first frame.
 	await process_frame
 	game = root.get_node("Game")
-	var apart: bool = game.save_path != "user://partida.json"
+	var apart: bool = game.save_path != "user://partida.json" and game.get("settings_path") not in [null, "user://ajustes.cfg"]
 	if game.has_save():
 		DirAccess.remove_absolute(game.save_path)
 	change_scene_to_file("res://main.tscn")
@@ -47,10 +47,30 @@ func _initialize() -> void:
 	await _frames(60)
 	var recovered: bool = game.light == 70 and game.lost_light == 0
 
+	# Closing the window saves, but not with the player on the ground: the file would keep the light that was lost.
+	game.light = 71
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var closes: bool = game.load_save() and game.light == 71
+	var health: int = player.health
+	game.light = 72
+	player.health = 0
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	player.health = health
+	closes = closes and game.load_save() and game.light == 71
+
 	# A broken file must not break the game.
 	FileAccess.open(game.save_path, FileAccess.WRITE).store_string("{ roto")
 	var survives: bool = not game.load_save() and game.light == 0
 	DirAccess.remove_absolute(game.save_path)
+
+	# With a folder in its place the save cannot be written, and the player is told.
+	var toasts: Control = root.get_node("UI").toasts
+	var told := toasts.get_child_count()
+	DirAccess.make_dir_absolute(game.save_path)
+	game.save()
+	var warns := toasts.get_child_count() > told
+	DirAccess.remove_absolute(game.save_path)
+	DirAccess.remove_absolute(game.save_path + ".new")
 
 	# With the tree restored the beast is gone and the roots too.
 	game.tree_restored = true
@@ -60,7 +80,7 @@ func _initialize() -> void:
 
 	var results := {
 		apart = apart, starts_away = starts_away, bought = bought, too_dear = too_dear, last = last, back = back, healed = healed, lost = lost,
-		cleared = cleared, loaded = loaded, recovered = recovered, survives = survives, stays_dead = stays_dead,
+		cleared = cleared, loaded = loaded, recovered = recovered, survives = survives, stays_dead = stays_dead, closes = closes, warns = warns,
 	}
 	print(results)
 	quit(1 if false in results.values() else 0)

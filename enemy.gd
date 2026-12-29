@@ -40,8 +40,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var offset := player.global_position - global_position
-	offset.y = 0.0
+	# With the height: the rooms of the inn are right below the valley.
 	var distance := offset.length()
+	offset.y = 0.0
+	var way := offset.normalized()
 	cooldown -= delta
 	if stun > 0.0:
 		stun -= delta
@@ -71,8 +73,8 @@ func _physics_process(delta: float) -> void:
 			if not alert:
 				alert = true
 				Sound.play("growl", global_position, pace)
-			velocity.x = offset.x / distance * SPEED * pace
-			velocity.z = offset.z / distance * SPEED * pace
+			velocity.x = way.x * SPEED * pace
+			velocity.z = way.z * SPEED * pace
 			model.face(offset, delta * 0.6)
 			model.loop("z_walk", 1.9 * pace)
 		else:
