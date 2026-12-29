@@ -12,7 +12,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas y corregidas tras probarlas (29 de diciembre de 2026); falta que quien dirige el juego dé el visto bueno. Lo siguiente es la luz y la niebla: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1).
+**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas y corregidas tras probarlas (29 de diciembre de 2026); falta que quien dirige el juego dé el visto bueno. La luz y la niebla están hechas (29 de diciembre de 2026), también a falta de su visto bueno. Lo siguiente es el lago: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1).
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
@@ -36,7 +36,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 Mirado el 29 de diciembre de 2026 en 24 capturas (`project-zenith-recursos/antes`; se repiten con `tour.gd`). De más a menos grave:
 
 - [x] **Plantas:** era lo que menos realista parecía: copas y hierba eran recortes planos. Hecho, ver [El bosque nuevo](#el-bosque-nuevo).
-- **Luz:** plana y con una bruma lechosa; la sombra del bosque sale azulada; las caras claras salen quemadas y hay una trama de puntos en las sombras de la piel y la ropa.
+- [x] **Luz:** plana y con una bruma lechosa; la sombra del bosque salía azulada; las caras claras salían quemadas y había una trama de puntos en las sombras de la piel y la ropa. Hecho, ver [Luz y niebla](#luz-y-niebla).
 - **Lago:** no refleja los árboles, solo el cielo, y al personaje le sale un borde blanco.
 - **Templo:** el filtro morado aplana todo, y las montañas del fondo se quedan amarillas y verdes.
 - **Interiores:** la taberna está iluminada por igual, sin ambiente.
@@ -72,7 +72,18 @@ Hecho el 29 de diciembre de 2026 a partir de plantas escaneadas de Poly Haven (C
 
 `test_world.gd` comprueba ahora que las hojas tienen rama cerca y que ninguna planta aparece por cuadros.
 
-Lo que falta: de cerca, un tronco que queda entre la cámara y el personaje se deshace en una trama de puntos, y con troncos lisos se nota más que antes.
+### Luz y niebla
+
+Hecho el 29 de diciembre de 2026. Todo está en `tools/world_head.txt`, menos el color de la niebla, que lo pone `light_tree.gd` en cada imagen (`LIVE_MIST` y, cerca del templo, `DEAD_MIST`).
+
+- **Aire limpio en general y bruma solo donde toca.** Antes había el mismo velo gris en todo el valle. Ahora hay poca niebla, algo azul con la distancia, y dos bancos de bruma: dentro del bosque (`ForestMist`) y sobre el agua (`LakeMist`). Mirando hacia el sol, la del bosque se enciende entre los árboles.
+- **Sombra del bosque:** la luz de relleno viene menos del cielo azul y más de un tono neutro.
+- **Caras claras:** menos brillo y menos exposición; Alba ya no sale quemada.
+- **Trama de puntos:** la hacía la sombra difuminada del sol (`light_angular_distance`), que se calcula con pocas muestras. Quitada.
+- **Hojas y troncos ante la cámara:** las copas desaparecen antes de tapar al personaje, y los troncos se borran en un tramo corto en vez de quedarse a medias en una trama de puntos.
+- **Coste:** ninguno que se note. El mismo recorrido a 2560x1440 da la misma media (aldea 8,8; prado 9,0; bosque 11,1; templo 6,7 ms) y ninguna imagen pasa de 16,6.
+
+El sol de la luz está a 35° de altura y el del cielo pintado, a 8°: la dirección coincide y la altura no. A 8°, los montes dejarían seguramente casi todo el valle en sombra.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -143,7 +154,8 @@ Reglas que valen para todo lo que se haga:
 | `c614e6c` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
 | `7619964` | Doce arreglos de la revisión: opciones bloqueadas, clics, guardado, pausa del golpe final; prueba del título |
 | `fe98e4e` | El bosque nuevo: árboles, hierba y plantas escaneados; mapa redibujado |
-| El siguiente a `fe98e4e` | Segunda vuelta del bosque: ramas completas, más plantas, sin apariciones de golpe |
+| `c42e553` | Segunda vuelta del bosque: ramas completas, más plantas, sin apariciones de golpe |
+| El siguiente a `c42e553` | Luz y niebla: aire limpio, bruma en el bosque y el lago, sombras sin puntos |
 
 ## Cómo se trabaja
 
@@ -160,6 +172,7 @@ Reglas que valen para todo lo que se haga:
 | Forma y fotos de árboles y plantas | `tools/bake_trees.py` (Blender) | `bake_trees.py` con su nombre, `props.gd -- textures`, importar y `props.gd -- nature` |
 | Color, tamaño y distancia de las plantas del suelo | `UNDERGROWTH` en `tools/props.gd` | `props.gd -- nature`; si cambia la distancia, también `world.gd` |
 | Cuántas plantas hay y dónde | `scatter()` en `tools/world.gd` | `world.gd` y `map.gd` |
+| Luz, niebla y cielo | `tools/world_head.txt`; el color de la niebla, en `light_tree.gd` | `world.gd` |
 | Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |

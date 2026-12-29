@@ -177,11 +177,15 @@ func materials() -> void:
 		var wood := pbr(n, n)
 		wood.vertex_color_use_as_albedo = true
 		keep(n, wood)
+		# Close to the camera it goes at once: half dissolved it was a mesh of dots.
+		wood.distance_fade_min_distance = 2.2
+		ResourceSaver.save(wood, "res://props/%s.tres" % n)
 	# Colour, brightness, wind and how ragged they look from a distance.
 	for n in [["fir_leaves", FIR[0], FIR[1], 0.03, 0.0], ["broad_leaves", BROAD[0], BROAD[1], 0.05, 0.45], ["bush_leaves", SHRUB[0], SHRUB[1], 0.04, 0.3], ["fern", UNDERGROWTH.fern[0], UNDERGROWTH.fern[1], 0.03, 0.0], ["nettle", UNDERGROWTH.nettle[0], UNDERGROWTH.nettle[1], 0.03, 0.0], ["celandine", UNDERGROWTH.celandine[0], UNDERGROWTH.celandine[1], 0.01, 0.0]]:
 		var leaves := leaf_mat(n[0], n[0], n[1], n[2], 0.0, n[3])
 		leaves.set_shader_parameter("fullness", 0.12)
 		leaves.set_shader_parameter("ragged", n[4])
+		leaves.set_shader_parameter("crown", n[0] in ["fir_leaves", "broad_leaves"])
 		ResourceSaver.save(leaves, "res://props/%s.tres" % n[0])
 	var twigs := leaf_mat("twigs", "twigs", Color.WHITE, 1.0, 0.0, 0.0)
 	twigs.set_shader_parameter("fade_start", 30.0)

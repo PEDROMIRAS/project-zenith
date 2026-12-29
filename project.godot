@@ -96,3 +96,5 @@ camera_right={
 
 ; SMAA. Not MSAA: with it Godot 4.8 loses the reflections and metals turn black.
 anti_aliasing/quality/screen_space_aa=2
+; Finer sunbeams between the trees.
+environment/volumetric_fog/volume_size=128

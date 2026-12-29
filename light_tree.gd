@@ -8,7 +8,7 @@ const RESTORE_TIME := 6.0
 # Width of the soft border in the shader; starting behind it withers the tree itself too.
 const EDGE := 3.0
 const DEAD_MIST := Color(0.2, 0.12, 0.32)
-const LIVE_MIST := Color(0.66, 0.74, 0.78)
+const LIVE_MIST := Color(0.5, 0.6, 0.72)
 
 var restored := false
 var radius := -EDGE

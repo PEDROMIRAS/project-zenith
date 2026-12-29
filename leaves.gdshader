@@ -11,6 +11,8 @@ uniform float glow = 0.0;
 // How far the wind moves them, in metres; for grass it grows with the height.
 uniform float sway = 0.05;
 uniform bool rooted = false;
+// The crown of a tree clears as soon as it stands between the camera and the player; the undergrowth, only on the lens.
+uniform bool crown = false;
 // How much small mipmaps are thickened, because they lose coverage; too much turns a crown into a blob.
 uniform float fullness = 0.25;
 uniform float ragged = 0.0;
@@ -71,7 +73,7 @@ void fragment() {
 	}
 	float near = length(VERTEX);
 	float dither = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-	if (!rooted && near < 3.0 && dither > smoothstep(0.8, 3.0, near)) {
+	if (!rooted && near < 4.2 && dither > smoothstep(crown ? 3.2 : 2.0, crown ? 4.2 : 3.0, near)) {
 		discard;
 	}
 	ALPHA = alpha;
