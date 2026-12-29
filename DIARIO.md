@@ -12,7 +12,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso:** nada a medias (29 de diciembre de 2026). Lo último fue arreglar 12 de los 14 puntos de la revisión, con sus pruebas.
+**En curso:** pensando cómo terminar la zona 1, puliendo detalles y con los mejores gráficos posibles (29 de diciembre de 2026). Todavía no se ha cambiado nada: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1). Lo último hecho fue arreglar 12 de los 14 puntos de la revisión, con sus pruebas.
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
@@ -21,6 +21,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 - Primer poder del árbol y salida hacia el bosque profundo (segunda región)
 - Segundo tipo de enemigo
 - Música
+- Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
 - Versión web. Probado el 27 de diciembre de 2026 en el PC con el motor gráfico de los navegadores (`--rendering-method gl_compatibility`), todavía no en un navegador:
   - El juego arranca, y Terrain3D y Effekseer traen versión web. Voxel Tools no, pero no se usa.
   - Las plantas salen blancas: `leaves.gdshader` usa `textureQueryLod`, que ahí no existe.
@@ -29,6 +30,26 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
   - En el PC el juego usa hasta 1,3 GB de memoria de vídeo: es mucho para un navegador.
   - Faltan la configuración de exportación y las plantillas de exportación de Godot.
   - Pendiente de decidir: descargar las plantillas y preparar una versión de prueba.
+
+## Cómo se ve la zona 1
+
+Mirado el 29 de diciembre de 2026 en 24 capturas (`project-zenith-recursos/antes`; se repiten con `tour.gd`). De más a menos grave:
+
+- **Plantas:** es lo que menos realista parece. Las copas y la hierba son recortes planos, sin volumen ni detalle de hoja. En el bosque las ramas llegan a tapar al personaje y la pantalla.
+- **Luz:** plana y con una bruma lechosa; las caras claras salen quemadas y hay una trama de puntos en las sombras de la piel y la ropa.
+- **Lago:** no refleja los árboles, solo el cielo, y al personaje le sale un borde blanco.
+- **Templo:** el filtro morado aplana todo, y las montañas del fondo se quedan amarillas y verdes.
+- **Interiores:** la taberna está iluminada por igual, sin ambiente.
+- **Bordes del valle:** detrás del muro del sur no hay nada.
+
+Coste de la iluminación que Godot tiene y el juego no usa, en ms por imagen a 1920x1080 en una RTX 3070 Ti (`cost.gd`; el límite para 60 imágenes por segundo es 16,6):
+
+| | Plaza | Taberna | Lago | Bosque | Templo |
+|---|---|---|---|---|---|
+| Ahora | 4,4 | 3,9 | 4,6 | 6,8 | 4,1 |
+| Con SSIL, SSR y SDFGI | 6,1 | 5,8 | 6,4 | 8,5 | 6,0 |
+
+Con solo encenderla mejoran la taberna y algo el lago; en la aldea apenas se nota, porque lo que falla allí son las plantas.
 
 ## Revisión del 27 de diciembre de 2026
 
