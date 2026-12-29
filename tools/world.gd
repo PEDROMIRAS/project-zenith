@@ -92,7 +92,8 @@ func _initialize() -> void:
 		i += 1
 	i = 0
 	# What is scattered: [scene, how far each level of detail is seen, shadows].
-	for n in [["grass", [60.0], 0], ["wheat", [70.0], 0], ["fern", [16.0, 45.0], 0], ["pine1_slope", [17.0, 45.0, 420.0], 0], ["pine2_slope", [17.0, 45.0, 420.0], 0], ["oak1_slope", [17.0, 45.0, 420.0], 0], ["nettle", [12.0, 40.0], 0], ["celandine", [26.0], 0], ["twigs", [40.0], 0]]:
+	# Terrain3D shows them by squares of 32 m, measured to their middle: those of the floor go 23 m beyond where the last plant has shrunk away.
+	for n in [["grass", [123.0], 0], ["wheat", [123.0], 0], ["fern", [30.0, 123.0], 0], ["pine1_slope", [17.0, 45.0, 420.0], 0], ["pine2_slope", [17.0, 45.0, 420.0], 0], ["oak1_slope", [17.0, 45.0, 420.0], 0], ["nettle", [30.0, 123.0], 0], ["celandine", [26.0, 93.0], 0], ["twigs", [93.0], 0], ["bush", [34.0, 143.0], 0], ["sapling", [34.0, 163.0], 0]]:
 		var ma: Resource = ClassDB.instantiate("Terrain3DMeshAsset")
 		ma.name = n[0]
 		ma.id = i
@@ -242,7 +243,7 @@ func layout() -> void:
 			var lake := Vector2(x, z).distance_to(LAKE)
 			if lake < 25.0: continue
 			var forest := smoothstep(-105.0, -135.0, z) * (1.0 - smoothstep(-222.0, -236.0, z))
-			var chance := maxf(forest * 0.62, 0.55 * smoothstep(-12.0, -3.0, d) * (1.0 if z < -30 else 0.6))
+			var chance := maxf(forest * 0.72, 0.55 * smoothstep(-12.0, -3.0, d) * (1.0 if z < -30 else 0.6))
 			chance = maxf(chance, 0.4 * smoothstep(0.15, 0.4, n1.get_noise_2d(x * 2.4 + 500, z * 2.4)) * smoothstep(-42.0, -55.0, z))
 			if z < -240.0: chance = 0.25 * smoothstep(-10.0, -4.0, d)
 			var roll := rng.randf()
@@ -250,7 +251,7 @@ func layout() -> void:
 				var pine := rng.randf() < lerpf(0.3, 0.7, smoothstep(-110.0, -200.0, z))
 				put("Pine" if pine else "Oak", ("pine%d" if pine else "oak%d") % (1 + rng.randi() % 3), x, z, rng.randf() * 360, rng.randf_range(0.8, 1.2), 0.1, 1.5)
 			# Young firs fill the gaps, away from the path and from the camera.
-			elif roll < chance + forest * 0.16 and absf(x - path_x(z)) > 7.0 and free_at(x, z, 1.0):
+			elif roll < chance + forest * 0.24 and absf(x - path_x(z)) > 6.0 and free_at(x, z, 1.0):
 				put("Young", "young%d" % (1 + rng.randi() % 3), x, z, rng.randf() * 360, rng.randf_range(0.45, 1.0), 0.05, 1.0)
 			elif roll > 0.965 and Vector2(x, z).length() > 18.0 and free_at(x, z, 2.0):
 				put("Rock", "rock%d" % (1 + rng.randi() % 6), x, z, rng.randf() * 360, rng.randf_range(0.6, 1.3), 0.1, 2.0)
@@ -292,32 +293,25 @@ func village() -> void:
 		put("Villager" + who.capitalize(), "villager", at[0], at[1], at[2], 1, 0, 1.0, "who = \"%s\"\n" % who)
 
 func scatter(t: Node3D) -> void:
-	var lists := [[], [], [], [], [], [], [], [], []]
-	for k in 260000:
+	var lists := range(11).map(func(_i): return [])
+	for k in 340000:
 		var x := rng.randf_range(-75, 75)
 		var z := rng.randf_range(-305, 46)
-		var d := outside(x, z)
 		var j := n2.get_noise_2d(x * 1.3, z * 1.3)
-		if d > 1.0 or absf(x - path_x(z)) < 2.6 + j or Vector2(x, z + 1).length() < 11.5 + j or Vector2(x, z).distance_to(LAKE) < 22.5 + j * 2.0:
-			continue
-		if YARDS.any(func(yard): return Vector2(x, z).distance_to(Vector2(yard.x, yard.y)) < yard.z * 0.85 + j * 2.0) or FIELD.has_point(Vector2(x, z)):
-			continue
 		var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z))
-		# Neither on the ways nor inside the houses.
-		if z > -40.0 and (lane(x, z) < 1.35 + j * 0.5 or home(x, z) < 6.0 and indoors(x, z)):
+		if not grows(x, z, j) or j < -0.35 - 0.15 * (1.0 - forest) or rng.randf() < forest * 0.6:
 			continue
-		if absf(x) < 9.0 and z < -243.0 or j < -0.35 or rng.randf() < forest * 0.75:
-			continue
-		add_to(lists[0], x, z, rng.randf_range(0.32, 0.72) * (1.0 + j * 0.5))
+		# In the sun of the meadow it grows taller, in waves.
+		add_to(lists[0], x, z, rng.randf_range(0.32, 0.72) * (1.0 + j * 0.5) * (1.0 + (0.3 + maxf(j, 0.0)) * (1.0 - forest)))
 	for k in 5200:
 		add_to(lists[1], rng.randf_range(FIELD.position.x + 0.5, FIELD.end.x - 0.5), snappedf(rng.randf_range(FIELD.position.y + 0.5, FIELD.end.y - 0.5), 0.55) + rng.randf_range(-0.08, 0.08), rng.randf_range(0.85, 1.2))
-	for k in 9000:
+	for k in 14000:
 		var x := rng.randf_range(-70, 70)
 		var z := rng.randf_range(-240, -100)
-		if outside(x, z) < -1.0 and absf(x - path_x(z)) > 3.2 and n2.get_noise_2d(x * 1.1 + 70, z * 1.1) > 0.08:
+		if outside(x, z) < -1.0 and absf(x - path_x(z)) > 3.0 and n2.get_noise_2d(x * 1.1 + 70, z * 1.1) > rng.randf_range(-0.25, 0.15):
 			add_to(lists[2], x, z, rng.randf_range(0.7, 1.4))
 	# Under the trees: nettles in patches, carpets of celandine where some light falls, and fallen branches.
-	for k in 14000:
+	for k in 20000:
 		var x := rng.randf_range(-72, 72)
 		var z := rng.randf_range(-238, -98)
 		if outside(x, z) > -0.5 or absf(x - path_x(z)) < 2.8 or Vector2(x, z).distance_to(LAKE) < 24.0:
@@ -329,6 +323,25 @@ func scatter(t: Node3D) -> void:
 			add_to(lists[7], x, z, rng.randf_range(0.7, 1.4))
 		elif k % 9 == 0:
 			add_to(lists[8], x, z, rng.randf_range(0.7, 1.5))
+	# In the meadow, patches of flowers and a few thickets, away from the ways and the doors.
+	for k in 16000:
+		var x := rng.randf_range(-72, 72)
+		var z := rng.randf_range(-105, 44)
+		var j := n2.get_noise_2d(x * 1.6 + 500, z * 1.6)
+		if j > 0.22 and grows(x, z, 0.0):
+			add_to(lists[7], x, z, rng.randf_range(0.6, 1.1))
+		elif j < -0.3 and k % 5 == 0 and grows(x, z, 0.0, 2.2) and home(x, z) > 7.0:
+			add_to(lists[9 if k % 3 else 10], x, z, rng.randf_range(0.6, 1.1))
+	# Bushes and saplings: in thickets inside the forest, and here and there along the foot of the rocks.
+	for k in 9000:
+		var x := rng.randf_range(-72, 72)
+		var z := rng.randf_range(-238, -30)
+		var d := outside(x, z)
+		var forest := smoothstep(-102.0, -120.0, z) * (1.0 - smoothstep(-225.0, -238.0, z))
+		var thicket := smoothstep(-0.2, 0.35, n2.get_noise_2d(x * 0.8 + 300, z * 0.8))
+		if d > 0.0 or absf(x - path_x(z)) < 4.2 or Vector2(x, z).distance_to(LAKE) < 25.0 or rng.randf() > maxf(forest * thicket, 0.35 * smoothstep(-9.0, -2.0, d)):
+			continue
+		add_to(lists[9 if k % 4 else 10], x, z, rng.randf_range(0.7, 1.35))
 	for k in 9000:
 		var x := rng.randf_range(-190, 190)
 		var z := rng.randf_range(-440, 60)
@@ -345,6 +358,19 @@ func scatter(t: Node3D) -> void:
 		typed.assign(lists[id])
 		t.instancer.add_transforms(id, typed)
 		counts["inst%d" % id] = typed.size()
+
+# Whether the ground is free there: not the path, the plaza, the lake, a yard, the field, a lane, a house nor the temple. "room" keeps wide plants further.
+func grows(x: float, z: float, j: float, room := 0.0) -> bool:
+	var at := Vector2(x, z)
+	if outside(x, z) > 1.0 - room or absf(x - path_x(z)) < 2.6 + j + room or Vector2(x, z + 1).length() < 11.5 + j + room or at.distance_to(LAKE) < 22.5 + j * 2.0 + room:
+		return false
+	if YARDS.any(func(yard): return at.distance_to(Vector2(yard.x, yard.y)) < yard.z * 0.85 + j * 2.0 + room) or FIELD.grow(room).has_point(at):
+		return false
+	if z > -40.0 and (lane(x, z) < 1.35 + j * 0.5 + room or home(x, z) < 6.0 and indoors(x, z)):
+		return false
+	return absf(x) >= 9.0 or z >= -243.0
+
+
 func indoors(x: float, z: float) -> bool:
 	return HOMES.any(func(h: Array) -> bool:
 		var at := Vector2(x - h[2], z - h[3]).rotated(deg_to_rad(h[4]))

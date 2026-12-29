@@ -12,7 +12,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas (29 de diciembre de 2026). Lo siguiente es la luz y la niebla: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1).
+**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas y corregidas tras probarlas (29 de diciembre de 2026); falta que quien dirige el juego dé el visto bueno. Lo siguiente es la luz y la niebla: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1).
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
@@ -56,11 +56,21 @@ Con solo encenderla mejoran la taberna y algo el lago; en la aldea apenas se not
 Hecho el 29 de diciembre de 2026 a partir de plantas escaneadas de Poly Haven (CC0). El antes está en `project-zenith-recursos/antes` y el después en `despues`.
 
 - **Árboles:** seis abetos (tres adultos y tres jóvenes) y dos árboles de hoja ancha, con tronco, ramas y hojas de verdad. En la plaza hay ahora un árbol grande.
-- **Suelo:** hierba, trigo, helechos, ortigas, celidonias y ramas secas caídas.
-- **Tres versiones de cada árbol:** la completa hasta 17 m, una ligera hasta 45 m y, más lejos, ocho fotos del árbol, de las que se ve la del lado que toca (`distant_tree.gdshader`). De cerca, la sombra la hace la versión ligera.
-- **Coste** en el punto más cargado del bosque, a 1920x1080 en una RTX 3070 Ti: la gráfica pasa de 6,0 a 8,5 ms por imagen (`probe.gd`). Quitar las sombras del sol ahorraría 2,2. No se ha vuelto a medir la peor imagen al andar (`load.gd`).
-- **Peso:** `props/` y `terrain/` pasan de 38 a 70 MB.
-- **Raíces, ruinas y casas** no se han movido; los árboles, sí han cambiado de forma, y hay abetos jóvenes nuevos a más de 7 m del camino.
+- **Suelo:** hierba, trigo, helechos, ortigas, celidonias, arbustos, arbolillos y ramas secas caídas. En el prado de la aldea la hierba es alta y hay flores y matorrales, fuera de caminos, patios y puertas.
+- **Tres versiones de cada árbol:** la completa hasta 17 m, una ligera hasta 45 m y, más lejos, ocho fotos del árbol, de las que se ve la del lado que toca (`distant_tree.gdshader`). La sombra la hace una cuarta versión, muy ligera, que nunca se ve.
+- **Coste** a 2560x1440 en una RTX 3070 Ti, corriendo de la aldea al templo (`run.gd`, media / 99 % de las imágenes por debajo de, en ms; el límite para 60 imágenes por segundo es 16,6): aldea 8,9 / 11,1; prado 9,1 / 11,9; bosque 11,2 / 14,1; templo 6,8 / 8,4. De 3.213 imágenes, dos pasaron del límite (18,9 y 20,8). Medido sin enemigos peleando.
+- **Peso:** `props/` y `terrain/` pasan de 38 a 84 MB.
+- **Raíces, ruinas y casas** no se han movido; los árboles, sí han cambiado de forma, y hay abetos jóvenes nuevos a más de 6 m del camino.
+
+**Segunda vuelta.** Al probarlo, quien dirige el juego dijo: «la vegetación ha disminuido, su generación es lenta, a veces parece que no hay ramas, quiero algo más realista». Las causas y lo que se hizo:
+
+| Lo que se notaba | Causa | Arreglo |
+|---|---|---|
+| Parecía que no había ramas | Al aligerar cada árbol se perdían ramas enteras: en los abetos, cerca del 80 % a media distancia | Las ramas se vuelven a dibujar una a una como tubos finos a partir del escaneo |
+| Menos vegetación | Copas aclaradas al 70 % y poca planta en el suelo | Copas enteras; más árboles; más del doble de helechos; 1.295 arbustos y 424 arbolillos nuevos; 145.000 matas de hierba, más alta y tupida en el prado |
+| Las plantas aparecían tarde | Terrain3D las enseña de golpe por cuadros de 32 m, a veces a menos de 17 m | Cada planta crece poco a poco a su propia distancia, entre 30 y 140 m según cuál sea (`plants.gdshaderinc`) |
+
+`test_world.gd` comprueba ahora que las hojas tienen rama cerca y que ninguna planta aparece por cuadros.
 
 Lo que falta: de cerca, un tronco que queda entre la cámara y el personaje se deshace en una trama de puntos, y con troncos lisos se nota más que antes.
 
@@ -132,7 +142,8 @@ Reglas que valen para todo lo que se haga:
 | `f23f227` | Este diario y `tools/test.sh` |
 | `c614e6c` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
 | `7619964` | Doce arreglos de la revisión: opciones bloqueadas, clics, guardado, pausa del golpe final; prueba del título |
-| El siguiente a `c31fdfd` | El bosque nuevo: árboles, hierba y plantas escaneados; mapa redibujado |
+| `fe98e4e` | El bosque nuevo: árboles, hierba y plantas escaneados; mapa redibujado |
+| El siguiente a `fe98e4e` | Segunda vuelta del bosque: ramas completas, más plantas, sin apariciones de golpe |
 
 ## Cómo se trabaja
 
@@ -147,6 +158,8 @@ Reglas que valen para todo lo que se haga:
 | Dónde está cada cosa en el valle | `tools/world.gd` | `world.gd` y `map.gd` |
 | Quién vive en cada casa y su camino | `HOMES` en `tools/world.gd` | `world.gd` y `map.gd` |
 | Forma y fotos de árboles y plantas | `tools/bake_trees.py` (Blender) | `bake_trees.py` con su nombre, `props.gd -- textures`, importar y `props.gd -- nature` |
+| Color, tamaño y distancia de las plantas del suelo | `UNDERGROWTH` en `tools/props.gd` | `props.gd -- nature`; si cambia la distancia, también `world.gd` |
+| Cuántas plantas hay y dónde | `scatter()` en `tools/world.gd` | `world.gd` y `map.gd` |
 | Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
@@ -177,6 +190,8 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - Con el paquete de animaciones, el pecho sale doblado hacia delante: `straighten()` lo corrige en `tools/characters.gd`. Los marchitos se quedan encorvados a propósito.
 
 - Godot mide la distancia de cada versión de un árbol al centro de su caja: las tres llevan la misma (`custom_aabb`), o a cierta distancia no se vería ninguna. Lo comprueba `test_world.gd`.
+- Terrain3D enseña lo que siembra por cuadros de 32 m, según la distancia al centro del cuadro: su alcance en `world.gd` tiene que pasar en 23 m de la distancia a la que la planta ya ha encogido del todo.
+- A las plantas no se les piden las versiones ligeras automáticas de Godot: borran hojas y ramas enteras. `commit(…, false)`.
 - Blender (EEVEE) no hace caso a la proporción del píxel: las fotos se hacen con píxeles cuadrados y luego se ajustan.
 - Las imágenes de 16 bits de Poly Haven llegan a Blender en color lineal: hay que convertirlas, o las hojas salen casi negras.
 - En `tools/props.gd` las plantas gastan números al azar: después se fija `rng.state` para que raíces y ruinas no cambien de sitio.

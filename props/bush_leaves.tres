@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_vi2xi"]
+[ext_resource type="Texture2D" path="res://props/textures/bush_leaves.webp" id="2_3uqsw"]
+[ext_resource type="Texture2D" path="res://props/textures/bush_leaves_normal.webp" id="3_gqnwe"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vi2xi")
+shader_parameter/albedo = ExtResource("2_3uqsw")
+shader_parameter/normals = ExtResource("3_gqnwe")
+shader_parameter/tint = Color(0.88, 1, 0.62, 1)
+shader_parameter/brightness = 0.68
+shader_parameter/glow = 0.0
+shader_parameter/sway = 0.04
+shader_parameter/rooted = null
+shader_parameter/fullness = 0.12
+shader_parameter/ragged = 0.3
+shader_parameter/ground = null
+shader_parameter/fade_start = null
+shader_parameter/fade_end = null

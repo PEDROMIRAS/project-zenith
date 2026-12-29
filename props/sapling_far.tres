@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://distant_tree.gdshader" id="1_ebugn"]
+[ext_resource type="Texture2D" path="res://props/textures/sapling_far.webp" id="2_tou7b"]
+[ext_resource type="Texture2D" path="res://props/textures/sapling_far_normal.webp" id="3_u2dfu"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ebugn")
+shader_parameter/albedo = ExtResource("2_tou7b")
+shader_parameter/normals = ExtResource("3_u2dfu")
+shader_parameter/tint = Color(0.88, 1, 0.62, 1)
+shader_parameter/brightness = 0.68
+shader_parameter/fade_start = 80.0
+shader_parameter/fade_end = 140.0

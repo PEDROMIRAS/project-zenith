@@ -4,13 +4,13 @@
 [ext_resource type="ArrayMesh" path="res://props/meshes/pine2_mid.res" id="2_w7ahb"]
 [ext_resource type="ArrayMesh" path="res://props/meshes/pine2_far.res" id="3_itd5t"]
 
-[node name="Pine2Slope" type="Node3D" unique_id=223375495]
+[node name="Pine2Slope" type="Node3D" unique_id=874740423]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=528223781]
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=2011440953]
 mesh = ExtResource("1_83mw3")
 
-[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=54635513]
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=439556200]
 mesh = ExtResource("2_w7ahb")
 
-[node name="MeshLOD2" type="MeshInstance3D" parent="." unique_id=1497487051]
+[node name="MeshLOD2" type="MeshInstance3D" parent="." unique_id=260506201]
 mesh = ExtResource("3_itd5t")

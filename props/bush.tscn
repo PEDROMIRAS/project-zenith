@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/bush_near.res" id="1_8215a"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/bush_far.res" id="2_vyo7c"]
+
+[node name="Bush" type="Node3D" unique_id=1619002436]
+
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=386225598]
+mesh = ExtResource("1_8215a")
+
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=1705118161]
+mesh = ExtResource("2_vyo7c")

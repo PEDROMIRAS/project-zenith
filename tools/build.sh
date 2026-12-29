@@ -24,7 +24,7 @@ for job in island rocks; do
 	"$BLENDER" -b --python-exit-code 1 -P tools/bake_plants.py -- "$PACKS/phm" "$CARDS" $job
 done
 # The original .blend files of the trees and plants, with their light versions; -Y: no scripts inside them are run.
-for job in fir_a fir_b fir_c young_a young_b young_c broad slim floor; do
+for job in fir_a fir_b fir_c young_a young_b young_c broad slim bush floor; do
 	"$BLENDER" -b -Y --python-exit-code 1 -P tools/bake_trees.py -- "$PACKS/phb" "$CARDS" $job
 done
 "$GODOT" --headless --path . --script tools/props.gd -- textures

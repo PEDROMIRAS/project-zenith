@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/sapling_near.res" id="1_pnneh"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/sapling_far.res" id="2_3dndc"]
+
+[node name="Sapling" type="Node3D" unique_id=261992487]
+
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=420060647]
+mesh = ExtResource("1_pnneh")
+
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=1664441586]
+mesh = ExtResource("2_3dndc")

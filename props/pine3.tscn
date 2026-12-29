@@ -1,35 +1,37 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_near.res" id="1_nqlw4"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_mid.res" id="2_sxeof"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_far.res" id="3_qwvaj"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_near.res" id="1_sxeof"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_mid.res" id="2_qwvaj"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_far.res" id="3_l2ncb"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine3_shade.res" id="4_twrl3"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_l2ncb"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jnupk"]
 height = 6.0
 radius = 0.25
 
-[node name="Pine3" type="StaticBody3D" unique_id=400741868]
+[node name="Pine3" type="StaticBody3D" unique_id=1680663102]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1682720054]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=112547860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-shape = SubResource("CylinderShape3D_l2ncb")
+shape = SubResource("CylinderShape3D_jnupk")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=996110421]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1861419836]
 cast_shadow = 0
 visibility_range_end = 17.0
-mesh = ExtResource("1_nqlw4")
+mesh = ExtResource("1_sxeof")
 
-[node name="Mid" type="MeshInstance3D" parent="." unique_id=1351909659]
+[node name="Mid" type="MeshInstance3D" parent="." unique_id=761189465]
+cast_shadow = 0
 visibility_range_begin = 17.0
 visibility_range_end = 45.0
-mesh = ExtResource("2_sxeof")
+mesh = ExtResource("2_qwvaj")
 
-[node name="Far" type="MeshInstance3D" parent="." unique_id=432589514]
+[node name="Far" type="MeshInstance3D" parent="." unique_id=664632753]
 cast_shadow = 0
 visibility_range_begin = 45.0
-mesh = ExtResource("3_qwvaj")
+mesh = ExtResource("3_l2ncb")
 
-[node name="Shadow" type="MeshInstance3D" parent="." unique_id=1227402641]
+[node name="Shadow" type="MeshInstance3D" parent="." unique_id=1152740055]
 cast_shadow = 3
-visibility_range_end = 17.0
-mesh = ExtResource("2_sxeof")
+visibility_range_end = 45.0
+mesh = ExtResource("4_twrl3")

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_disabled;
+#include "res://plants.gdshaderinc"
 
 // Leaves, grass and ferns: lit alike from both sides, moved by the wind, and dissolved when they cover the camera.
 uniform sampler2D albedo : source_color, repeat_disable;
@@ -30,11 +31,13 @@ void vertex() {
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * (vec3(0.8, 0.12, 0.5) * wave * gust * sway * hold);
 	// Patches of lighter and darker growth.
 	shade = 0.86 + 0.14 * sin(origin.x * 0.37 + sin(origin.z * 0.21) * 2.0) * cos(origin.z * 0.29);
+	if (fade_end < 1000.0) {
+		VERTEX *= grown(origin, CAMERA_POSITION_WORLD, fade_start, fade_end);
+	}
 	if (rooted) {
 		float far = distance(origin, CAMERA_POSITION_WORLD);
 		shade *= mix(0.5, 1.2, smoothstep(1.0, 0.6, UV.y));
 		earthy = 0.5 * smoothstep(15.0, fade_end, far);
-		VERTEX *= 1.0 - smoothstep(fade_start, fade_end, far);
 		// Lit like the ground it grows on.
 		NORMAL = vec3(0.0, 1.0, 0.0);
 	}

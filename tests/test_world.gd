@@ -70,12 +70,74 @@ func _initialize() -> void:
 
 	var forest := main.get_children().filter(func(n: Node) -> bool: return "/oak" in n.scene_file_path or "/pine" in n.scene_file_path or "/young" in n.scene_file_path)
 	var whole := forest.size() > 200 and forest.all(_seen_from_everywhere)
+	var kinds := {}
+	for tree in forest:
+		kinds[tree.scene_file_path] = tree
+	var branched: bool = kinds.values().all(_has_branches)
+	var gradual := _grows_gradually(main.get_node("Terrain3D").assets)
 
-	print({ reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming, whole = whole })
-	quit(0 if reached and enclosed and walled and welcoming and whole else 1)
+	print({ reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
+	quit(0 if reached and enclosed and walled and welcoming and whole and branched and gradual else 1)
 
 
-# Every version of a tree begins where the one before it ends, and up close a light one casts the shadow.
+# Leaves do not float: there is wood by them, near and at middle distance.
+func _has_branches(tree: Node) -> bool:
+	for n in ["Mesh", "Mid"]:
+		var mesh: Mesh = tree.get_node(n).mesh
+		var wood := {}
+		for s in mesh.get_surface_count():
+			if not mesh.surface_get_material(s) is ShaderMaterial:
+				var a := mesh.surface_get_arrays(s)
+				var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var i: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				# Along every edge, because a light branch has few corners.
+				for k in i.size():
+					var from := p[i[k]]
+					var to := p[i[k + 1 if k % 3 < 2 else k - 2]]
+					for step in ceili(from.distance_to(to) / 0.3) + 1:
+						wood[Vector3i((from.move_toward(to, step * 0.3) / 0.4).round())] = true
+		var bare := 0
+		var all := 0
+		for s in mesh.get_surface_count():
+			if mesh.surface_get_material(s) is ShaderMaterial:
+				var a := mesh.surface_get_arrays(s)
+				var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var i: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				for k in range(0, i.size() - 2, 3 * 7):
+					var near := false
+					for corner in 3:
+						var cell := Vector3i((p[i[k + corner]] / 0.4).round())
+						for dx in [0, -1, 1]:
+							for dy in [0, -1, 1]:
+								for dz in [0, -1, 1]:
+									near = near or wood.has(cell + Vector3i(dx, dy, dz))
+					all += 1
+					bare += 0 if near else 1
+		if all == 0 or bare > all * 0.1:
+			print("%s %s: %d %% of the leaves cannot have a branch" % [tree.scene_file_path.get_file(), n, 100 * bare / maxi(all, 1)])
+			return false
+	return true
+
+
+# Terrain3D shows its plants by squares of 32 m, measured to their middle. Every plant must have shrunk to nothing
+# before its square goes, or a whole square would appear at once.
+func _grows_gradually(assets: Resource) -> bool:
+	for id in assets.get_mesh_count():
+		var plant: Resource = assets.get_mesh_asset(id)
+		var scene: Node = plant.scene_file.instantiate()
+		var look: Material = scene.get_child(plant.last_lod).mesh.surface_get_material(0)
+		scene.free()
+		var gone := 1000.0
+		if look is ShaderMaterial and look.get_shader_parameter("fade_end"):
+			gone = look.get_shader_parameter("fade_end")
+		# The trees of the slopes end in the haze.
+		if plant.get("lod%d_range" % plant.last_lod) < minf(gone + 16.0 * sqrt(2.0), 400.0):
+			print("%s appears by squares" % plant.name)
+			return false
+	return true
+
+
+# Every version of a tree begins where the one before it ends, and a light one casts the shadow until the photographs.
 # The engine measures to the middle of each version, so they must share it, or the tree vanishes in between.
 func _seen_from_everywhere(tree: Node) -> bool:
 	var reach := 0.0
@@ -84,8 +146,7 @@ func _seen_from_everywhere(tree: Node) -> bool:
 		if not version or version.visibility_range_begin != reach or not version.mesh.custom_aabb.has_volume() or version.mesh.custom_aabb != tree.get_node("Far").mesh.custom_aabb:
 			return false
 		reach = version.visibility_range_end
-	var shadow: MeshInstance3D = tree.get_node("Shadow")
-	return reach == 0.0 and shadow.visibility_range_end == tree.get_node("Mid").visibility_range_begin
+	return reach == 0.0 and tree.get_node("Shadow").visibility_range_end == tree.get_node("Far").visibility_range_begin
 
 
 func _walk_to(point: Vector2) -> bool:

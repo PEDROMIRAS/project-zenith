@@ -4,13 +4,13 @@
 [ext_resource type="ArrayMesh" path="res://props/meshes/oak2_mid.res" id="2_6hm6a"]
 [ext_resource type="ArrayMesh" path="res://props/meshes/oak2_far.res" id="3_qfvyn"]
 
-[node name="Oak2Slope" type="Node3D" unique_id=267737883]
+[node name="Oak2Slope" type="Node3D" unique_id=327574690]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=170605376]
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=426950652]
 mesh = ExtResource("1_8jdnb")
 
-[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=1837365968]
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=1924191912]
 mesh = ExtResource("2_6hm6a")
 
-[node name="MeshLOD2" type="MeshInstance3D" parent="." unique_id=2029779211]
+[node name="MeshLOD2" type="MeshInstance3D" parent="." unique_id=2100154674]
 mesh = ExtResource("3_qfvyn")

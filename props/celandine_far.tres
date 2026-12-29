@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://distant_tree.gdshader" id="1_swlj0"]
+[ext_resource type="Texture2D" path="res://props/textures/celandine_far.webp" id="2_kaox0"]
+[ext_resource type="Texture2D" path="res://props/textures/celandine_far_normal.webp" id="3_m7xig"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_swlj0")
+shader_parameter/albedo = ExtResource("2_kaox0")
+shader_parameter/normals = ExtResource("3_m7xig")
+shader_parameter/tint = Color(0.85, 0.9, 0.75, 1)
+shader_parameter/brightness = 1.0
+shader_parameter/fade_start = 30.0
+shader_parameter/fade_end = 70.0

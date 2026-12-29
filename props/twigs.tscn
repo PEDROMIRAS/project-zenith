@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://props/meshes/twigs.res" id="1_eaxgi"]
 
-[node name="Twigs" type="Node3D" unique_id=1371971836]
+[node name="Twigs" type="Node3D" unique_id=1087009522]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1138898866]
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=538154678]
 mesh = ExtResource("1_eaxgi")

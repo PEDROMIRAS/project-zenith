@@ -1,10 +1,19 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://props/textures/twigs.webp" id="1_vlh6q"]
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_5kgb4"]
+[ext_resource type="Texture2D" path="res://props/textures/twigs.webp" id="2_gx7fi"]
 
 [resource]
-albedo_texture = ExtResource("1_vlh6q")
-roughness = 0.9
-distance_fade_mode = 2
-distance_fade_min_distance = 0.6
-distance_fade_max_distance = 3.2
+render_priority = 0
+shader = ExtResource("1_5kgb4")
+shader_parameter/albedo = ExtResource("2_gx7fi")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/brightness = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/sway = 0.0
+shader_parameter/rooted = null
+shader_parameter/fullness = null
+shader_parameter/ragged = null
+shader_parameter/ground = null
+shader_parameter/fade_start = 30.0
+shader_parameter/fade_end = 70.0

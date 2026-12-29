@@ -1,8 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/celandine_near.res" id="1_106mh"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/celandine_near.res" id="1_wigxi"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/celandine_far.res" id="2_3442r"]
 
-[node name="Celandine" type="Node3D" unique_id=556133689]
+[node name="Celandine" type="Node3D" unique_id=299336076]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1074997990]
-mesh = ExtResource("1_106mh")
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1904590726]
+mesh = ExtResource("1_wigxi")
+
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=959080725]
+mesh = ExtResource("2_3442r")

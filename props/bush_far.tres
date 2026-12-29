@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://distant_tree.gdshader" id="1_y7cg3"]
+[ext_resource type="Texture2D" path="res://props/textures/bush_far.webp" id="2_1wipa"]
+[ext_resource type="Texture2D" path="res://props/textures/bush_far_normal.webp" id="3_52gwb"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_y7cg3")
+shader_parameter/albedo = ExtResource("2_1wipa")
+shader_parameter/normals = ExtResource("3_52gwb")
+shader_parameter/tint = Color(0.88, 1, 0.62, 1)
+shader_parameter/brightness = 0.68
+shader_parameter/fade_start = 60.0
+shader_parameter/fade_end = 120.0

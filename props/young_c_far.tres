@@ -11,3 +11,5 @@ shader_parameter/albedo = ExtResource("2_dmpx1")
 shader_parameter/normals = ExtResource("3_4de0d")
 shader_parameter/tint = Color(0.95, 1, 0.8, 1)
 shader_parameter/brightness = 1.25
+shader_parameter/fade_start = null
+shader_parameter/fade_end = null
