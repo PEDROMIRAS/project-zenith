@@ -1,8 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/fern.res" id="1_e5xau"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/fern_near.res" id="1_v6c55"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/fern_mid.res" id="2_e0dij"]
 
-[node name="Fern" type="Node3D" unique_id=1872098396]
+[node name="Fern" type="Node3D" unique_id=287625223]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1923565575]
-mesh = ExtResource("1_e5xau")
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=698707753]
+mesh = ExtResource("1_v6c55")
+
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=861484928]
+mesh = ExtResource("2_e0dij")

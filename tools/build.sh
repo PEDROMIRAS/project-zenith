@@ -20,8 +20,12 @@ sed -i 's/^compress\/normal_map=.*/compress\/normal_map=1/' models/textures/*nor
 "$GODOT" --headless --path . --script tools/characters.gd
 
 # The world: plants photographed in Blender, then textures, props and the valley itself.
-for job in grass fir leaf island rocks; do
+for job in island rocks; do
 	"$BLENDER" -b --python-exit-code 1 -P tools/bake_plants.py -- "$PACKS/phm" "$CARDS" $job
+done
+# The original .blend files of the trees and plants, with their light versions; -Y: no scripts inside them are run.
+for job in fir_a fir_b fir_c young_a young_b young_c broad slim floor; do
+	"$BLENDER" -b -Y --python-exit-code 1 -P tools/bake_trees.py -- "$PACKS/phb" "$CARDS" $job
 done
 "$GODOT" --headless --path . --script tools/props.gd -- textures
 "$GODOT" --headless --path . --import

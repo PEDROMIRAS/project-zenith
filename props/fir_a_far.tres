@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://distant_tree.gdshader" id="1_k2nlj"]
+[ext_resource type="Texture2D" path="res://props/textures/fir_a_far.webp" id="2_ifyl4"]
+[ext_resource type="Texture2D" path="res://props/textures/fir_a_far_normal.webp" id="3_f8tu6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_k2nlj")
+shader_parameter/albedo = ExtResource("2_ifyl4")
+shader_parameter/normals = ExtResource("3_f8tu6")
+shader_parameter/tint = Color(0.95, 1, 0.8, 1)
+shader_parameter/brightness = 1.25

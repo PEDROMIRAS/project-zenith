@@ -84,7 +84,7 @@ func _initialize() -> void:
 		ta.id = i
 		ta.albedo_texture = load("res://terrain/textures/%s.webp" % n)
 		ta.normal_texture = load("res://terrain/textures/%s_normal.webp" % n)
-		ta.uv_scale = [0.28, 0.22, 0.09, 0.3, 0.3][i]
+		ta.uv_scale = [0.28, 0.22, 0.09, 0.45, 0.3][i]
 		ta.detiling_rotation = [0.35, 0.25, 0.0, 0.4, 0.0][i]
 		ta.detiling_shift = [0.3, 0.2, 0.0, 0.3, 0.0][i]
 		ta.normal_depth = [0.8, 1.0, 1.4, 1.0, 1.2][i]
@@ -92,15 +92,14 @@ func _initialize() -> void:
 		i += 1
 	i = 0
 	# What is scattered: [scene, how far each level of detail is seen, shadows].
-	for n in [["grass", [60.0], 0], ["wheat", [70.0], 0], ["fern", [45.0], 0], ["pine1_slope", [55.0, 420.0], 0], ["pine3_slope", [55.0, 420.0], 0], ["oak2_slope", [55.0, 420.0], 0]]:
+	for n in [["grass", [60.0], 0], ["wheat", [70.0], 0], ["fern", [16.0, 45.0], 0], ["pine1_slope", [17.0, 45.0, 420.0], 0], ["pine2_slope", [17.0, 45.0, 420.0], 0], ["oak1_slope", [17.0, 45.0, 420.0], 0], ["nettle", [12.0, 40.0], 0], ["celandine", [26.0], 0], ["twigs", [40.0], 0]]:
 		var ma: Resource = ClassDB.instantiate("Terrain3DMeshAsset")
 		ma.name = n[0]
 		ma.id = i
 		ma.scene_file = load("res://props/%s.tscn" % n[0])
 		ma.last_lod = n[1].size() - 1
-		ma.lod0_range = n[1][0]
-		if n[1].size() > 1:
-			ma.lod1_range = n[1][1]
+		for k in n[1].size():
+			ma.set("lod%d_range" % k, n[1][k])
 		ma.cast_shadows = n[2]
 		assets.set_mesh_asset(i, ma)
 		i += 1
@@ -250,6 +249,9 @@ func layout() -> void:
 			if roll < chance and free_at(x, z, 1.2):
 				var pine := rng.randf() < lerpf(0.3, 0.7, smoothstep(-110.0, -200.0, z))
 				put("Pine" if pine else "Oak", ("pine%d" if pine else "oak%d") % (1 + rng.randi() % 3), x, z, rng.randf() * 360, rng.randf_range(0.8, 1.2), 0.1, 1.5)
+			# Young firs fill the gaps, away from the path and from the camera.
+			elif roll < chance + forest * 0.16 and absf(x - path_x(z)) > 7.0 and free_at(x, z, 1.0):
+				put("Young", "young%d" % (1 + rng.randi() % 3), x, z, rng.randf() * 360, rng.randf_range(0.45, 1.0), 0.05, 1.0)
 			elif roll > 0.965 and Vector2(x, z).length() > 18.0 and free_at(x, z, 2.0):
 				put("Rock", "rock%d" % (1 + rng.randi() % 6), x, z, rng.randf() * 360, rng.randf_range(0.6, 1.3), 0.1, 2.0)
 			elif roll > 0.955 and z < -60.0 and free_at(x, z, 2.0):
@@ -290,7 +292,7 @@ func village() -> void:
 		put("Villager" + who.capitalize(), "villager", at[0], at[1], at[2], 1, 0, 1.0, "who = \"%s\"\n" % who)
 
 func scatter(t: Node3D) -> void:
-	var lists := [[], [], [], [], [], []]
+	var lists := [[], [], [], [], [], [], [], [], []]
 	for k in 260000:
 		var x := rng.randf_range(-75, 75)
 		var z := rng.randf_range(-305, 46)
@@ -314,6 +316,19 @@ func scatter(t: Node3D) -> void:
 		var z := rng.randf_range(-240, -100)
 		if outside(x, z) < -1.0 and absf(x - path_x(z)) > 3.2 and n2.get_noise_2d(x * 1.1 + 70, z * 1.1) > 0.08:
 			add_to(lists[2], x, z, rng.randf_range(0.7, 1.4))
+	# Under the trees: nettles in patches, carpets of celandine where some light falls, and fallen branches.
+	for k in 14000:
+		var x := rng.randf_range(-72, 72)
+		var z := rng.randf_range(-238, -98)
+		if outside(x, z) > -0.5 or absf(x - path_x(z)) < 2.8 or Vector2(x, z).distance_to(LAKE) < 24.0:
+			continue
+		var j := n2.get_noise_2d(x * 0.9 - 90, z * 0.9)
+		if j > 0.2:
+			add_to(lists[6], x, z, rng.randf_range(0.7, 1.3))
+		elif j < -0.12:
+			add_to(lists[7], x, z, rng.randf_range(0.7, 1.4))
+		elif k % 9 == 0:
+			add_to(lists[8], x, z, rng.randf_range(0.7, 1.5))
 	for k in 9000:
 		var x := rng.randf_range(-190, 190)
 		var z := rng.randf_range(-440, 60)

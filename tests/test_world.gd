@@ -68,8 +68,24 @@ func _initialize() -> void:
 	_release()
 	var walled := player.position.z < SOUTH_WALL
 
-	print({ reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming })
-	quit(0 if reached and enclosed and walled and welcoming else 1)
+	var forest := main.get_children().filter(func(n: Node) -> bool: return "/oak" in n.scene_file_path or "/pine" in n.scene_file_path or "/young" in n.scene_file_path)
+	var whole := forest.size() > 200 and forest.all(_seen_from_everywhere)
+
+	print({ reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming, whole = whole })
+	quit(0 if reached and enclosed and walled and welcoming and whole else 1)
+
+
+# Every version of a tree begins where the one before it ends, and up close a light one casts the shadow.
+# The engine measures to the middle of each version, so they must share it, or the tree vanishes in between.
+func _seen_from_everywhere(tree: Node) -> bool:
+	var reach := 0.0
+	for n in ["Mesh", "Mid", "Far"]:
+		var version: MeshInstance3D = tree.get_node_or_null(n)
+		if not version or version.visibility_range_begin != reach or not version.mesh.custom_aabb.has_volume() or version.mesh.custom_aabb != tree.get_node("Far").mesh.custom_aabb:
+			return false
+		reach = version.visibility_range_end
+	var shadow: MeshInstance3D = tree.get_node("Shadow")
+	return reach == 0.0 and shadow.visibility_range_end == tree.get_node("Mid").visibility_range_begin
 
 
 func _walk_to(point: Vector2) -> bool:

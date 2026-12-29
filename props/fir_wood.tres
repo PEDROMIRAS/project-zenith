@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://props/textures/fir_wood.webp" id="1_7tih4"]
+[ext_resource type="Texture2D" path="res://props/textures/fir_wood_normal.webp" id="2_j0arj"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_7tih4")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_j0arj")
+distance_fade_mode = 2
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

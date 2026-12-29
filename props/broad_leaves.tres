@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_j8dlb"]
+[ext_resource type="Texture2D" path="res://props/textures/broad_leaves.webp" id="2_113vd"]
+[ext_resource type="Texture2D" path="res://props/textures/broad_leaves_normal.webp" id="3_7setq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j8dlb")
+shader_parameter/albedo = ExtResource("2_113vd")
+shader_parameter/normals = ExtResource("3_7setq")
+shader_parameter/tint = Color(0.78, 0.95, 0.62, 1)
+shader_parameter/brightness = 1.0
+shader_parameter/glow = 0.0
+shader_parameter/sway = 0.05
+shader_parameter/rooted = null
+shader_parameter/fullness = 0.12
+shader_parameter/ragged = 0.45
+shader_parameter/ground = null
+shader_parameter/fade_start = null
+shader_parameter/fade_end = null

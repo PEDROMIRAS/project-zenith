@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://leaves.gdshader" id="1_mmku8"]
+[ext_resource type="Texture2D" path="res://props/textures/fir_leaves.webp" id="2_0a0jy"]
+[ext_resource type="Texture2D" path="res://props/textures/fir_leaves_normal.webp" id="3_1ku00"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mmku8")
+shader_parameter/albedo = ExtResource("2_0a0jy")
+shader_parameter/normals = ExtResource("3_1ku00")
+shader_parameter/tint = Color(0.95, 1, 0.8, 1)
+shader_parameter/brightness = 1.25
+shader_parameter/glow = 0.0
+shader_parameter/sway = 0.03
+shader_parameter/rooted = null
+shader_parameter/fullness = 0.12
+shader_parameter/ragged = 0.0
+shader_parameter/ground = null
+shader_parameter/fade_start = null
+shader_parameter/fade_end = null

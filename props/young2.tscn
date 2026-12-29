@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/young2_near.res" id="1_xnowb"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/young2_mid.res" id="2_3pl8o"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/young2_far.res" id="3_1drfk"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3vgvl"]
+height = 6.0
+radius = 0.1
+
+[node name="Young2" type="StaticBody3D" unique_id=245210607]
+
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=455864272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("CylinderShape3D_3vgvl")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1125116566]
+cast_shadow = 0
+visibility_range_end = 17.0
+mesh = ExtResource("1_xnowb")
+
+[node name="Mid" type="MeshInstance3D" parent="." unique_id=691865697]
+visibility_range_begin = 17.0
+visibility_range_end = 45.0
+mesh = ExtResource("2_3pl8o")
+
+[node name="Far" type="MeshInstance3D" parent="." unique_id=1236086166]
+cast_shadow = 0
+visibility_range_begin = 45.0
+mesh = ExtResource("3_1drfk")
+
+[node name="Shadow" type="MeshInstance3D" parent="." unique_id=1582547]
+cast_shadow = 3
+visibility_range_end = 17.0
+mesh = ExtResource("2_3pl8o")

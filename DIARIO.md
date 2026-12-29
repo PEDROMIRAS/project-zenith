@@ -12,7 +12,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso:** pensando cómo terminar la zona 1, puliendo detalles y con los mejores gráficos posibles (29 de diciembre de 2026). Todavía no se ha cambiado nada: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1). Lo último hecho fue arreglar 12 de los 14 puntos de la revisión, con sus pruebas.
+**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas (29 de diciembre de 2026). Lo siguiente es la luz y la niebla: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1).
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
@@ -35,8 +35,8 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 Mirado el 29 de diciembre de 2026 en 24 capturas (`project-zenith-recursos/antes`; se repiten con `tour.gd`). De más a menos grave:
 
-- **Plantas:** es lo que menos realista parece. Las copas y la hierba son recortes planos, sin volumen ni detalle de hoja. En el bosque las ramas llegan a tapar al personaje y la pantalla.
-- **Luz:** plana y con una bruma lechosa; las caras claras salen quemadas y hay una trama de puntos en las sombras de la piel y la ropa.
+- [x] **Plantas:** era lo que menos realista parecía: copas y hierba eran recortes planos. Hecho, ver [El bosque nuevo](#el-bosque-nuevo).
+- **Luz:** plana y con una bruma lechosa; la sombra del bosque sale azulada; las caras claras salen quemadas y hay una trama de puntos en las sombras de la piel y la ropa.
 - **Lago:** no refleja los árboles, solo el cielo, y al personaje le sale un borde blanco.
 - **Templo:** el filtro morado aplana todo, y las montañas del fondo se quedan amarillas y verdes.
 - **Interiores:** la taberna está iluminada por igual, sin ambiente.
@@ -49,7 +49,20 @@ Coste de la iluminación que Godot tiene y el juego no usa, en ms por imagen a 1
 | Ahora | 4,4 | 3,9 | 4,6 | 6,8 | 4,1 |
 | Con SSIL, SSR y SDFGI | 6,1 | 5,8 | 6,4 | 8,5 | 6,0 |
 
-Con solo encenderla mejoran la taberna y algo el lago; en la aldea apenas se nota, porque lo que falla allí son las plantas.
+Con solo encenderla mejoran la taberna y algo el lago; en la aldea apenas se notaba, porque lo que fallaba allí eran las plantas. La tabla es de antes del bosque nuevo.
+
+### El bosque nuevo
+
+Hecho el 29 de diciembre de 2026 a partir de plantas escaneadas de Poly Haven (CC0). El antes está en `project-zenith-recursos/antes` y el después en `despues`.
+
+- **Árboles:** seis abetos (tres adultos y tres jóvenes) y dos árboles de hoja ancha, con tronco, ramas y hojas de verdad. En la plaza hay ahora un árbol grande.
+- **Suelo:** hierba, trigo, helechos, ortigas, celidonias y ramas secas caídas.
+- **Tres versiones de cada árbol:** la completa hasta 17 m, una ligera hasta 45 m y, más lejos, ocho fotos del árbol, de las que se ve la del lado que toca (`distant_tree.gdshader`). De cerca, la sombra la hace la versión ligera.
+- **Coste** en el punto más cargado del bosque, a 1920x1080 en una RTX 3070 Ti: la gráfica pasa de 6,0 a 8,5 ms por imagen (`probe.gd`). Quitar las sombras del sol ahorraría 2,2. No se ha vuelto a medir la peor imagen al andar (`load.gd`).
+- **Peso:** `props/` y `terrain/` pasan de 38 a 70 MB.
+- **Raíces, ruinas y casas** no se han movido; los árboles, sí han cambiado de forma, y hay abetos jóvenes nuevos a más de 7 m del camino.
+
+Lo que falta: de cerca, un tronco que queda entre la cámara y el personaje se deshace en una trama de puntos, y con troncos lisos se nota más que antes.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -119,6 +132,7 @@ Reglas que valen para todo lo que se haga:
 | `f23f227` | Este diario y `tools/test.sh` |
 | `c614e6c` | Camino hasta cada puerta; siete casas abiertas y amuebladas según quién vive en ellas; los que se sientan, bien sentados; colisiones con la forma de cada objeto |
 | `7619964` | Doce arreglos de la revisión: opciones bloqueadas, clics, guardado, pausa del golpe final; prueba del título |
+| El siguiente a `c31fdfd` | El bosque nuevo: árboles, hierba y plantas escaneados; mapa redibujado |
 
 ## Cómo se trabaja
 
@@ -132,7 +146,8 @@ Reglas que valen para todo lo que se haga:
 |---|---|---|
 | Dónde está cada cosa en el valle | `tools/world.gd` | `world.gd` y `map.gd` |
 | Quién vive en cada casa y su camino | `HOMES` en `tools/world.gd` | `world.gd` y `map.gd` |
-| Casas, muebles, árboles, objetos | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
+| Forma y fotos de árboles y plantas | `tools/bake_trees.py` (Blender) | `bake_trees.py` con su nombre, `props.gd -- textures`, importar y `props.gd -- nature` |
+| Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
 | Sonidos | `tools/sounds.py` | `sounds.py` |
@@ -140,7 +155,7 @@ Reglas que valen para todo lo que se haga:
 
 Las órdenes exactas están en `tools/build.sh`.
 
-**Recursos descargados.** Los programas de `tools/` leen los paquetes originales (unos 3,5 GB, todos CC0), que no están en el repositorio. Hay una copia en la carpeta `project-zenith-recursos`, al lado de esta:
+**Recursos descargados.** Los programas de `tools/` leen los paquetes originales (unos 5 GB, todos CC0), que no están en el repositorio. Hay una copia en la carpeta `project-zenith-recursos`, al lado de esta:
 
 | Variable | Carpeta |
 |---|---|
@@ -161,6 +176,10 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - Fluidez por zonas a 1920x1080 (27 de diciembre de 2026, media / peor imagen en ms; el límite para 60 imágenes por segundo es 16,6): pueblo 4,4 / 11,3; mercado 4,4 / 6,5; lago 4,6 / 29,9; bosque 6,6 / 8,8; templo 4,4 / 6,2; combate 4,5 / 7,1. Se repite con `load.gd`, en `project-zenith-recursos/scripts`.
 - Con el paquete de animaciones, el pecho sale doblado hacia delante: `straighten()` lo corrige en `tools/characters.gd`. Los marchitos se quedan encorvados a propósito.
 
+- Godot mide la distancia de cada versión de un árbol al centro de su caja: las tres llevan la misma (`custom_aabb`), o a cierta distancia no se vería ninguna. Lo comprueba `test_world.gd`.
+- Blender (EEVEE) no hace caso a la proporción del píxel: las fotos se hacen con píxeles cuadrados y luego se ajustan.
+- Las imágenes de 16 bits de Poly Haven llegan a Blender en color lineal: hay que convertirlas, o las hojas salen casi negras.
+- En `tools/props.gd` las plantas gastan números al azar: después se fija `rng.state` para que raíces y ruinas no cambien de sitio.
 - Las casas de la aldea se pisan de verdad, sin cambio de escena; solo la taberna está bajo el valle.
 - El jugador se atasca si al final de una escalera hay menos de un metro de rellano.
 - Las colisiones se sacan de la malla con `fitted()`. Sin `max_concavity` bajo, Godot las deja en un solo bloque y aparecen paredes invisibles.

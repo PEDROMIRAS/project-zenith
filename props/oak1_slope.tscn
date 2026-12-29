@@ -1,12 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/oak1.res" id="1_8bfyy"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/oak1_far.res" id="2_rg1dc"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak1_near.res" id="1_rg1dc"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak1_mid.res" id="2_ssbjr"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/oak1_far.res" id="3_4lotl"]
 
-[node name="Oak1Slope" type="Node3D" unique_id=66964542]
+[node name="Oak1Slope" type="Node3D" unique_id=411670744]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1902479603]
-mesh = ExtResource("1_8bfyy")
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1607753547]
+mesh = ExtResource("1_rg1dc")
 
-[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=97234861]
-mesh = ExtResource("2_rg1dc")
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=354197073]
+mesh = ExtResource("2_ssbjr")
+
+[node name="MeshLOD2" type="MeshInstance3D" parent="." unique_id=1829643652]
+mesh = ExtResource("3_4lotl")

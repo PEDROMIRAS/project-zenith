@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/celandine_near.res" id="1_106mh"]
+
+[node name="Celandine" type="Node3D" unique_id=556133689]
+
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1074997990]
+mesh = ExtResource("1_106mh")

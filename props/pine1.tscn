@@ -1,23 +1,35 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine1.res" id="1_i2oys"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_far.res" id="2_3ebfi"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_near.res" id="1_3ebfi"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_mid.res" id="2_vtxs5"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_far.res" id="3_fkjun"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_vtxs5"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_atmub"]
 height = 6.0
-radius = 0.35
+radius = 0.25
 
-[node name="Pine1" type="StaticBody3D" unique_id=70087444]
+[node name="Pine1" type="StaticBody3D" unique_id=1943838316]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=510556371]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=791573170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-shape = SubResource("CylinderShape3D_vtxs5")
+shape = SubResource("CylinderShape3D_atmub")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=249540945]
-visibility_range_end = 75.0
-mesh = ExtResource("1_i2oys")
-
-[node name="Far" type="MeshInstance3D" parent="." unique_id=981716691]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1564775037]
 cast_shadow = 0
-visibility_range_begin = 75.0
-mesh = ExtResource("2_3ebfi")
+visibility_range_end = 17.0
+mesh = ExtResource("1_3ebfi")
+
+[node name="Mid" type="MeshInstance3D" parent="." unique_id=1174399559]
+visibility_range_begin = 17.0
+visibility_range_end = 45.0
+mesh = ExtResource("2_vtxs5")
+
+[node name="Far" type="MeshInstance3D" parent="." unique_id=21114021]
+cast_shadow = 0
+visibility_range_begin = 45.0
+mesh = ExtResource("3_fkjun")
+
+[node name="Shadow" type="MeshInstance3D" parent="." unique_id=1064188566]
+cast_shadow = 3
+visibility_range_end = 17.0
+mesh = ExtResource("2_vtxs5")

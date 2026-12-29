@@ -1,6 +1,6 @@
 extends SceneTree
 # Builds props/ (trees, rocks, houses, temple, market) and the textures of the world from the downloaded packs.
-# PACKS as in build.sh; CARDS is the output of bake_plants.py. Pass "textures" to write only the textures, then import, then run again.
+# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants.
 var packs := OS.get_environment("PACKS") + "/"
 var cards := OS.get_environment("CARDS") + "/"
 var village := packs + "x_medieval-village-megakit/Medieval Village MegaKit[Standard]/glTF/"
@@ -19,9 +19,10 @@ func _initialize() -> void:
 	else:
 		materials()
 		nature()
-		ruins()
-		buildings()
-		market()
+		if not "nature" in OS.get_cmdline_user_args():
+			ruins()
+			buildings()
+			market()
 	quit()
 
 
@@ -47,15 +48,27 @@ func textures() -> void:
 	shrink(village + "T_VineLeaf_png.png", "vine", 512)
 	var scans := {
 		island_wood = "island_tree_02/textures/island_tree_02", island_twigs = "island_tree_02/textures/island_tree_02_branches",
-		leaf_wood = "tree_small_02/textures/tree_small_02", leaf_twigs = "tree_small_02/textures/tree_small_02_branch",
 		rock = "rock_moss_set_01/textures/rock_moss_set_01", stump = "tree_stump_01/textures/tree_stump_01", log = "dead_tree_trunk_02/textures/dead_tree_trunk_02",
-		fire_pit = "stone_fire_pit/textures/stone_fire_pit", lantern = "wooden_lantern_01/textures/wooden_lantern_01", fern = "fern_02/textures/fern_02",
+		fire_pit = "stone_fire_pit/textures/stone_fire_pit", lantern = "wooden_lantern_01/textures/wooden_lantern_01",
 	}
 	for n in scans:
-		shrink(packs + "phm/%s_diff_1k.jpg" % scans[n], n, 1024 if n in ["rock", "island_wood", "leaf_wood"] else 512)
-		shrink(packs + "phm/%s_nor_gl_1k.jpg" % scans[n], n + "_normal", 1024 if n in ["rock", "island_wood", "leaf_wood"] else 512)
-	for n in ["grass", "fir_branch", "leaf_cluster", "island_cluster", "fir_far", "leaf_far", "island_far"]:
-		shrink(cards + n + ".png", n, 1024 if n in ["grass", "fir_branch"] else 512)
+		shrink(packs + "phm/%s_diff_1k.jpg" % scans[n], n, 1024 if n in ["rock", "island_wood"] else 512)
+		shrink(packs + "phm/%s_nor_gl_1k.jpg" % scans[n], n + "_normal", 1024 if n in ["rock", "island_wood"] else 512)
+	for n in ["grass", "island_cluster", "fir_leaves", "broad_leaves", "broad_leaves_normal", "fern", "nettle", "celandine"]:
+		shrink(cards + n + ".png", n, { grass = 2048, island_cluster = 512, celandine = 512 }.get(n, 1024))
+	shrink(packs + "phb/dry_branches_medium_01/textures/dry_branches_medium_01_diff_1k.jpg", "twigs", 512)
+	for n in ["fir_a", "fir_b", "fir_c", "young_a", "young_b", "young_c", "broad", "slim"]:
+		shrink(cards + n + "_far.png", n + "_far", 2048)
+		shrink(cards + n + "_far_normal.png", n + "_far_normal", 2048)
+	var trees := {
+		fir_a_trunk = "fir_tree_01/textures/fir_tree_01_trunk_a", fir_b_trunk = "fir_tree_01/textures/fir_tree_01_trunk_b", fir_c_trunk = "fir_tree_01/textures/fir_tree_01_trunk_c",
+		fir_wood = "fir_tree_01/textures/fir_tree_01_bark", broad_trunk = "jacaranda_tree/textures/jacaranda_tree_trunk", broad_wood = "jacaranda_tree/textures/jacaranda_tree_branches",
+	}
+	for n in trees:
+		shrink(packs + "phb/%s_diff_1k.png" % trees[n], n, 1024 if "trunk" in n else 512)
+		shrink(packs + "phb/%s_nor_gl_1k.png" % trees[n], n + "_normal", 1024 if "trunk" in n else 512)
+	shrink(packs + "phb/fir_tree_01/textures/fir_tree_01_twig_nor_gl_1k.png", "fir_leaves_normal", 1024)
+	shrink(packs + "phm/fern_02/textures/fern_02_nor_gl_1k.jpg", "fern_normal", 512)
 
 
 func shrink(from: String, to: String, size: int) -> void:
@@ -130,13 +143,19 @@ func leaf_mat(n: String, map: String, tint := Color.WHITE, brightness := 1.0, gl
 	m.set_shader_parameter("brightness", brightness)
 	m.set_shader_parameter("glow", glow)
 	m.set_shader_parameter("sway", sway)
+	if ResourceLoader.exists("res://props/textures/%s_normal.webp" % map):
+		m.set_shader_parameter("normals", texture(map + "_normal"))
 	ResourceSaver.save(m, "res://props/%s.tres" % n)
 	mats[n] = load("res://props/%s.tres" % n)
 	return m
 
 
+# Colour and brightness of the leaves, the same near and from afar.
+const FIR := [Color(0.95, 1.0, 0.8), 1.25]
+const BROAD := [Color(0.78, 0.95, 0.62), 1.0]
+
 func materials() -> void:
-	for n in ["uneven_brick", "rock_trim", "brick", "island_wood", "island_twigs", "leaf_wood", "leaf_twigs", "rock", "stump", "log", "fire_pit", "lantern"]:
+	for n in ["uneven_brick", "rock_trim", "brick", "island_wood", "island_twigs", "rock", "stump", "log", "fire_pit", "lantern", "twigs"]:
 		pbr(n, n)
 	for n in ["wood_trim", "round_tiles", "plaster"]:
 		pbr(n, n)
@@ -147,15 +166,31 @@ func materials() -> void:
 	block_mat("old_stone", "old_stone", 0.4, Color(0.8, 0.82, 0.82))
 	block_mat("wall_stone", "wall_stone", 0.4)
 	block_mat("planks", "planks", 0.6)
-	leaf_mat("island_leaves", "island_cluster", Color(0.72, 0.85, 0.6), 1.25)
-	leaf_mat("leaf_leaves", "leaf_cluster", Color(0.8, 0.85, 0.6), 1.15)
+	# The wood of a tree darkens inside its crown.
+	for n in ["fir_a_trunk", "fir_b_trunk", "fir_c_trunk", "fir_wood", "broad_trunk", "broad_wood"]:
+		var wood := pbr(n, n)
+		wood.vertex_color_use_as_albedo = true
+		keep(n, wood)
+	# Colour, brightness, wind and how ragged they look from a distance.
+	for n in [["fir_leaves", FIR[0], FIR[1], 0.03, 0.0], ["broad_leaves", BROAD[0], BROAD[1], 0.05, 0.45], ["fern", Color(0.95, 0.9, 0.5), 1.0, 0.03, 0.0], ["nettle", Color(0.95, 0.95, 0.55), 1.3, 0.03, 0.0], ["celandine", Color(0.85, 0.9, 0.75), 1.0, 0.01, 0.0]]:
+		var leaves := leaf_mat(n[0], n[0], n[1], n[2], 0.0, n[3])
+		leaves.set_shader_parameter("fullness", 0.12)
+		leaves.set_shader_parameter("ragged", n[4])
+		ResourceSaver.save(leaves, "res://props/%s.tres" % n[0])
+	for n in ["fir_a", "fir_b", "fir_c", "young_a", "young_b", "young_c", "broad", "slim"]:
+		var far := ShaderMaterial.new()
+		far.shader = load("res://distant_tree.gdshader")
+		far.set_shader_parameter("albedo", texture(n + "_far"))
+		far.set_shader_parameter("normals", texture(n + "_far_normal"))
+		far.set_shader_parameter("tint", BROAD[0] if n in ["broad", "slim"] else FIR[0])
+		far.set_shader_parameter("brightness", BROAD[1] if n in ["broad", "slim"] else FIR[1])
+		ResourceSaver.save(far, "res://props/%s_far.tres" % n)
+		mats[n + "_far"] = load("res://props/%s_far.tres" % n)
 	leaf_mat("golden_leaves", "island_cluster", Color(1.0, 0.72, 0.26), 2.6, 0.9)
-	leaf_mat("fir", "fir_branch", Color(0.72, 0.85, 0.72), 1.2, 0.0, 0.03)
-	leaf_mat("fern_leaves", "fern", Color(0.85, 1.0, 0.7), 1.1, 0.0, 0.02)
 	leaf_mat("vine", "vine", Color(0.7, 0.85, 0.6), 1.0, 0.0, 0.01)
-	for n in ["fir_far", "leaf_far", "island_far"]:
-		leaf_mat(n, n, Color(0.78, 0.88, 0.68), 1.2, 0.0, 0.0)
-	var grass := leaf_mat("grass", "grass", Color(1.0, 0.97, 0.52), 1.7, 0.0, 0.09)
+	var grass := leaf_mat("grass", "grass", Color(1.0, 0.97, 0.45), 2.3, 0.0, 0.07)
+	grass.set_shader_parameter("fullness", 0.05)
+	grass.set_shader_parameter("ragged", 0.6)
 	grass.set_shader_parameter("ground", Color("6f6430"))
 	grass.set_shader_parameter("rooted", true)
 	grass.set_shader_parameter("fade_start", 45.0)
@@ -240,6 +275,9 @@ func plain(mesh: Mesh, surface: int) -> ArrayMesh:
 		arrays.resize(Mesh.ARRAY_MAX)
 		for i in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
 			arrays[i] = from[i]
+		# Only the trees of bake_trees.py are painted, and all of their pieces are.
+		if from[Mesh.ARRAY_COLOR] != null:
+			arrays[Mesh.ARRAY_COLOR] = from[Mesh.ARRAY_COLOR]
 		if arrays[Mesh.ARRAY_TEX_UV] == null:
 			var uv := PackedVector2Array()
 			uv.resize(arrays[Mesh.ARRAY_VERTEX].size())
@@ -312,11 +350,11 @@ func tube(pile: Pile, material: String, points: Array, radii: Array, sides := 9)
 				tool.add_vertex(v[0])
 
 
-func card(pile: Pile, material: String, center: Vector3, right: Vector3, up: Vector3, normal: Vector3) -> void:
+func card(pile: Pile, material: String, center: Vector3, right: Vector3, up: Vector3, normal: Vector3, part := Rect2(0, 0, 1, 1)) -> void:
 	var tool := pile.loose(material)
 	for v in [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]:
 		tool.set_normal(normal)
-		tool.set_uv(Vector2(v[0] * 0.5 + 0.5, 0.5 - v[1] * 0.5))
+		tool.set_uv(part.position + part.size * Vector2(v[0] * 0.5 + 0.5, 0.5 - v[1] * 0.5))
 		tool.add_vertex(center + right * v[0] + up * v[1])
 
 
@@ -384,21 +422,17 @@ func save(b: Node, n: String) -> void:
 
 # --- nature
 
+# How far the two versions of a tree with leaves are seen, in metres.
+const NEAR := 17.0
+const MIDDLE := 45.0
+
 func nature() -> void:
-	var size := 0.0
-	for n in [["oak1", "island", 2.5, 0.0], ["oak2", "leaf", 2.1, 0.0], ["oak3", "island", 2.9, 130.0]]:
-		var pile := Pile.new()
-		var where := Transform3D(Basis(Vector3.UP, deg_to_rad(n[3])).scaled(Vector3.ONE * n[2]), Vector3(0, -0.15, 0))
-		var names := { "leaves": n[1] + "_leaves", "branch": n[1] + "_twigs", "": n[1] + "_wood" }
-		put(pile, cards + n[1] + "_tree.glb", where, names)
-		var height: float = n[2] * (3.4 if n[1] == "island" else 4.55)
-		size = n[2] * (4.3 if n[1] == "island" else 4.55 * 1.02)
-		tree(n[0], pile, n[1] + "_far", size, height, 0.55 if n[1] == "island" else 0.2)
-	for n in 3:
-		var pile := Pile.new()
-		var h := 9.0 + n * 2.4
-		fir(pile, h)
-		tree("pine%d" % (n + 1), pile, "fir_far", h * 0.6, h, 0.35)
+	tree("oak1", "slim", "broad", 0.95, 0.5)
+	tree("oak2", "broad", "broad", 0.62, 0.65)
+	tree("oak3", "slim", "broad", 0.72, 0.4)
+	for n in ["a", "b", "c"]:
+		tree("pine%d" % (" abc".find(n)), "fir_" + n, "fir", 1.0, 0.25)
+		tree("young%d" % (" abc".find(n)), "young_" + n, "fir", 0.8, 0.1)
 	for n in 6:
 		var pile := Pile.new()
 		put(pile, cards + "rock0%d.glb" % (n + 1), Transform3D(Basis().scaled(Vector3.ONE * 1.25), Vector3.ZERO), { "": "rock" })
@@ -407,41 +441,71 @@ func nature() -> void:
 		var pile := Pile.new()
 		put(pile, cards + n[1] + ".glb", Transform3D(Basis().scaled(Vector3.ONE * n[2]), Vector3(0, 0.1, 0)), { "": n[0] })
 		solid(n[0], pile)
-	var fern := Pile.new()
-	put(fern, cards + "fern_02_c.glb", Transform3D(Basis().scaled(Vector3.ONE * 1.4), Vector3.ZERO), { "": "fern_leaves" })
-	instanced("fern", [commit("fern", fern)])
-	# Three crossed photographs of a tuft; their normals point up so that the meadow is lit like the ground.
-	var tuft := Pile.new()
-	for i in 3:
-		var a := PI * i / 3 + 0.2
-		card(tuft, "grass", Vector3(0, 0.27, 0), Vector3(cos(a), 0, sin(a)) * 0.6, Vector3.UP * 0.3, Vector3.UP)
-	instanced("grass", [commit("grass", tuft)])
-	var wheat := Pile.new()
-	for i in 3:
-		var a := PI * i / 3 + 0.2
-		card(wheat, "wheat", Vector3(0, 0.45, 0), Vector3(cos(a), 0, sin(a)) * 0.42, Vector3.UP * 0.5, Vector3.UP)
-	instanced("wheat", [commit("wheat", wheat)])
+	for n in [["fern", ["near", "mid"], 1.3], ["nettle", ["near", "mid"], 1.0], ["celandine", ["near"], 1.0], ["twigs", [""], 1.0]]:
+		var meshes := []
+		for level in n[1]:
+			var pile := Pile.new()
+			put(pile, cards + n[0] + ("_" + level if level else "") + ".glb", Transform3D(Basis().scaled(Vector3.ONE * n[2]), Vector3(0, -0.02, 0)), { "": n[0] })
+			meshes.append(commit(n[0] + ("_" + level if level else ""), pile))
+		instanced(n[0], meshes)
+	# Photographs of tufts, some tall and some low, standing here and there: in line or all alike they looked planted. Their normals look up
+	# so that the meadow is lit like the ground.
+	for n in [["grass", 0.36, 0.58, 0.6, 8], ["wheat", 0.42, 0.6, 0.25, 5]]:
+		var tuft := Pile.new()
+		for i in n[4]:
+			var a: float = PI * i / n[4] + rng.randf_range(-0.25, 0.25)
+			var tall := rng.randf_range(0.7, 1.3)
+			var at: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU) * n[3] * sqrt(rng.randf())
+			var lean: Vector3 = Vector3(rng.randf_range(-0.12, 0.12), 1, rng.randf_range(-0.12, 0.12)) * n[2] * tall
+			card(tuft, n[0], at + lean * 0.88, Vector3(cos(a), 0, sin(a)) * n[1] * tall * (1 if i % 2 else -1), lean, Vector3.UP, Rect2(i % 4 * 0.25, 0, 0.25, 1))
+		instanced(n[0], [commit(n[0], tuft)])
+	# From here on the dice do not depend on the plants: changing these must not move a root nor a stone.
+	rng.state = 5726802100820305193
 	roots()
 	light_tree()
 
 
-# A solid tree up close and its crossed photographs from afar; the same pair serves the slopes.
-func tree(n: String, pile: Pile, photo: String, width: float, height: float, trunk: float) -> void:
-	var near := commit(n, pile)
-	var far_pile := Pile.new()
-	var ratio := 0.586 if photo == "fir_far" else 1.0
-	var tall := width / ratio if ratio < 1.0 else width
-	for turn in [0.3, 0.3 + PI / 2]:
-		card(far_pile, photo, Vector3(0, tall / 2 - 0.2, 0), Vector3(cos(turn), 0, sin(turn)) * tall * ratio / 2, Vector3.UP * tall / 2, Vector3(0, 0.8, 0.6))
-	var far := commit(n + "_far", far_pile)
+# A tree of bake_trees.py up close, a lighter one behind it and its photographs from afar; the slopes use the same three.
+func tree(n: String, scanned: String, kind: String, size: float, trunk: float) -> void:
+	var meshes := []
+	var wide := 0.0
+	var high := 0.0
+	# The scans bring a plate of earth under the trunk, which stays below the ground.
+	var where := Transform3D(Basis().scaled(Vector3.ONE * size), Vector3(0, -0.3 * size, 0))
+	for level in ["near", "mid"]:
+		var pile := Pile.new()
+		put(pile, cards + "%s_%s.glb" % [scanned, level], where, { "trunk": (scanned if kind == "fir" else kind) + "_trunk", "bark": kind + "_wood", "leaves": kind + "_leaves" })
+		meshes.append(commit("%s_%s" % [n, level], pile))
+	for part in scan(cards + scanned + "_near.glb"):
+		for v: Vector3 in part[0].surface_get_arrays(part[1])[Mesh.ARRAY_VERTEX]:
+			wide = maxf(wide, Vector2(v.x, v.z).length())
+			high = maxf(high, v.y)
+	# The same frame as in bake_trees.py.
+	wide *= 1.01 * size
+	high *= 1.01 * size
+	var sheet := Pile.new()
+	card(sheet, scanned + "_far", Vector3(0, high / 2 - 0.3 * size, 0), Vector3.RIGHT * wide, Vector3.UP * high / 2, Vector3.UP)
+	meshes.append(commit(n + "_far", sheet))
+	# The photograph turns to the camera, so it takes the room of the whole tree; and the engine measures the distance to the middle of
+	# this room, which must be the same for the three, or there would be a stretch where none is seen.
+	for mesh: ArrayMesh in meshes:
+		mesh.custom_aabb = AABB(Vector3(-wide, -0.3 * size, -wide), Vector3(wide * 2, high, wide * 2))
+		ResourceSaver.save(mesh, mesh.resource_path, ResourceSaver.FLAG_COMPRESS)
 	var b := body(n)
 	shape(b, cylinder(trunk, 6.0), Vector3(0, 3, 0))
-	seen(b, near).visibility_range_end = 75.0
-	var distant := seen(b, far, "Far")
-	distant.visibility_range_begin = 75.0
-	distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 3:
+		var part := seen(b, meshes[i], ["Mesh", "Mid", "Far"][i])
+		part.visibility_range_begin = [0.0, NEAR, MIDDLE][i]
+		part.visibility_range_end = [NEAR, MIDDLE, 0.0][i]
+	b.get_node("Far").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Up close the light version casts the shadow: the same shape on the ground for a quarter of the work.
+	b.get_node("Mesh").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shadow := seen(b, meshes[1], "Shadow")
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shadow.visibility_range_end = NEAR
 	save(b, n)
-	instanced(n + "_slope", [near, far])
+	if not n.begins_with("young"):
+		instanced(n + "_slope", meshes)
 
 
 # What Terrain3D scatters: one mesh per level of detail.
@@ -451,27 +515,6 @@ func instanced(n: String, meshes: Array) -> void:
 	for i in meshes.size():
 		seen(b, meshes[i], "MeshLOD%d" % i)
 	save(b, n)
-
-
-func fir(pile: Pile, h: float) -> void:
-	tube(pile, "fir_bark", [Vector3(0, -0.5, 0), Vector3(0, 0.4, 0), Vector3(0, h * 0.5, 0), Vector3(0, h, 0)], [h * 0.034, h * 0.024, h * 0.014, 0.01], 9)
-	var y := h * 0.13
-	var turn := 0.0
-	while y < h * 0.98:
-		var t := y / h
-		var reach := (pow(1.0 - t, 0.85) * h * 0.29 + 0.3) * rng.randf_range(0.85, 1.1)
-		var count := 7 if t < 0.8 else 5
-		for i in count:
-			var a := turn + TAU * i / count + rng.randf_range(-0.25, 0.25)
-			var drop := lerpf(-0.32, 0.5, t) + rng.randf_range(-0.1, 0.1)
-			var out := Vector3(cos(a), drop, sin(a)).normalized()
-			var side := out.cross(Vector3.UP).normalized()
-			var tilt := side.rotated(out, rng.randf_range(-0.35, 0.35))
-			var center := Vector3(0, y, 0) + out * reach * 0.5
-			card(pile, "fir", center, out * reach * 0.52, tilt * reach * 0.36, (Vector3.UP + out * 0.8).normalized())
-			card(pile, "fir", center + Vector3.UP * reach * 0.05, out * reach * 0.47, tilt.rotated(out, 1.1) * reach * 0.27, (Vector3.UP * 0.6 + out).normalized())
-		turn += 0.45
-		y += h * 0.034 * (1.25 - 0.5 * t)
 
 
 func solid(n: String, pile: Pile) -> void:

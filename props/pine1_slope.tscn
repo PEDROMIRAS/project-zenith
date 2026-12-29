@@ -1,12 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine1.res" id="1_b7lgj"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_far.res" id="2_q1h1v"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_near.res" id="1_q1h1v"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_mid.res" id="2_c3isd"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/pine1_far.res" id="3_81dga"]
 
-[node name="Pine1Slope" type="Node3D" unique_id=1178661263]
+[node name="Pine1Slope" type="Node3D" unique_id=526214376]
 
-[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=2049772096]
-mesh = ExtResource("1_b7lgj")
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=1095809431]
+mesh = ExtResource("1_q1h1v")
 
-[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=1136659181]
-mesh = ExtResource("2_q1h1v")
+[node name="MeshLOD1" type="MeshInstance3D" parent="." unique_id=3902064]
+mesh = ExtResource("2_c3isd")
+
+[node name="MeshLOD2" type="MeshInstance3D" parent="." unique_id=1536757803]
+mesh = ExtResource("3_81dga")

@@ -1,14 +1,13 @@
-# Turns scans of Poly Haven (CC0) into light models: photographs of plants with a transparent background,
-# real trunks with those photographs where the leaves were, and simplified rocks.
-# blender -b -P tools/bake_plants.py -- <folder of the models> <output folder> <grass|fir|leaf|island|rocks>
+# Turns scans of Poly Haven (CC0) into light models: the ancient tree of the temple, with photographs where its leaves were,
+# and simplified rocks. The trees and plants of the forest are made by bake_trees.py.
+# blender -b -P tools/bake_plants.py -- <folder of the models> <output folder> <island|rocks>
 import bpy, sys, math, random
 import numpy as np
 from mathutils import Vector, Matrix
 folder, out, job = sys.argv[-3:]
 random.seed(4)
 
-# clear: the black background of the photographs is cut out, for those that came without transparency.
-def load(name, clear=False):
+def load(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath="%s/%s/%s.gltf" % (folder, name, name))
     bpy.context.view_layer.update()
@@ -20,12 +19,6 @@ def load(name, clear=False):
             nt.links.new(tex[0].outputs[0], e.inputs[0])
             end = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
             nt.links.new(e.outputs[0], end.inputs[0])
-            if clear:
-                mix, hole, over = (nt.nodes.new("ShaderNode" + kind) for kind in ["MixShader", "BsdfTransparent", "Math"])
-                over.operation = "GREATER_THAN"; over.inputs[1].default_value = 0.03
-                nt.links.new(tex[0].outputs[0], over.inputs[0]); nt.links.new(over.outputs[0], mix.inputs[0])
-                nt.links.new(hole.outputs[0], mix.inputs[1]); nt.links.new(e.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], end.inputs[0])
-                mat.surface_render_method = "DITHERED"
     return [o for o in bpy.data.objects if o.type == "MESH"]
 
 def points(o):
@@ -86,33 +79,8 @@ def export(name, obs):
     bpy.ops.export_scene.gltf(filepath="%s/%s.glb" % (out, name), use_selection=True, export_image_format="NONE", export_yup=True, export_animations=False)
     print("BK model", name, sum(len(o.data.polygons) for o in obs))
 
-if job == "grass":
-    obs = load("grass_medium_01", True)
-    tufts = [o for o in obs if any(k in o.name for k in ("tall", "mid", "large"))]
-    for o in obs: o.hide_render = True
-    for k in range(34):
-        t = random.choice(tufts); c = t.copy(); c.hide_render = False; bpy.context.collection.objects.link(c)
-        p = points(t); mid = (p.min(0) + p.max(0)) / 2; size = random.uniform(1.0, 1.9) if "tall" in t.name else random.uniform(0.9, 1.5)
-        c.matrix_world = Matrix.Translation((random.uniform(-0.42, 0.42), random.uniform(-0.1, 0.1), -0.01)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z") @ Matrix.Scale(size, 4) @ Matrix.Translation((-mid[0], -mid[1], 0)) @ t.matrix_world
-    shoot("grass", (0, 0, 0.25), 1.0, 0.5, (0, 1, -0.05), (0, 0, 1), (1024, 512))
-elif job == "fir":
-    obs = load("fir_sapling_medium"); a = next(o for o in obs if "_a_" in o.name)
-    for o in obs: o.hide_render = o != a
-    shoot("fir_far", (0, 0, 4.35), 5.2, 8.9, (0, 1, 0), (0, 0, 1), (600, 1024))
-    p = points(a)
-    # The longest branch of a slice, seen from above with its base at the left edge.
-    best = None
-    for low in np.arange(1.4, 4.0, 0.2):
-        slab = p[(p[:, 2] > low) & (p[:, 2] < low + 0.5)]; reach = np.hypot(slab[:, 0], slab[:, 1]); tip = slab[reach.argmax()]
-        way = tip[:2] / reach.max(); along = slab[:, :2] @ way; across = np.abs(slab[:, 0] * way[1] - slab[:, 1] * way[0])
-        score = ((along > 0.4) & (across < 0.35)).sum() * reach.max()
-        if best is None or score > best[0]: best = (score, low, way, reach.max())
-    _, low, way, length = best; print("BK branch", low, way, length)
-    piece = cut(a, lambda q: (q[:, 2] > low - 0.25) & (q[:, 2] < low + 0.6) & (q[:, :2] @ way > 0.12) & (np.abs(q[:, 0] * way[1] - q[:, 1] * way[0]) < 0.12 + 0.5 * np.clip(q[:, :2] @ way / length, 0, 1)))
-    left = Vector((-way[1], way[0], 0))
-    shoot("fir_branch", (way[0] * length / 2, way[1] * length / 2, low), length, length / 2, (0, 0, -1), left, (1024, 512))
-elif job == "rocks":
-    for name, faces in [("rock_moss_set_01", 1800), ("tree_stump_01", 2600), ("dead_tree_trunk_02", 3600), ("stone_fire_pit", 4000), ("wooden_lantern_01", 9000), ("fern_02", 9000)]:
+if job == "rocks":
+    for name, faces in [("rock_moss_set_01", 1800), ("tree_stump_01", 2600), ("dead_tree_trunk_02", 3600), ("stone_fire_pit", 4000), ("wooden_lantern_01", 9000)]:
         for o in load(name):
             decimate(o, faces); p = points(o); mid = (p.min(0) + p.max(0)) / 2
             if name != "wooden_lantern_01": o.matrix_world = Matrix.Translation((-mid[0], -mid[1], 0)) @ o.matrix_world
@@ -121,19 +89,16 @@ elif job == "rocks":
         else:
             for o in obs: export(o.name.replace("rock_moss_set_01_", ""), [o])
 else:
-    name = {"leaf": "tree_small_02", "island": "island_tree_02"}[job]
-    o = load(name)[0]; p = points(o); lo, hi = p.min(0), p.max(0); mid = (lo + hi) / 2
-    size = max(hi[0] - lo[0], hi[2] - lo[2]) * 1.02
-    shoot(job + "_far", (mid[0], mid[1], (lo[2] + hi[2]) / 2), size, size, (0, 1, 0), (0, 0, 1), (1024, 1024))
+    o = load("island_tree_02")[0]
     mesh = o.data; mats = np.empty(len(mesh.polygons), np.int32); mesh.polygons.foreach_get("material_index", mats)
     middles = np.empty(len(mesh.polygons) * 3, np.float32); mesh.polygons.foreach_get("center", middles); w = np.array(o.matrix_world)
     middles = middles.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]
     leaf = next(i for i, m in enumerate(mesh.materials) if "leaves" in m.name)
     leaves = middles[mats == leaf]
     # A thin slice through a full part of the crown becomes the photograph of a cluster: leaves with gaps between them.
-    r = {"leaf": 0.27, "island": 0.27}[job]
+    r = 0.27
     cells, count = np.unique((leaves / r).round().astype(int), axis=0, return_counts=True); c = cells[count.argsort()[int(len(count) * 0.97)]] * r
-    deep = {"leaf": 0.24, "island": 0.27}[job]
+    deep = 0.27
     def slice(q):
         d = q - c; ragged = r * (0.8 + 0.2 * np.sin(np.arctan2(d[:, 2], d[:, 0]) * 7.0))
         return (np.hypot(d[:, 0], d[:, 2]) < ragged) & (np.abs(d[:, 1]) < deep) & (mats == leaf)
@@ -148,7 +113,7 @@ else:
         part.data.materials.clear(); part.data.materials.append(mesh.materials[i]); part.data.polygons.foreach_set("material_index", np.zeros(len(part.data.polygons), np.int32))
         wood.append(part)
     # Crossed photographs wherever the scan had enough leaves.
-    step = {"leaf": 0.34, "island": 0.32}[job]
+    step = 0.32
     cells, inverse, count = np.unique((leaves / step).round().astype(int), axis=0, return_inverse=True, return_counts=True); inverse = inverse.ravel()
     spots = [leaves[inverse == i].mean(0) for i in range(len(cells)) if count[i] > count.max() * 0.08]
     crown = leaves.mean(0); verts, uvs, normals = [], [], []
