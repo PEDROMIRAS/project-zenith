@@ -186,6 +186,8 @@ func _hammer() -> void:
 	var beat := model.animation.current_animation_position
 	if beat >= 0.5 and last_beat < 0.5:
 		Sound.play("hammer", global_position)
+		if person.tool == "hammer":
+			Game.sparks(global_transform * (model.basis.z * 0.95 + Vector3.UP * 1.05), Color("ffb050"), 26, 4.5, 0.3)
 	last_beat = beat
 
 

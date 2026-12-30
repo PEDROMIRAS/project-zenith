@@ -9,8 +9,15 @@ const MIN_PITCH := deg_to_rad(-60)
 const MAX_PITCH := deg_to_rad(20)
 # Farther than this the player has been moved, not walked: jump instead of gliding.
 const SNAP_DISTANCE := 12.0
+# Metres to the player: the nearest, the farthest and what each notch of the wheel moves.
+const NEAREST := 2.2
+const FARTHEST := 9.5
+const NOTCH := 0.7
 # From the face of the one who talks to the camera.
 const CLOSE := 1.3
+
+# Static: resting loads the valley again, and the camera must stay where the player left it.
+static var reach := 6.5
 
 var turn := 0.0
 var tremor := 0.0
@@ -23,6 +30,7 @@ var framing: Tween
 
 func _ready() -> void:
 	top_level = true
+	spring_length = reach
 	portrait.top_level = true
 	portrait.attributes = CameraAttributesPractical.new()
 	portrait.attributes.dof_blur_far_enabled = true
@@ -36,6 +44,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and not UI.in_menu and not UI.in_dialogue and not UI.full_screen:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			reach = clampf(reach + (-NOTCH if event.button_index == MOUSE_BUTTON_WHEEL_UP else NOTCH), NEAREST, FARTHEST)
 	if event is InputEventMouseMotion and not UI.in_menu and not UI.in_dialogue:
 		# Unscaled, so that the size of the window does not change the sensitivity.
 		var motion: Vector2 = event.screen_relative * MOUSE_SENSITIVITY * Game.sensitivity
@@ -56,6 +67,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	spring_length = lerpf(spring_length, reach, 1.0 - exp(-10.0 * delta))
 	turn = lerpf(turn, Input.get_axis("camera_left", "camera_right"), 1.0 - exp(-10.0 * delta))
 	rotation.y -= turn * TURN_SPEED * delta
 	var ahead: Vector3 = Vector3(player.velocity.x, 0, player.velocity.z).limit_length(player.SPEED) / player.SPEED * LOOK_AHEAD

@@ -119,6 +119,8 @@ func _physics_process(delta: float) -> void:
 				_face(offset)
 			elif time < CHARGE_STOP and not struck:
 				velocity += facing * CHARGE_SPEED * tempo
+				if Engine.get_physics_frames() % 5 == 0:
+					Game.puff(global_position, Game.STONE, 5, 1.6)
 				if gap <= 0.7 and in_front and player.dodge <= 0.0:
 					struck = true
 					player.take_damage(1, global_position)
@@ -190,6 +192,7 @@ func _go_to_sleep() -> void:
 func _die() -> void:
 	_enter(State.DEAD)
 	remove_from_group("enemies")
+	$Spores.emitting = false
 	get_tree().call_group("shockwaves", "queue_free")
 	$CollisionShape3D.set_deferred("disabled", true)
 	Sound.play("beast_die", global_position)
@@ -211,6 +214,7 @@ func _shockwave() -> void:
 	get_parent().add_child(wave)
 	wave.global_position = global_position + facing * BODY_RADIUS
 	Game.sparks(wave.global_position, Color("c9a27a"), 50, 9.0)
+	Game.puff(wave.global_position, Game.STONE, 30, 2.6)
 	Sound.play("thump", global_position)
 	Sound.play("stones", global_position)
 	player.camera_rig.shake(0.6)

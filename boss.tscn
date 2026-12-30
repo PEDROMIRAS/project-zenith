@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://boss.gd" id="1"]
 [ext_resource type="PackedScene" path="res://models/beast.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://spores.tscn" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 1.2
@@ -16,3 +17,9 @@ shape = SubResource("shape")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1.95, 0, 0, 0)
+
+[node name="Spores" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+amount = 50
+emission_sphere_radius = 1.2
+scale_amount_max = 2.0

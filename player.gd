@@ -17,6 +17,13 @@ const COMBO_WINDOW := 0.45
 const DODGE_SPEED := 11.0
 const DODGE_TIME := 0.42
 const DODGE_COOLDOWN := 0.7
+# Metres per second upwards, and how much heavier than normal the player is: 1.2 m high, without floating.
+const JUMP_SPEED := 6.2
+const WEIGHT := 1.6
+# In the air one hardly changes course.
+const AIR_ACCELERATION := 14.0
+# The jump forgives this long after leaving the ground and before touching it.
+const JUMP_GRACE := 0.13
 const MERCY_TIME := 0.8
 const STAGGER_TIME := 0.32
 const DRINK_TIME := 0.6
@@ -37,6 +44,9 @@ var flasks := 2
 var facing := Vector3.FORWARD
 var dodge := 0.0
 var dodge_cooldown := 0.0
+# Time since the feet left the ground, and what is left of the last press of the jump.
+var aloft := 0.0
+var leap := 0.0
 var mercy := 0.0
 var stagger := 0.0
 var drink := 0.0
@@ -91,7 +101,13 @@ func on_back() -> Transform3D:
 
 
 func _physics_process(delta: float) -> void:
-	velocity += get_gravity() * delta
+	velocity += get_gravity() * WEIGHT * delta
+	if not is_on_floor():
+		aloft += delta
+	else:
+		if aloft > 0.3:
+			_land()
+		aloft = 0.0
 	if health <= 0:
 		_slide(Vector3.ZERO, delta)
 		return
@@ -99,6 +115,7 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input.x, 0, input.y).rotated(Vector3.UP, camera_rig.rotation.y)
 	dodge -= delta
 	dodge_cooldown -= delta
+	leap -= delta
 	mercy -= delta
 	stagger -= delta
 	armed -= delta
@@ -115,8 +132,12 @@ func _physics_process(delta: float) -> void:
 	if get_tree().get_nodes_in_group("enemies").any(func(e): return e.global_position.distance_to(global_position) < DANGER):
 		armed = maxf(armed, 1.0)
 
+	if Input.is_action_just_pressed("jump"):
+		leap = JUMP_GRACE
 	if dodge <= 0.0 and stagger <= 0.0:
-		if Input.is_action_just_pressed("dodge") and dodge_cooldown <= 0.0:
+		if leap > 0.0 and aloft < JUMP_GRACE:
+			_jump(direction)
+		elif Input.is_action_just_pressed("dodge") and dodge_cooldown <= 0.0 and aloft < JUMP_GRACE:
 			_roll(direction)
 		elif not swing.is_empty():
 			_swing(direction, delta)
@@ -144,7 +165,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _slide(motion: Vector3, delta: float) -> void:
-	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(motion, ACCELERATION * (3.0 if dodge > 0.0 else 1.0) * delta)
+	var grip := ACCELERATION * 3.0 if dodge > 0.0 else ACCELERATION if aloft < JUMP_GRACE else AIR_ACCELERATION
+	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(motion, grip * delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
 	move_and_slide()
@@ -215,7 +237,25 @@ func _touching() -> bool:
 	return get_tree().get_nodes_in_group("enemies").any(func(e): return _flat(e.global_position - global_position).length() < e.BODY_RADIUS + 0.75)
 
 
-# --- roll, flask and wounds
+# --- jump, roll, flask and wounds
+
+func _jump(direction: Vector3) -> void:
+	if direction != Vector3.ZERO:
+		facing = direction.normalized()
+	_raise(6, 0.5)
+	velocity.y = JUMP_SPEED
+	leap = 0.0
+	aloft = JUMP_GRACE
+	swing = {}
+	model.act("jump", 1.6)
+	Sound.play("swing", global_position, 0.7)
+
+
+func _land() -> void:
+	Sound.play("step_" + _ground())
+	_raise(8, 0.6)
+	if swing.is_empty() and dodge <= 0.0 and stagger <= 0.0 and health > 0:
+		model.act("jump_end", 1.4)
 
 func _roll(direction: Vector3) -> void:
 	if direction != Vector3.ZERO:
@@ -227,6 +267,7 @@ func _roll(direction: Vector3) -> void:
 	model.face(facing)
 	model.act("roll", 0.95 / DODGE_TIME, 0.08)
 	Sound.play("roll")
+	_raise(10, 0.8)
 
 
 # The flask or something from the bag. It takes a moment without stopping the legs, and a blow or a roll interrupts it.
@@ -314,6 +355,10 @@ func _animate(delta: float) -> void:
 		model.use(null, delta)
 	if dodge > 0.0 or stagger > 0.0 or not swing.is_empty():
 		return
+	if aloft >= JUMP_GRACE:
+		if model.animation.assigned_animation != "jump" or not model.animation.is_playing():
+			model.loop("air")
+		return
 	var pace := Vector2(velocity.x, velocity.z).length()
 	if pace > 0.4:
 		var running := pace > 3.4
@@ -322,8 +367,21 @@ func _animate(delta: float) -> void:
 		if walked > STRIDE * (1.0 if running else 0.4) and is_on_floor():
 			walked = 0.0
 			Sound.play("step_" + _ground())
+			_raise(3 if running else 2, 0.45 if running else 0.25)
 	elif not model.animation.is_playing() or not model.animation.assigned_animation.ends_with("_end"):
 		model.loop("guard" if armed > 0.0 else "idle", 1.0, 0.25)
+
+
+func in_water() -> bool:
+	return global_position.y < Game.WATER and global_position.y > Game.UNDERGROUND and Vector2(global_position.x, global_position.z).distance_to(Game.LAKE) < Game.LAKE_RADIUS
+
+
+# Dust under the feet, or drops in the lake; the boards of the inn are clean.
+func _raise(amount: int, size: float) -> void:
+	if in_water():
+		Game.sparks(Vector3(global_position.x, Game.WATER, global_position.z), Color(0.4, 0.5, 0.55), amount * 8, 3.5, 0.3)
+	elif is_on_floor() and _ground() != "wood":
+		Game.puff(global_position - facing * 0.2, Game.EARTH if _ground() == "earth" else Game.STONE, amount, size)
 
 
 # What is under the feet: boards in the tavern, earth on the terrain and stone on anything built.

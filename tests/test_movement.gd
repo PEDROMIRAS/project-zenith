@@ -33,6 +33,34 @@ func _initialize() -> void:
 	var single_roll: bool = player.dodge <= 0.0
 	Input.action_release("dodge")
 
+	# The jump leaves the ground, cannot be repeated in the air and ends on the feet.
+	await _frames(30)
+	var level := player.position.y
+	var top := level
+	Input.action_press("jump")
+	await _frames(2)
+	Input.action_release("jump")
+	for i in 80:
+		await physics_frame
+		if i == 20:
+			Input.action_press("jump")
+		elif i == 22:
+			Input.action_release("jump")
+		top = maxf(top, player.position.y)
+	var jumped: bool = top - level > 1.0 and top - level < 1.4 and player.is_on_floor() and absf(player.position.y - level) < 0.1
+
+	# The wheel brings the camera closer and never goes past the player.
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	var far: float = rig.spring_length
+	for i in 20:
+		Input.parse_input_event(wheel.duplicate())
+		await physics_frame
+	await _frames(60)
+	var zooms: bool = far > 6.0 and absf(rig.spring_length - rig.NEAREST) < 0.1
+	rig.reach = far
+
 	# Walking follows the camera: after a quarter turn, forward is west.
 	start = player.position
 	rig.rotation.y = PI / 2
@@ -83,7 +111,7 @@ func _initialize() -> void:
 	var results := {
 		untouchable = untouchable, rolling = rolling, rolled = rolled, vulnerable_after = vulnerable_after,
 		single_roll = single_roll, follows_view = follows_view, faces_way = faces_way, turns = turns,
-		mouse_turns = mouse_turns, pointer_freed = pointer_freed, above_ground = above_ground,
+		jumped = jumped, zooms = zooms, mouse_turns = mouse_turns, pointer_freed = pointer_freed, above_ground = above_ground,
 	}
 	print(results)
 	quit(1 if false in results.values() else 0)

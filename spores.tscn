@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://motes.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="look"]
+shader = ExtResource("1")
+shader_parameter/own_light = 3.0
+shader_parameter/caught = 0.0
+
+[sub_resource type="QuadMesh" id="mesh"]
+material = SubResource("look")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.62, 0.3, 1, 0, 0.62, 0.3, 1, 1, 0.35, 0.1, 0.8, 0)
+
+[node name="Spores" type="CPUParticles3D"]
+cast_shadow = 0
+amount = 30
+lifetime = 2.2
+preprocess = 2.0
+mesh = SubResource("mesh")
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, 0.15, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+scale_amount_min = 0.4
+color_ramp = SubResource("fade")

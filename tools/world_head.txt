@@ -88,6 +88,17 @@ shader_parameter/ripples = SubResource("ripples")
 material = SubResource("water_material")
 size = Vector2(70, 70)
 
+[sub_resource type="ShaderMaterial" id="midge_look"]
+shader = ExtResource("motes")
+shader_parameter/caught = 0.6
+
+[sub_resource type="QuadMesh" id="midge"]
+material = SubResource("midge_look")
+size = Vector2(0.03, 0.03)
+
+[sub_resource type="BoxShape3D" id="barrier"]
+size = Vector3(150, 12, 0.6)
+
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -145,3 +156,32 @@ far = 400.0
 [node name="Watch" type="VisibleOnScreenNotifier3D" parent="Lake"]
 layers = 2
 aabb = AABB(-27, -0.2, -27, 54, 0.4, 54)
+
+[node name="Air" parent="." instance=ExtResource("air")]
+
+[node name="Midges" type="CPUParticles3D" parent="Lake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+layers = 2
+cast_shadow = 0
+amount = 110
+lifetime = 6.0
+preprocess = 6.0
+mesh = SubResource("midge")
+emission_shape = 3
+emission_box_extents = Vector3(20, 0.6, 20)
+direction = Vector3(1, 0, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+tangential_accel_min = -1.5
+tangential_accel_max = 1.5
+radial_accel_min = -0.5
+radial_accel_max = 0.5
+
+; The southern wall is low enough to jump over it, and there is no valley behind.
+[node name="Barrier" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 40)
+
+[node name="Shape" type="CollisionShape3D" parent="Barrier"]
+shape = SubResource("barrier")

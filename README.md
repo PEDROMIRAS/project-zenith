@@ -13,8 +13,10 @@ RPG de acción en 3D hecho con Godot 4.8.
 |---|---|
 | WASD o flechas | Moverse |
 | Ratón, Q y R | Girar la cámara |
+| Rueda del ratón | Acercar o alejar la cámara |
 | Clic izquierdo o J | Atacar; mantén o repite para encadenar tres golpes |
-| Espacio o Mayús | Rodar: mientras ruedas no te pueden herir |
+| Espacio | Saltar |
+| Mayús | Rodar: mientras ruedas no te pueden herir |
 | F | Beber del frasco |
 | 1 a 4 | Usar manzana, guiso, aceite o ámbar sin abrir el inventario |
 | I o Tab | Inventario |

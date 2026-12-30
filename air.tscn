@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://air.gd" id="1"]
+[ext_resource type="Shader" path="res://motes.gdshader" id="2"]
+[ext_resource type="Shader" path="res://falling.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="dust_look"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="spore_look"]
+shader = ExtResource("2")
+shader_parameter/own_light = 2.5
+shader_parameter/caught = 0.0
+
+[sub_resource type="ShaderMaterial" id="leaf_look"]
+shader = ExtResource("3")
+
+[sub_resource type="QuadMesh" id="speck"]
+material = SubResource("dust_look")
+size = Vector2(0.034, 0.034)
+
+[sub_resource type="QuadMesh" id="spore"]
+material = SubResource("spore_look")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="QuadMesh" id="leaf"]
+material = SubResource("leaf_look")
+size = Vector2(0.12, 0.18)
+
+[sub_resource type="Gradient" id="life"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="fade"]
+gradient = SubResource("life")
+
+[sub_resource type="Gradient" id="autumn"]
+colors = PackedColorArray(0.75, 0.3, 0.06, 1, 0.9, 0.72, 0.2, 1)
+
+[sub_resource type="GradientTexture1D" id="autumn_colours"]
+gradient = SubResource("autumn")
+
+[sub_resource type="ParticleProcessMaterial" id="dust_way"]
+emission_shape = 3
+emission_box_extents = Vector3(12, 4, 12)
+direction = Vector3(1, 0.2, 0.6)
+spread = 60.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.01, 0)
+scale_min = 0.5
+scale_max = 1.3
+color = Color(1, 0.93, 0.8, 1)
+color_ramp = SubResource("fade")
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06
+
+[sub_resource type="ParticleProcessMaterial" id="leaf_way"]
+emission_shape_offset = Vector3(0, 5, 0)
+emission_shape = 3
+emission_box_extents = Vector3(15, 2.5, 15)
+direction = Vector3(0.8, -0.5, 0.5)
+spread = 30.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+gravity = Vector3(0.03, -0.1, 0.02)
+scale_min = 0.6
+scale_max = 1.2
+color_initial_ramp = SubResource("autumn_colours")
+turbulence_enabled = true
+turbulence_noise_strength = 1.2
+turbulence_noise_scale = 4.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.1
+
+[sub_resource type="ParticleProcessMaterial" id="spore_way"]
+emission_shape_offset = Vector3(0, -1, 0)
+emission_shape = 3
+emission_box_extents = Vector3(15, 3, 15)
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.45
+gravity = Vector3(0, 0.02, 0)
+scale_min = 0.4
+scale_max = 1.2
+color_ramp = SubResource("fade")
+turbulence_enabled = true
+turbulence_noise_strength = 0.8
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.09
+
+[node name="Air" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+layers = 2
+cast_shadow = 0
+amount = 1800
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-16, -8, -16, 32, 16, 32)
+process_material = SubResource("dust_way")
+draw_pass_1 = SubResource("speck")
+
+[node name="Leaves" type="GPUParticles3D" parent="."]
+layers = 2
+cast_shadow = 0
+amount = 320
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-22, -12, -22, 44, 24, 44)
+process_material = SubResource("leaf_way")
+draw_pass_1 = SubResource("leaf")
+
+[node name="Spores" type="GPUParticles3D" parent="."]
+layers = 2
+cast_shadow = 0
+amount = 420
+lifetime = 8.0
+preprocess = 8.0
+visibility_aabb = AABB(-19, -8, -19, 38, 20, 38)
+process_material = SubResource("spore_way")
+draw_pass_1 = SubResource("spore")

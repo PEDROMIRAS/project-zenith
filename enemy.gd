@@ -107,6 +107,7 @@ func _die() -> void:
 	$CollisionShape3D.set_deferred("disabled", true)
 	axis_lock_linear_y = true
 	$Bar.hide()
+	$Spores.emitting = false
 	model.glow(Color.TRANSPARENT)
 	model.act("death", 1.5)
 	Sound.play("die", global_position)
@@ -123,5 +124,6 @@ func _die() -> void:
 		thing.global_position = global_position
 	# The earth takes it back.
 	var tween := create_tween()
-	tween.tween_property(model, "position:y", -0.7, 1.6).set_delay(2.2)
+	tween.tween_callback(func() -> void: Game.puff(global_position, Game.EARTH, 14, 1.3)).set_delay(2.2)
+	tween.tween_property(model, "position:y", -0.7, 1.6)
 	tween.tween_callback(queue_free)

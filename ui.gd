@@ -693,7 +693,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio o Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)

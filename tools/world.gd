@@ -158,7 +158,7 @@ func _initialize() -> void:
 	var head := "[gd_scene format=3]\n\n"
 	for n in used:
 		head += "[ext_resource type=\"PackedScene\" path=\"%s\" id=\"%s\"]\n" % [used[n], n]
-	head += "[ext_resource type=\"Terrain3DAssets\" path=\"res://terrain/assets.tres\" id=\"assets\"]\n[ext_resource type=\"Texture2D\" path=\"res://assets/sky.hdr\" id=\"sky\"]\n[ext_resource type=\"Shader\" path=\"res://water.gdshader\" id=\"water\"]\n[ext_resource type=\"Script\" path=\"res://lake.gd\" id=\"lake\"]\n[ext_resource type=\"Script\" path=\"res://grading.gd\" id=\"grading\"]\n\n"
+	head += "[ext_resource type=\"Terrain3DAssets\" path=\"res://terrain/assets.tres\" id=\"assets\"]\n[ext_resource type=\"Texture2D\" path=\"res://assets/sky.hdr\" id=\"sky\"]\n[ext_resource type=\"Shader\" path=\"res://water.gdshader\" id=\"water\"]\n[ext_resource type=\"Script\" path=\"res://lake.gd\" id=\"lake\"]\n[ext_resource type=\"Script\" path=\"res://grading.gd\" id=\"grading\"]\n[ext_resource type=\"PackedScene\" path=\"res://air.tscn\" id=\"air\"]\n[ext_resource type=\"Shader\" path=\"res://motes.gdshader\" id=\"motes\"]\n\n"
 	var f := FileAccess.open("res://main.tscn", FileAccess.WRITE)
 	f.store_string(head + FileAccess.get_file_as_string("res://tools/world_head.txt") + out)
 	f.close()
@@ -171,6 +171,13 @@ func put(n: String, res: String, x: float, z: float, yaw := 0.0, s := 1.0, sink 
 	counts[n] = counts.get(n, 0) + 1
 	taken.append(Vector3(x, clear, z))
 	var b := Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * s)
+	var steep := slope(x, z)
+	if n in ["Rock", "Stump"]:
+		# They lie on the slope.
+		b = Basis(Quaternion(Vector3.UP, Vector3(-steep.x, 1, -steep.y).normalized())) * b
+	elif n in ["Oak", "Pine", "Young"]:
+		# Trunks are straight: deeper, so that the lower side is not in the air.
+		sink += steep.length() * 0.45 * s
 	var y: float = data.get_height(Vector3(x, 0, z)) - sink + above
 	var v := [b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, x, y, z]
 	var name := n if n in ["Player", "NPC", "LightTree", "Boss", "Well", "Tavern", "Forge"] or n.begins_with("Villager") else n + str(counts[n])
@@ -267,6 +274,7 @@ func house(n: String, res: String, x: float, z: float, yaw: float) -> void:
 func village() -> void:
 	put("FirePit", "props/fire_pit", -3.4, -7.4, 20, 1, 0, 2)
 	put("Fire", "fire", -3.4, -7.4, 0, 1, 0, 0, "", 0.25)
+	put("Embers", "embers", 18.6, 4.5, 0, 1, 0, 0, "", 1.0)
 	for c in [
 		["forge", 17.5, 4.5, -90], ["anvil", 14.2, 5.4, -60], ["workbench", 15.0, 1.0, 180], ["weapons", 12.6, 8.0, 200], ["bucket", 13.6, 6.5, 0], ["dummy", 11.8, 11.5, 215],
 		["stall", -15.6, -2.0, 90], ["cauldron", -14.4, -5.0, 30], ["shelf", -15.55, -2.0, 90], ["cabinet", -16.8, -4.2, 90], ["bag", -15.8, 0.2, 40],
@@ -352,7 +360,10 @@ func scatter(t: Node3D) -> void:
 		var slope := absf(data.get_height(p + Vector3.RIGHT) - data.get_height(p)) + absf(data.get_height(p + Vector3.BACK) - data.get_height(p))
 		if slope > 1.1:
 			continue
-		add_to(lists[3 + [0, 0, 1, 1, 2][rng.randi() % 5]], x, z, rng.randf_range(0.8, 1.4))
+		# Trees stay straight, and deeper the steeper it is.
+		var kind: int = 3 + [0, 0, 1, 1, 2][rng.randi() % 5]
+		var size := rng.randf_range(0.8, 1.4)
+		lists[kind].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(x, data.get_height(p) - slope * 0.45 * size, z)))
 	# Stones washed up along the shore, and loose ones on the paths and among the ruins. With dice of their own, not to move the rest.
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 41
@@ -367,7 +378,7 @@ func scatter(t: Node3D) -> void:
 			chance = maxf(chance, 1.0 - smoothstep(0.15, 0.6, absf(ground + 0.65)))
 		if dice.randf() < chance:
 			var s := dice.randf_range(0.5, 1.3)
-			lists[11].append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, ground, z)))
+			lists[11].append(rooted(x, z, dice.randf() * TAU, s))
 	for id in lists.size():
 		var typed: Array[Transform3D] = []
 		typed.assign(lists[id])
@@ -391,7 +402,23 @@ func indoors(x: float, z: float) -> bool:
 		var at := Vector2(x - h[2], z - h[3]).rotated(deg_to_rad(h[4]))
 		return absf(at.x) < (4.3 if h[1] == "low" else 3.3) and absf(at.y) < 3.3)
 func add_to(list: Array, x: float, z: float, s: float) -> void:
-	list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, data.get_height(Vector3(x, 0, z)), z)))
+	list.append(rooted(x, z, rng.randf() * TAU, s))
+
+# Metres that the ground rises for each one to the east and to the south.
+func slope(x: float, z: float) -> Vector2:
+	return Vector2(data.get_height(Vector3(x + 0.5, 0, z)) - data.get_height(Vector3(x - 0.5, 0, z)), data.get_height(Vector3(x, 0, z + 0.5)) - data.get_height(Vector3(x, 0, z - 0.5)))
+
+# A plant whose foot follows the slope while it still grows upwards.
+func rooted(x: float, z: float, turn: float, s: float) -> Transform3D:
+	var steep := slope(x, z)
+	var lean := Basis(Vector3(1, steep.x, 0), Vector3.UP, Vector3(0, steep.y, 1))
+	var ground: float = data.get_height(Vector3(x, 0, z))
+	# Where the slope breaks, as deep as it takes for no side to be in the air.
+	var gap := 0.0
+	for side: Vector2 in [Vector2(0.35, 0), Vector2(-0.35, 0), Vector2(0, 0.35), Vector2(0, -0.35)]:
+		side *= s
+		gap = maxf(gap, ground + side.dot(steep) - data.get_height(Vector3(x + side.x, 0, z + side.y)))
+	return Transform3D(lean * Basis(Vector3.UP, turn).scaled(Vector3.ONE * s), Vector3(x, ground - minf(gap, 0.6), z))
 
 # Flood fill over walkable slopes: the valley must be sealed.
 func reach_check() -> void:

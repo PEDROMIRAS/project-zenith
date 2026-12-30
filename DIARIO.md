@@ -105,6 +105,18 @@ Hecho el 30 de diciembre de 2026. Quien dirige el juego preguntó por un motor m
 - **Queda poco margen** en el prado y el bosque: lo próximo que se añada allí tiene que salir barato.
 - Cada zona se retoca en las listas del principio de `grading.gd`, sin regenerar nada.
 
+### Partículas, salto, zoom y laderas
+
+Hecho el 30 de diciembre de 2026, tras probarlo quien dirige el juego: «faltan partículas en todo, que pueda acercar o alejar la vista con la ruleta, los arbustos de las pendientes no están pegados al suelo» y «también se debe poder saltar con el espacio». Capturas en `project-zenith-recursos/despues` (`aire_*.jpg`, `salto.jpg`).
+
+- **Aire** (`air.tscn` y `air.gd`, sigue a la cámara): polvo que brilla donde da la luz, hojas secas que caen en el bosque y esporas junto al árbol, moradas o doradas cuando ya está curado. Mosquitos sobre el lago. Cuesta unos 0,1 ms.
+- **De las cosas:** pavesas en los fuegos y la fragua, chispas al martillear, esporas en las criaturas y el jefe (se apagan al morir), y polvo al correr, rodar, saltar, caer y con los golpes del jefe. En el lago, gotas.
+- **Salto:** Espacio; rodar queda solo en **Mayús**. Sube 1,2 m, perdona 0,13 s al salir de un borde o antes de caer, y no se puede rodar en el aire. La onda del jefe pasa por debajo de quien salta.
+- **Nadie sale del valle saltando:** el muro del sur mide 1,25 m y lleva encima una barrera invisible. Comprobado con un personaje que salta contra los bordes en 42 sitios, 25 s en cada uno (`climb.gd`).
+- **Zoom:** la rueda, de 2,2 a 9,5 m. Se recuerda al descansar, no al cerrar el juego.
+- **Laderas:** la base de cada planta sigue la pendiente aunque crezca recta, y se hunde en los filos; rocas y tocones se tumban con el terreno y los troncos entran más. Los guijarros son más planos y del color de la tierra. Lo comprueba `test_world.gd`.
+- **Coste** a 2560x1440, como en la tabla anterior (media / 99 %, en ms): aldea 11,2 / 13,8; prado 12,2 / 15,8; bosque 11,6 / 15,9; templo 7,3 / 9,1. De 2.795 imágenes, siete pasaron de 16,6 (la peor, 27,6).
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -176,7 +188,8 @@ Reglas que valen para todo lo que se haga:
 | `fe98e4e` | El bosque nuevo: árboles, hierba y plantas escaneados; mapa redibujado |
 | `c42e553` | Segunda vuelta del bosque: ramas completas, más plantas, sin apariciones de golpe |
 | `28ac140` | Luz y niebla: aire limpio, bruma en el bosque y el lago, sombras sin puntos |
-| El siguiente a `28ac140` | Reflejo del lago, color por zonas, velas, vetas, bruma del templo, guijarros y sombras de contacto |
+| `479437c` | Reflejo del lago, color por zonas, velas, vetas, bruma del templo, guijarros y sombras de contacto |
+| El siguiente a `479437c` | Partículas en el aire y en las acciones, salto, zoom con la rueda y plantas pegadas a las laderas |
 
 ## Cómo se trabaja
 

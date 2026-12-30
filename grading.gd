@@ -37,8 +37,13 @@ func _process(_delta: float) -> void:
 static func look_at_place(place: Vector3, near: float, gloom: float) -> Array:
 	if place.y < Game.UNDERGROUND:
 		return INDOORS
-	var look := blend(VALLEY, FOREST, smoothstep(-100.0, -130.0, place.z))
+	var look := blend(VALLEY, FOREST, forest(place))
 	return blend(look, blend(HEALED, WITHERED, gloom / maxf(near, 0.001)), near)
+
+
+# How deep in the forest a place is. It ends at the temple, which has a look of its own.
+static func forest(place: Vector3) -> float:
+	return smoothstep(-100.0, -130.0, place.z)
 
 
 static func blend(from: Array, to: Array, share: float) -> Array:

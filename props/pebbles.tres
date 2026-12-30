@@ -1,8 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://pebbles.gdshader" id="1_a4sne"]
-[ext_resource type="Texture2D" path="res://terrain/textures/rock.webp" id="2_aticv"]
-[ext_resource type="Texture2D" path="res://terrain/textures/rock_normal.webp" id="3_gdy42"]
+[ext_resource type="Texture2D" path="res://terrain/textures/dirt.webp" id="2_aticv"]
+[ext_resource type="Texture2D" path="res://terrain/textures/dirt_normal.webp" id="3_gdy42"]
 
 [resource]
 render_priority = 0

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://motes.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="look"]
+shader = ExtResource("1")
+shader_parameter/own_light = 5.0
+shader_parameter/caught = 0.0
+
+[sub_resource type="QuadMesh" id="mesh"]
+material = SubResource("look")
+size = Vector2(0.055, 0.055)
+
+[sub_resource type="Gradient" id="cool"]
+offsets = PackedFloat32Array(0, 0.1, 0.6, 1)
+colors = PackedColorArray(1, 0.7, 0.3, 0, 1, 0.62, 0.22, 1, 1, 0.3, 0.06, 1, 0.5, 0.06, 0.02, 0)
+
+[node name="Embers" type="CPUParticles3D"]
+cast_shadow = 0
+amount = 34
+lifetime = 1.9
+preprocess = 2.0
+lifetime_randomness = 0.6
+mesh = SubResource("mesh")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0.1, 1, 0.05)
+spread = 16.0
+gravity = Vector3(0.25, 0.5, 0.1)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.5
+tangential_accel_min = -1.2
+tangential_accel_max = 1.2
+scale_amount_min = 0.4
+color_ramp = SubResource("cool")

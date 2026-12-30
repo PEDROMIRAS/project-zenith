@@ -10,6 +10,13 @@ const REST_PLACE := Vector3(-2.6, 0.1, -4.6)
 # By the bed of the inn, whose rooms are below the valley (see INSIDE in tools/world.gd).
 const BED_PLACE := Vector3(12.8, -59.9, -15.6)
 const UNDERGROUND := -30.0
+# The surface of the lake, and how far from its middle there is water (LAKE in tools/world.gd).
+const WATER := -0.7
+const LAKE := Vector2(-34, -78)
+const LAKE_RADIUS := 30.0
+# What rises from each kind of ground.
+const EARTH := Color(0.5, 0.4, 0.28)
+const STONE := Color(0.55, 0.52, 0.48)
 # What each level costs; whoever sells it is written in villager.gd and npc.gd.
 const UPGRADES := {
 	life = { title = "Vigor", effect = "Más vida máxima", costs = [60, 120, 200] },
@@ -272,11 +279,28 @@ func hit_stop(seconds: float) -> void:
 		Engine.time_scale = 1.0
 
 
+# Dust that rises from the ground.
+func puff(place: Vector3, color: Color, amount := 6, size := 0.6) -> void:
+	var cloud: CPUParticles3D = preload("res://puff.tscn").instantiate()
+	cloud.amount = amount
+	cloud.color = color
+	cloud.scale_amount_min = size * 0.6
+	cloud.scale_amount_max = size
+	cloud.emission_sphere_radius = size * 0.4
+	cloud.initial_velocity_max = 0.6 + size
+	get_tree().current_scene.add_child(cloud)
+	cloud.global_position = place + Vector3.UP * 0.1
+	cloud.finished.connect(cloud.queue_free)
+	cloud.restart()
+
+
 # Splinters of light flying from a blow.
-func sparks(place: Vector3, color: Color, amount := 18, speed := 6.0) -> void:
+func sparks(place: Vector3, color: Color, amount := 18, speed := 6.0, size := 1.0) -> void:
 	var burst: CPUParticles3D = preload("res://sparks.tscn").instantiate()
 	burst.amount = amount
 	burst.color = color
+	burst.scale_amount_min = size * 0.5
+	burst.scale_amount_max = size
 	burst.initial_velocity_max = speed
 	burst.initial_velocity_min = speed * 0.3
 	get_tree().current_scene.add_child(burst)

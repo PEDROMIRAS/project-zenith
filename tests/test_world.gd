@@ -10,6 +10,7 @@ const DIRECTIONS := {
 	move_left = Vector2.LEFT, move_right = Vector2.RIGHT, move_forward = Vector2.UP, move_back = Vector2.DOWN,
 }
 const SOUTH_WALL := 40
+const JUMP := 1.3
 
 var player: CharacterBody3D
 
@@ -60,11 +61,13 @@ func _initialize() -> void:
 			welcoming = false
 			print(home.name, " ends at height ", floor_height)
 
-	# The southern wall must hold.
+	# The southern wall must hold, also for someone who jumps.
 	player.position = Vector3(12, 1, 34)
 	Input.action_press("move_back")
-	for i in 180:
+	for i in 240:
+		Input.action_press("jump") if i % 10 == 0 else Input.action_release("jump")
 		await physics_frame
+	Input.action_release("jump")
 	_release()
 	var walled := player.position.z < SOUTH_WALL
 
@@ -76,8 +79,33 @@ func _initialize() -> void:
 	var branched: bool = kinds.values().all(_has_branches)
 	var gradual := _grows_gradually(main.get_node("Terrain3D").assets)
 
-	print({ reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
-	quit(0 if reached and enclosed and walled and welcoming and whole and branched and gradual else 1)
+	var rooted := _rooted(main.get_node("Terrain3D").data)
+
+	print({ rooted = rooted, reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
+	quit(0 if rooted and reached and enclosed and walled and welcoming and whole and branched and gradual else 1)
+
+
+# The foot of every plant follows the ground, also on the slopes: away from its middle it does not hang either.
+func _rooted(data: Object) -> bool:
+	var worst := 0.0
+	var count := 0
+	for location: Vector2i in data.get_region_locations():
+		var corner: Vector3 = Vector3(location.x, 0, location.y) * data.get_region(location).region_size
+		var instances: Dictionary = data.get_region(location).instances
+		for id: int in instances:
+			# The trees of the slopes stay straight.
+			if id in [3, 4, 5]:
+				continue
+			for cell: Vector2i in instances[id]:
+				var sown: Array = instances[id][cell][0]
+				for i in range(0, sown.size(), 23):
+					var plant: Transform3D = sown[i]
+					for side: Vector3 in [Vector3(0.3, 0, 0), Vector3(-0.3, 0, 0), Vector3(0, 0, 0.3), Vector3(0, 0, -0.3)]:
+						var foot: Vector3 = corner + plant * side
+						count += 1
+						worst += 1.0 if foot.y - data.get_height(foot) > 0.12 else 0.0
+	print("%d feet, %.2f %% in the air" % [count, 100.0 * worst / maxi(count, 1)])
+	return count > 1000 and worst < count * 0.01
 
 
 # Leaves do not float: there is wood by them, near and at middle distance.
@@ -190,7 +218,7 @@ func _way(data: Object, door: Vector3) -> Array:
 	return way
 
 
-# Flood fill over every slope the player can climb (45 degrees).
+# Flood fill over every slope the player can climb (45 degrees), and over every place to stand that a jump reaches.
 func _is_enclosed(data: Object) -> bool:
 	var start := Vector2i(0, 14)
 	var seen := { start: true }
@@ -206,6 +234,12 @@ func _is_enclosed(data: Object) -> bool:
 			if next.y < SOUTH_WALL and not seen.has(next) and data.get_height(Vector3(next.x, 0, next.y)) - height <= 1.0:
 				seen[next] = true
 				queue.append(next)
+		for dx in range(-4, 5):
+			for dy in range(-4, 5):
+				var next := cell + Vector2i(dx, dy)
+				if next.y < SOUTH_WALL and not seen.has(next) and data.get_height(Vector3(next.x, 0, next.y)) - height <= JUMP and data.get_normal(Vector3(next.x, 0, next.y)).y > 0.7:
+					seen[next] = true
+					queue.append(next)
 	return true
 
 

@@ -6,7 +6,7 @@ var people := OS.get_environment("PEOPLE") + "/"
 var rng := RandomNumberGenerator.new()
 
 const CLIPS := {
-	1: { Idle_Loop = "idle", Walk_Loop = "walk", Jog_Fwd_Loop = "jog", Sprint_Loop = "sprint", Roll = "roll", Hit_Chest = "hit", Hit_Head = "hit_head", Death01 = "death",
+	1: { Idle_Loop = "idle", Walk_Loop = "walk", Jog_Fwd_Loop = "jog", Sprint_Loop = "sprint", Roll = "roll", Jump_Start = "jump", Jump_Loop = "air", Jump_Land = "jump_end", Hit_Chest = "hit", Hit_Head = "hit_head", Death01 = "death",
 		Idle_Talking_Loop = "talk", Interact = "interact", Sitting_Idle_Loop = "sit", Sitting_Talking_Loop = "sit_talk", Sword_Idle = "guard", Sword_Attack = "slash", Punch_Cross = "punch",
 		Spell_Simple_Idle_Loop = "cast", Fixing_Kneeling = "kneel", Walk_Formal_Loop = "stroll", Idle_Torch_Loop = "hold" },
 	2: { Sword_Regular_A = "swing_a", Sword_Regular_A_Rec = "swing_a_end", Sword_Regular_B = "swing_b", Sword_Regular_B_Rec = "swing_b_end", Sword_Regular_C = "swing_c", Sword_Heavy_Combo = "heavy",

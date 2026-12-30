@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://props/tavern.tscn" id="tavern"]
 [ext_resource type="PackedScene" path="res://props/fire_pit.tscn" id="props/fire_pit"]
 [ext_resource type="PackedScene" path="res://fire.tscn" id="fire"]
+[ext_resource type="PackedScene" path="res://embers.tscn" id="embers"]
 [ext_resource type="PackedScene" path="res://props/forge.tscn" id="props/forge"]
 [ext_resource type="PackedScene" path="res://props/anvil.tscn" id="props/anvil"]
 [ext_resource type="PackedScene" path="res://props/workbench.tscn" id="props/workbench"]
@@ -77,6 +78,8 @@
 [ext_resource type="Shader" path="res://water.gdshader" id="water"]
 [ext_resource type="Script" path="res://lake.gd" id="lake"]
 [ext_resource type="Script" path="res://grading.gd" id="grading"]
+[ext_resource type="PackedScene" path="res://air.tscn" id="air"]
+[ext_resource type="Shader" path="res://motes.gdshader" id="motes"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("sky")
@@ -168,6 +171,17 @@ shader_parameter/ripples = SubResource("ripples")
 material = SubResource("water_material")
 size = Vector2(70, 70)
 
+[sub_resource type="ShaderMaterial" id="midge_look"]
+shader = ExtResource("motes")
+shader_parameter/caught = 0.6
+
+[sub_resource type="QuadMesh" id="midge"]
+material = SubResource("midge_look")
+size = Vector2(0.03, 0.03)
+
+[sub_resource type="BoxShape3D" id="barrier"]
+size = Vector3(150, 12, 0.6)
+
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -225,6 +239,35 @@ far = 400.0
 [node name="Watch" type="VisibleOnScreenNotifier3D" parent="Lake"]
 layers = 2
 aabb = AABB(-27, -0.2, -27, 54, 0.4, 54)
+
+[node name="Air" parent="." instance=ExtResource("air")]
+
+[node name="Midges" type="CPUParticles3D" parent="Lake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+layers = 2
+cast_shadow = 0
+amount = 110
+lifetime = 6.0
+preprocess = 6.0
+mesh = SubResource("midge")
+emission_shape = 3
+emission_box_extents = Vector3(20, 0.6, 20)
+direction = Vector3(1, 0, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+tangential_accel_min = -1.5
+tangential_accel_max = 1.5
+radial_accel_min = -0.5
+radial_accel_max = 0.5
+
+; The southern wall is low enough to jump over it, and there is no valley behind.
+[node name="Barrier" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 40)
+
+[node name="Shape" type="CollisionShape3D" parent="Barrier"]
+shape = SubResource("barrier")
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 14.0)
@@ -336,6 +379,9 @@ transform = Transform3D(0.94, 0.0, 0.342, 0.0, 1.0, 0.0, -0.342, 0.0, 0.94, -3.4
 
 [node name="Fire1" parent="." instance=ExtResource("fire")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.4, 0.25, -7.4)
+
+[node name="Embers1" parent="." instance=ExtResource("embers")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 18.6, 1.0, 4.5)
 
 [node name="Forge" parent="." instance=ExtResource("props/forge")]
 transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 17.5, 0.0, 4.5)
@@ -899,1189 +945,1189 @@ transform = Transform3D(0.856, 0.0, -0.777, 0.0, 1.156, 0.0, 0.777, 0.0, 0.856, 
 transform = Transform3D(-1.144, 0.0, -0.196, 0.0, 1.161, 0.0, 0.196, 0.0, -1.144, 31.107, 10.9, -246.82)
 
 [node name="Pine8" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.653, 0.0, -0.881, 0.0, 1.097, 0.0, 0.881, 0.0, 0.653, -33.348, 10.391, -241.503)
+transform = Transform3D(0.653, 0.0, -0.881, 0.0, 1.097, 0.0, 0.881, 0.0, 0.653, -33.348, 10.279, -241.503)
 
 [node name="Pine9" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.32, 0.0, -0.775, 0.0, 0.838, 0.0, 0.775, 0.0, -0.32, -38.392, 7.688, -235.931)
+transform = Transform3D(-0.32, 0.0, -0.775, 0.0, 0.838, 0.0, 0.775, 0.0, -0.32, -38.392, 7.48, -235.931)
 
 [node name="Rock3" parent="." instance=ExtResource("rock4")]
-transform = Transform3D(-0.366, 0.0, 0.498, 0.0, 0.618, 0.0, -0.498, 0.0, -0.366, -22.778, 7.711, -233.341)
+transform = Transform3D(-0.375, -0.078, 0.485, 0.137, 0.57, 0.197, -0.472, 0.227, -0.329, -22.778, 7.711, -233.341)
 
 [node name="Pine10" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.26, 0.0, 1.153, 0.0, 1.182, 0.0, -1.153, 0.0, -0.26, 11.541, 7.734, -234.651)
+transform = Transform3D(-0.26, 0.0, 1.153, 0.0, 1.182, 0.0, -1.153, 0.0, -0.26, 11.541, 7.529, -234.651)
 
 [node name="Pine11" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(1.008, 0.0, -0.482, 0.0, 1.117, 0.0, 0.482, 0.0, 1.008, -41.379, 3.063, -228.254)
+transform = Transform3D(1.008, 0.0, -0.482, 0.0, 1.117, 0.0, 0.482, 0.0, 1.008, -41.379, 2.783, -228.254)
 
 [node name="Pine12" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.209, 0.0, 0.83, 0.0, 0.856, 0.0, -0.83, 0.0, 0.209, -31.625, 4.543, -229.033)
+transform = Transform3D(0.209, 0.0, 0.83, 0.0, 0.856, 0.0, -0.83, 0.0, 0.209, -31.625, 4.301, -229.033)
 
 [node name="Pine13" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.039, 0.0, -0.967, 0.0, 0.967, 0.0, 0.967, 0.0, -0.039, -21.649, 5.1, -228.168)
+transform = Transform3D(-0.039, 0.0, -0.967, 0.0, 0.967, 0.0, 0.967, 0.0, -0.039, -21.649, 4.807, -228.168)
 
 [node name="Pine14" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.955, 0.0, -0.598, 0.0, 1.127, 0.0, 0.598, 0.0, -0.955, -12.428, 6.005, -229.928)
+transform = Transform3D(-0.955, 0.0, -0.598, 0.0, 1.127, 0.0, 0.598, 0.0, -0.955, -12.428, 5.735, -229.928)
 
 [node name="Stump2" parent="." instance=ExtResource("stump")]
-transform = Transform3D(-0.389, 0.0, -0.921, 0.0, 1.0, 0.0, 0.921, 0.0, -0.389, -1.062, 5.344, -228.762)
+transform = Transform3D(-0.396, 0.048, -0.917, -0.263, 0.951, 0.163, 0.88, 0.306, -0.364, -1.062, 5.344, -228.762)
 
 [node name="Young1" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.387, 0.0, -0.634, 0.0, 0.742, 0.0, 0.634, 0.0, 0.387, 24.412, 3.996, -229.197)
+transform = Transform3D(0.387, 0.0, -0.634, 0.0, 0.742, 0.0, 0.634, 0.0, 0.387, 24.412, 3.807, -229.197)
 
 [node name="Pine15" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.23, 0.0, 0.785, 0.0, 0.818, 0.0, -0.785, 0.0, 0.23, 33.425, 5.748, -231.075)
+transform = Transform3D(0.23, 0.0, 0.785, 0.0, 0.818, 0.0, -0.785, 0.0, 0.23, 33.425, 5.551, -231.075)
 
 [node name="Young2" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.015, 0.0, -0.741, 0.0, 0.741, 0.0, 0.741, 0.0, -0.015, -41.276, 1.356, -224.23)
+transform = Transform3D(-0.015, 0.0, -0.741, 0.0, 0.741, 0.0, 0.741, 0.0, -0.015, -41.276, 1.264, -224.23)
 
 [node name="Oak3" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.064, 0.0, -1.129, 0.0, 1.131, 0.0, 1.129, 0.0, -0.064, -38.614, 1.505, -224.883)
+transform = Transform3D(-0.064, 0.0, -1.129, 0.0, 1.131, 0.0, 1.129, 0.0, -0.064, -38.614, 1.254, -224.883)
 
 [node name="Pine16" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.857, 0.0, -0.218, 0.0, 0.884, 0.0, 0.218, 0.0, -0.857, -32.973, 2.938, -226.308)
+transform = Transform3D(-0.857, 0.0, -0.218, 0.0, 0.884, 0.0, 0.218, 0.0, -0.857, -32.973, 2.755, -226.308)
 
 [node name="Pine17" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(1.002, 0.0, -0.24, 0.0, 1.03, 0.0, 0.24, 0.0, 1.002, -27.407, 2.255, -224.914)
+transform = Transform3D(1.002, 0.0, -0.24, 0.0, 1.03, 0.0, 0.24, 0.0, 1.002, -27.407, 2.051, -224.914)
 
 [node name="Pine18" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.464, 0.0, 0.703, 0.0, 0.843, 0.0, -0.703, 0.0, 0.464, -20.34, 2.101, -223.143)
+transform = Transform3D(0.464, 0.0, 0.703, 0.0, 0.843, 0.0, -0.703, 0.0, 0.464, -20.34, 1.925, -223.143)
 
 [node name="Pine19" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.42, 0.0, 0.717, 0.0, 0.83, 0.0, -0.717, 0.0, 0.42, -13.863, 3.083, -224.684)
+transform = Transform3D(0.42, 0.0, 0.717, 0.0, 0.83, 0.0, -0.717, 0.0, 0.42, -13.863, 2.872, -224.684)
 
 [node name="Young3" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.106, 0.0, -0.663, 0.0, 0.671, 0.0, 0.663, 0.0, 0.106, -7.782, 3.594, -224.623)
+transform = Transform3D(0.106, 0.0, -0.663, 0.0, 0.671, 0.0, 0.663, 0.0, 0.106, -7.782, 3.439, -224.623)
 
 [node name="Pine20" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.9, 0.0, 0.412, 0.0, 0.99, 0.0, -0.412, 0.0, 0.9, -0.034, 3.258, -223.597)
+transform = Transform3D(0.9, 0.0, 0.412, 0.0, 0.99, 0.0, -0.412, 0.0, 0.9, -0.034, 3.04, -223.597)
 
 [node name="Pine21" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.321, 0.0, -0.928, 0.0, 0.982, 0.0, 0.928, 0.0, 0.321, 14.799, 2.79, -225.739)
+transform = Transform3D(0.321, 0.0, -0.928, 0.0, 0.982, 0.0, 0.928, 0.0, 0.321, 14.799, 2.459, -225.739)
 
 [node name="Pine22" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.905, 0.0, -0.045, 0.0, 0.906, 0.0, 0.045, 0.0, -0.905, 16.575, 1.121, -223.026)
+transform = Transform3D(-0.905, 0.0, -0.045, 0.0, 0.906, 0.0, 0.045, 0.0, -0.905, 16.575, 0.847, -223.026)
 
 [node name="Young4" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.321, 0.0, 0.457, 0.0, 0.558, 0.0, -0.457, 0.0, -0.321, 24.487, 1.655, -225.392)
+transform = Transform3D(-0.321, 0.0, 0.457, 0.0, 0.558, 0.0, -0.457, 0.0, -0.321, 24.487, 1.497, -225.392)
 
 [node name="Pine23" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.3, 0.0, -1.138, 0.0, 1.177, 0.0, 1.138, 0.0, -0.3, 29.533, 0.443, -223.514)
+transform = Transform3D(-0.3, 0.0, -1.138, 0.0, 1.177, 0.0, 1.138, 0.0, -0.3, 29.533, 0.166, -223.514)
 
 [node name="Young5" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.818, 0.0, 0.014, 0.0, 0.819, 0.0, -0.014, 0.0, -0.818, 33.113, 1.126, -223.397)
+transform = Transform3D(-0.818, 0.0, 0.014, 0.0, 0.819, 0.0, -0.014, 0.0, -0.818, 33.113, 0.933, -223.397)
 
 [node name="Oak4" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.162, 0.0, 0.914, 0.0, 0.928, 0.0, -0.914, 0.0, 0.162, 36.618, 1.294, -223.791)
+transform = Transform3D(0.162, 0.0, 0.914, 0.0, 0.928, 0.0, -0.914, 0.0, 0.162, 36.618, 1.096, -223.791)
 
 [node name="Pine24" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.721, 0.0, 0.621, 0.0, 0.951, 0.0, -0.621, 0.0, 0.721, -40.763, 0.42, -221.189)
+transform = Transform3D(0.721, 0.0, 0.621, 0.0, 0.951, 0.0, -0.621, 0.0, 0.721, -40.763, 0.298, -221.189)
 
 [node name="Pine25" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.167, 0.0, 1.105, 0.0, 1.118, 0.0, -1.105, 0.0, -0.167, -38.55, -0.255, -218.609)
+transform = Transform3D(-0.167, 0.0, 1.105, 0.0, 1.118, 0.0, -1.105, 0.0, -0.167, -38.55, -0.333, -218.609)
 
 [node name="Oak5" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.506, 0.0, -1.011, 0.0, 1.131, 0.0, 1.011, 0.0, 0.506, -32.249, 0.165, -219.622)
+transform = Transform3D(0.506, 0.0, -1.011, 0.0, 1.131, 0.0, 1.011, 0.0, 0.506, -32.249, -0.008, -219.622)
 
 [node name="Oak6" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.126, 0.0, 1.012, 0.0, 1.02, 0.0, -1.012, 0.0, 0.126, -27.409, 0.557, -220.551)
+transform = Transform3D(0.126, 0.0, 1.012, 0.0, 1.02, 0.0, -1.012, 0.0, 0.126, -27.409, 0.417, -220.551)
 
 [node name="Pine26" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.13, 0.0, -1.038, 0.0, 1.046, 0.0, 1.038, 0.0, 0.13, -20.41, 0.071, -218.694)
+transform = Transform3D(0.13, 0.0, -1.038, 0.0, 1.046, 0.0, 1.038, 0.0, 0.13, -20.41, -0.148, -218.694)
 
 [node name="Oak7" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.159, 0.0, -0.961, 0.0, 0.974, 0.0, 0.961, 0.0, -0.159, -17.784, 1.29, -220.187)
+transform = Transform3D(-0.159, 0.0, -0.961, 0.0, 0.974, 0.0, 0.961, 0.0, -0.159, -17.784, 1.133, -220.187)
 
 [node name="Rock4" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(-0.746, 0.0, -0.169, 0.0, 0.765, 0.0, 0.169, 0.0, -0.746, -11.465, 1.177, -220.001)
+transform = Transform3D(-0.743, -0.035, -0.178, -0.117, 0.666, 0.357, 0.139, 0.374, -0.653, -11.465, 1.177, -220.001)
 
 [node name="Pine27" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(1.055, 0.0, 0.292, 0.0, 1.094, 0.0, -0.292, 0.0, 1.055, -7.206, 0.756, -218.804)
+transform = Transform3D(1.055, 0.0, 0.292, 0.0, 1.094, 0.0, -0.292, 0.0, 1.055, -7.206, 0.496, -218.804)
 
 [node name="Pine28" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.278, 0.0, -0.781, 0.0, 0.829, 0.0, 0.781, 0.0, -0.278, -1.006, 1.927, -220.297)
+transform = Transform3D(-0.278, 0.0, -0.781, 0.0, 0.829, 0.0, 0.781, 0.0, -0.278, -1.006, 1.792, -220.297)
 
 [node name="Young6" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.561, 0.0, -0.385, 0.0, 0.681, 0.0, 0.385, 0.0, -0.561, 3.439, 1.85, -221.189)
+transform = Transform3D(-0.561, 0.0, -0.385, 0.0, 0.681, 0.0, 0.385, 0.0, -0.561, 3.439, 1.729, -221.189)
 
 [node name="Young7" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.358, 0.0, -0.823, 0.0, 0.897, 0.0, 0.823, 0.0, 0.358, 24.286, -0.675, -219.455)
+transform = Transform3D(0.358, 0.0, -0.823, 0.0, 0.897, 0.0, 0.823, 0.0, 0.358, 24.286, -0.822, -219.455)
 
 [node name="Pine29" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.926, 0.0, 0.24, 0.0, 0.957, 0.0, -0.24, 0.0, 0.926, 33.91, -0.223, -220.967)
+transform = Transform3D(0.926, 0.0, 0.24, 0.0, 0.957, 0.0, -0.24, 0.0, 0.926, 33.91, -0.391, -220.967)
 
 [node name="Young8" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.689, 0.0, -0.337, 0.0, 0.767, 0.0, 0.337, 0.0, -0.689, 37.554, -0.868, -218.106)
+transform = Transform3D(-0.689, 0.0, -0.337, 0.0, 0.767, 0.0, 0.337, 0.0, -0.689, 37.554, -1.013, -218.106)
 
 [node name="Pine30" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.859, 0.0, -0.503, 0.0, 0.996, 0.0, 0.503, 0.0, 0.859, 41.319, -0.345, -220.955)
+transform = Transform3D(0.859, 0.0, -0.503, 0.0, 0.996, 0.0, 0.503, 0.0, 0.859, 41.319, -0.609, -220.955)
 
 [node name="Oak8" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.559, 0.0, -0.713, 0.0, 0.906, 0.0, 0.713, 0.0, -0.559, -46.296, -0.703, -214.599)
+transform = Transform3D(-0.559, 0.0, -0.713, 0.0, 0.906, 0.0, 0.713, 0.0, -0.559, -46.296, -0.759, -214.599)
 
 [node name="Young9" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.461, 0.0, 0.459, 0.0, 0.651, 0.0, -0.459, 0.0, 0.461, -37.196, -0.316, -215.811)
+transform = Transform3D(0.461, 0.0, 0.459, 0.0, 0.651, 0.0, -0.459, 0.0, 0.461, -37.196, -0.338, -215.811)
 
 [node name="Oak9" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.692, 0.0, 0.422, 0.0, 0.811, 0.0, -0.422, 0.0, 0.692, -33.155, -0.252, -214.441)
+transform = Transform3D(0.692, 0.0, 0.422, 0.0, 0.811, 0.0, -0.422, 0.0, 0.692, -33.155, -0.286, -214.441)
 
 [node name="Rock5" parent="." instance=ExtResource("rock1")]
-transform = Transform3D(-0.98, 0.0, -0.824, 0.0, 1.281, 0.0, 0.824, 0.0, -0.98, -25.921, -1.504, -213.997)
+transform = Transform3D(-0.976, 0.336, -0.758, 0.029, 1.184, 0.488, 0.828, 0.354, -0.91, -25.921, -1.504, -213.997)
 
 [node name="Young10" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.733, 0.0, -0.337, 0.0, 0.807, 0.0, 0.337, 0.0, 0.733, -21.17, -1.237, -213.397)
+transform = Transform3D(0.733, 0.0, -0.337, 0.0, 0.807, 0.0, 0.337, 0.0, 0.733, -21.17, -1.255, -213.397)
 
 [node name="Young11" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.156, 0.0, 0.459, 0.0, 0.485, 0.0, -0.459, 0.0, -0.156, -15.469, -1.512, -214.304)
+transform = Transform3D(-0.156, 0.0, 0.459, 0.0, 0.485, 0.0, -0.459, 0.0, -0.156, -15.469, -1.571, -214.304)
 
 [node name="Pine31" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.868, 0.0, -0.763, 0.0, 1.156, 0.0, 0.763, 0.0, -0.868, -11.675, -1.785, -213.491)
+transform = Transform3D(-0.868, 0.0, -0.763, 0.0, 1.156, 0.0, 0.763, 0.0, -0.868, -11.675, -1.915, -213.491)
 
 [node name="Pine32" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.353, 0.0, 1.134, 0.0, 1.188, 0.0, -1.134, 0.0, -0.353, -5.554, 0.564, -216.462)
+transform = Transform3D(-0.353, 0.0, 1.134, 0.0, 1.188, 0.0, -1.134, 0.0, -0.353, -5.554, 0.349, -216.462)
 
 [node name="Pine33" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.801, 0.0, -0.717, 0.0, 1.075, 0.0, 0.717, 0.0, 0.801, -0.833, 0.654, -216.496)
+transform = Transform3D(0.801, 0.0, -0.717, 0.0, 1.075, 0.0, 0.717, 0.0, 0.801, -0.833, 0.469, -216.496)
 
 [node name="Pine34" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.916, 0.0, -0.524, 0.0, 1.056, 0.0, 0.524, 0.0, -0.916, 3.811, -0.126, -215.927)
+transform = Transform3D(-0.916, 0.0, -0.524, 0.0, 1.056, 0.0, 0.524, 0.0, -0.916, 3.811, -0.254, -215.927)
 
 [node name="Pine35" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.33, 0.0, 0.906, 0.0, 0.964, 0.0, -0.906, 0.0, 0.33, 29.879, -1.857, -213.841)
+transform = Transform3D(0.33, 0.0, 0.906, 0.0, 0.964, 0.0, -0.906, 0.0, 0.33, 29.879, -1.939, -213.841)
 
 [node name="Pine36" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.024, 0.0, -0.845, 0.0, 0.845, 0.0, 0.845, 0.0, -0.024, 34.389, -2.168, -213.813)
+transform = Transform3D(-0.024, 0.0, -0.845, 0.0, 0.845, 0.0, 0.845, 0.0, -0.024, 34.389, -2.211, -213.813)
 
 [node name="Pine37" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.35, 0.0, 0.819, 0.0, 0.891, 0.0, -0.819, 0.0, 0.35, 39.482, -1.952, -215.319)
+transform = Transform3D(0.35, 0.0, 0.819, 0.0, 0.891, 0.0, -0.819, 0.0, 0.35, 39.482, -2.024, -215.319)
 
 [node name="Young12" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.034, 0.0, -0.938, 0.0, 0.939, 0.0, 0.938, 0.0, 0.034, -47.728, 0.15, -208.272)
+transform = Transform3D(0.034, 0.0, -0.938, 0.0, 0.939, 0.0, 0.938, 0.0, 0.034, -47.728, 0.134, -208.272)
 
 [node name="Pine38" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.645, 0.0, 0.499, 0.0, 0.815, 0.0, -0.499, 0.0, 0.645, -41.474, -1.033, -208.1)
+transform = Transform3D(0.645, 0.0, 0.499, 0.0, 0.815, 0.0, -0.499, 0.0, 0.645, -41.474, -1.088, -208.1)
 
 [node name="Pine39" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.916, 0.0, -0.724, 0.0, 1.168, 0.0, 0.724, 0.0, 0.916, -37.15, -1.085, -209.617)
+transform = Transform3D(0.916, 0.0, -0.724, 0.0, 1.168, 0.0, 0.724, 0.0, 0.916, -37.15, -1.173, -209.617)
 
 [node name="Pine40" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.267, 0.0, -0.844, 0.0, 0.885, 0.0, 0.844, 0.0, 0.267, -31.424, -0.082, -211.472)
+transform = Transform3D(0.267, 0.0, -0.844, 0.0, 0.885, 0.0, 0.844, 0.0, 0.267, -31.424, -0.12, -211.472)
 
 [node name="Young13" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.789, 0.0, 0.37, 0.0, 0.872, 0.0, -0.37, 0.0, 0.789, -25.399, -1.267, -209.626)
+transform = Transform3D(0.789, 0.0, 0.37, 0.0, 0.872, 0.0, -0.37, 0.0, 0.789, -25.399, -1.34, -209.626)
 
 [node name="Young14" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.507, 0.0, -0.728, 0.0, 0.887, 0.0, 0.728, 0.0, -0.507, -20.265, -1.396, -211.528)
+transform = Transform3D(-0.507, 0.0, -0.728, 0.0, 0.887, 0.0, 0.728, 0.0, -0.507, -20.265, -1.445, -211.528)
 
 [node name="Pine41" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.131, 0.0, 0.35, 0.0, 1.184, 0.0, -0.35, 0.0, -1.131, -15.659, -2.054, -211.161)
+transform = Transform3D(-1.131, 0.0, 0.35, 0.0, 1.184, 0.0, -0.35, 0.0, -1.131, -15.659, -2.086, -211.161)
 
 [node name="Pine42" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.958, 0.0, -0.083, 0.0, 0.961, 0.0, 0.083, 0.0, 0.958, -10.457, -2.433, -208.721)
+transform = Transform3D(0.958, 0.0, -0.083, 0.0, 0.961, 0.0, 0.083, 0.0, 0.958, -10.457, -2.496, -208.721)
 
 [node name="Pine43" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.698, 0.0, -0.698, 0.0, 0.987, 0.0, 0.698, 0.0, -0.698, -7.562, -2.134, -208.197)
+transform = Transform3D(-0.698, 0.0, -0.698, 0.0, 0.987, 0.0, 0.698, 0.0, -0.698, -7.562, -2.173, -208.197)
 
 [node name="Pine44" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.886, 0.0, 0.132, 0.0, 0.896, 0.0, -0.132, 0.0, 0.886, -2.615, -1.518, -209.402)
+transform = Transform3D(0.886, 0.0, 0.132, 0.0, 0.896, 0.0, -0.132, 0.0, 0.886, -2.615, -1.598, -209.402)
 
 [node name="Pine45" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.456, 0.0, -0.764, 0.0, 0.889, 0.0, 0.764, 0.0, 0.456, 4.688, -0.832, -210.577)
+transform = Transform3D(0.456, 0.0, -0.764, 0.0, 0.889, 0.0, 0.764, 0.0, 0.456, 4.688, -0.885, -210.577)
 
 [node name="Oak10" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.172, 0.0, 0.902, 0.0, 0.918, 0.0, -0.902, 0.0, 0.172, 13.646, -0.847, -208.729)
+transform = Transform3D(0.172, 0.0, 0.902, 0.0, 0.918, 0.0, -0.902, 0.0, 0.172, 13.646, -0.94, -208.729)
 
 [node name="Oak11" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.966, 0.0, 0.407, 0.0, 1.048, 0.0, -0.407, 0.0, -0.966, 28.638, -2.163, -210.21)
+transform = Transform3D(-0.966, 0.0, 0.407, 0.0, 1.048, 0.0, -0.407, 0.0, -0.966, 28.638, -2.276, -210.21)
 
 [node name="Pine46" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.637, 0.0, 0.578, 0.0, 0.86, 0.0, -0.578, 0.0, -0.637, 37.658, -2.121, -210.225)
+transform = Transform3D(-0.637, 0.0, 0.578, 0.0, 0.86, 0.0, -0.578, 0.0, -0.637, 37.658, -2.169, -210.225)
 
 [node name="Oak12" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.581, 0.0, 1.024, 0.0, 1.177, 0.0, -1.024, 0.0, 0.581, 41.589, -1.882, -211.529)
+transform = Transform3D(0.581, 0.0, 1.024, 0.0, 1.177, 0.0, -1.024, 0.0, 0.581, 41.589, -1.95, -211.529)
 
 [node name="Pine47" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(1.099, 0.0, -0.349, 0.0, 1.154, 0.0, 0.349, 0.0, 1.099, -48.526, -0.211, -203.068)
+transform = Transform3D(1.099, 0.0, -0.349, 0.0, 1.154, 0.0, 0.349, 0.0, 1.099, -48.526, -0.271, -203.068)
 
 [node name="Young15" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.917, 0.0, -0.163, 0.0, 0.931, 0.0, 0.163, 0.0, 0.917, -43.909, -0.269, -205.706)
+transform = Transform3D(0.917, 0.0, -0.163, 0.0, 0.931, 0.0, 0.163, 0.0, 0.917, -43.909, -0.331, -205.706)
 
 [node name="Young16" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.667, 0.0, -0.305, 0.0, 0.733, 0.0, 0.305, 0.0, -0.667, -35.374, -0.792, -206.666)
+transform = Transform3D(-0.667, 0.0, -0.305, 0.0, 0.733, 0.0, 0.305, 0.0, -0.667, -35.374, -0.845, -206.666)
 
 [node name="Young17" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.511, 0.0, 0.676, 0.0, 0.848, 0.0, -0.676, 0.0, 0.511, -31.576, -0.58, -204.232)
+transform = Transform3D(0.511, 0.0, 0.676, 0.0, 0.848, 0.0, -0.676, 0.0, 0.511, -31.576, -0.695, -204.232)
 
 [node name="Young18" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.873, 0.0, 0.309, 0.0, 0.927, 0.0, -0.309, 0.0, 0.873, -25.864, -1.122, -203.349)
+transform = Transform3D(0.873, 0.0, 0.309, 0.0, 0.927, 0.0, -0.309, 0.0, 0.873, -25.864, -1.167, -203.349)
 
 [node name="Pine48" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.507, 0.0, 0.89, 0.0, 1.024, 0.0, -0.89, 0.0, -0.507, -20.961, -1.385, -203.575)
+transform = Transform3D(-0.507, 0.0, 0.89, 0.0, 1.024, 0.0, -0.89, 0.0, -0.507, -20.961, -1.443, -203.575)
 
 [node name="Young19" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.589, 0.0, -0.663, 0.0, 0.887, 0.0, 0.663, 0.0, 0.589, -15.235, -2.03, -204.041)
+transform = Transform3D(0.589, 0.0, -0.663, 0.0, 0.887, 0.0, 0.663, 0.0, 0.589, -15.235, -2.115, -204.041)
 
 [node name="Oak13" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.881, 0.0, -0.273, 0.0, 0.922, 0.0, 0.273, 0.0, -0.881, -2.995, -2.088, -206.16)
+transform = Transform3D(-0.881, 0.0, -0.273, 0.0, 0.922, 0.0, 0.273, 0.0, -0.881, -2.995, -2.182, -206.16)
 
 [node name="Young20" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.589, 0.0, -0.39, 0.0, 0.706, 0.0, 0.39, 0.0, 0.589, 1.822, -1.311, -205.849)
+transform = Transform3D(0.589, 0.0, -0.39, 0.0, 0.706, 0.0, 0.39, 0.0, 0.589, 1.822, -1.342, -205.849)
 
 [node name="Oak14" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.309, 0.0, 1.0, 0.0, 1.047, 0.0, -1.0, 0.0, -0.309, 9.628, -1.053, -203.912)
+transform = Transform3D(-0.309, 0.0, 1.0, 0.0, 1.047, 0.0, -1.0, 0.0, -0.309, 9.628, -1.128, -203.912)
 
 [node name="Young21" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.458, 0.0, -0.837, 0.0, 0.954, 0.0, 0.837, 0.0, -0.458, 29.855, -2.039, -206.209)
+transform = Transform3D(-0.458, 0.0, -0.837, 0.0, 0.954, 0.0, 0.837, 0.0, -0.458, 29.855, -2.073, -206.209)
 
 [node name="Young22" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.64, 0.0, -0.294, 0.0, 0.704, 0.0, 0.294, 0.0, -0.64, 32.301, -1.905, -204.79)
+transform = Transform3D(-0.64, 0.0, -0.294, 0.0, 0.704, 0.0, 0.294, 0.0, -0.64, 32.301, -1.933, -204.79)
 
 [node name="Pine49" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.335, 0.0, -0.769, 0.0, 0.839, 0.0, 0.769, 0.0, -0.335, 38.202, -1.928, -205.461)
+transform = Transform3D(-0.335, 0.0, -0.769, 0.0, 0.839, 0.0, 0.769, 0.0, -0.335, 38.202, -1.937, -205.461)
 
 [node name="Pine50" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.848, 0.0, 0.244, 0.0, 0.882, 0.0, -0.244, 0.0, 0.848, -50.275, -0.083, -199.06)
+transform = Transform3D(0.848, 0.0, 0.244, 0.0, 0.882, 0.0, -0.244, 0.0, 0.848, -50.275, -0.114, -199.06)
 
 [node name="Oak15" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.83, 0.0, -0.056, 0.0, 0.832, 0.0, 0.056, 0.0, 0.83, -45.769, -0.462, -198.57)
+transform = Transform3D(0.83, 0.0, -0.056, 0.0, 0.832, 0.0, 0.056, 0.0, 0.83, -45.769, -0.532, -198.57)
 
 [node name="Oak16" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.867, 0.0, -0.413, 0.0, 0.96, 0.0, 0.413, 0.0, 0.867, -40.053, -0.938, -201.579)
+transform = Transform3D(0.867, 0.0, -0.413, 0.0, 0.96, 0.0, 0.413, 0.0, 0.867, -40.053, -0.989, -201.579)
 
 [node name="Pine51" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.306, 0.0, -0.867, 0.0, 0.919, 0.0, 0.867, 0.0, 0.306, -35.38, -1.421, -200.376)
+transform = Transform3D(0.306, 0.0, -0.867, 0.0, 0.919, 0.0, 0.867, 0.0, 0.306, -35.38, -1.478, -200.376)
 
 [node name="Young23" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.557, 0.0, -0.138, 0.0, 0.574, 0.0, 0.138, 0.0, 0.557, -28.919, -1.245, -199.917)
+transform = Transform3D(0.557, 0.0, -0.138, 0.0, 0.574, 0.0, 0.138, 0.0, 0.557, -28.919, -1.272, -199.917)
 
 [node name="Pine52" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.634, 0.0, 0.736, 0.0, 0.971, 0.0, -0.736, 0.0, 0.634, -21.732, -1.689, -200.69)
+transform = Transform3D(0.634, 0.0, 0.736, 0.0, 0.971, 0.0, -0.736, 0.0, 0.634, -21.732, -1.755, -200.69)
 
 [node name="Rock6" parent="." instance=ExtResource("rock1")]
-transform = Transform3D(0.632, 0.0, 0.061, 0.0, 0.635, 0.0, -0.061, 0.0, 0.632, -17.95, -1.857, -201.757)
+transform = Transform3D(0.629, 0.064, 0.058, -0.06, 0.63, -0.05, -0.063, 0.044, 0.63, -17.95, -1.857, -201.757)
 
 [node name="Pine53" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(1.091, 0.0, -0.268, 0.0, 1.123, 0.0, 0.268, 0.0, 1.091, -13.733, -2.726, -200.004)
+transform = Transform3D(1.091, 0.0, -0.268, 0.0, 1.123, 0.0, 0.268, 0.0, 1.091, -13.733, -2.81, -200.004)
 
 [node name="Oak17" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.133, 0.0, -0.913, 0.0, 0.923, 0.0, 0.913, 0.0, 0.133, -8.607, -2.947, -198.772)
+transform = Transform3D(0.133, 0.0, -0.913, 0.0, 0.923, 0.0, 0.913, 0.0, 0.133, -8.607, -2.994, -198.772)
 
 [node name="Pine54" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.71, 0.0, -0.896, 0.0, 1.143, 0.0, 0.896, 0.0, -0.71, -1.997, -1.913, -200.955)
+transform = Transform3D(-0.71, 0.0, -0.896, 0.0, 1.143, 0.0, 0.896, 0.0, -0.71, -1.997, -1.991, -200.955)
 
 [node name="Oak18" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.312, 0.0, -1.131, 0.0, 1.174, 0.0, 1.131, 0.0, 0.312, 1.235, -1.556, -200.546)
+transform = Transform3D(0.312, 0.0, -1.131, 0.0, 1.174, 0.0, 1.131, 0.0, 0.312, 1.235, -1.634, -200.546)
 
 [node name="Oak19" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(1.17, 0.0, -0.182, 0.0, 1.184, 0.0, 0.182, 0.0, 1.17, 7.3, -0.943, -201.319)
+transform = Transform3D(1.17, 0.0, -0.182, 0.0, 1.184, 0.0, 0.182, 0.0, 1.17, 7.3, -0.977, -201.319)
 
 [node name="Pine55" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.82, 0.0, -0.341, 0.0, 0.888, 0.0, 0.341, 0.0, -0.82, 11.473, -1.371, -201.569)
+transform = Transform3D(-0.82, 0.0, -0.341, 0.0, 0.888, 0.0, 0.341, 0.0, -0.82, 11.473, -1.387, -201.569)
 
 [node name="Rock7" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(-0.32, 0.0, -0.896, 0.0, 0.952, 0.0, 0.896, 0.0, -0.32, 27.875, -1.744, -201.633)
+transform = Transform3D(-0.32, 0.041, -0.895, -0.008, 0.951, 0.046, 0.896, 0.023, -0.32, 27.875, -1.744, -201.633)
 
 [node name="Oak20" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.248, 0.0, -1.13, 0.0, 1.157, 0.0, 1.13, 0.0, -0.248, 32.073, -1.255, -200.809)
+transform = Transform3D(-0.248, 0.0, -1.13, 0.0, 1.157, 0.0, 1.13, 0.0, -0.248, 32.073, -1.309, -200.809)
 
 [node name="Pine56" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.77, 0.0, 0.422, 0.0, 0.879, 0.0, -0.422, 0.0, -0.77, 39.064, -1.507, -198.406)
+transform = Transform3D(-0.77, 0.0, 0.422, 0.0, 0.879, 0.0, -0.422, 0.0, -0.77, 39.064, -1.596, -198.406)
 
 [node name="Pine57" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.86, 0.0, 0.338, 0.0, 0.924, 0.0, -0.338, 0.0, 0.86, 41.994, -1.946, -200.563)
+transform = Transform3D(0.86, 0.0, 0.338, 0.0, 0.924, 0.0, -0.338, 0.0, 0.86, 41.994, -1.982, -200.563)
 
 [node name="Pine58" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.775, 0.0, 0.815, 0.0, 1.124, 0.0, -0.815, 0.0, -0.775, -47.598, -0.538, -194.215)
+transform = Transform3D(-0.775, 0.0, 0.815, 0.0, 1.124, 0.0, -0.815, 0.0, -0.775, -47.598, -0.638, -194.215)
 
 [node name="Oak21" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.437, 0.0, -0.682, 0.0, 0.81, 0.0, 0.682, 0.0, -0.437, -40.983, -1.123, -195.004)
+transform = Transform3D(-0.437, 0.0, -0.682, 0.0, 0.81, 0.0, 0.682, 0.0, -0.437, -40.983, -1.134, -195.004)
 
 [node name="Pine59" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.821, 0.0, -0.249, 0.0, 0.858, 0.0, 0.249, 0.0, 0.821, -36.916, -1.258, -193.827)
+transform = Transform3D(0.821, 0.0, -0.249, 0.0, 0.858, 0.0, 0.249, 0.0, 0.821, -36.916, -1.293, -193.827)
 
 [node name="Young24" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.315, 0.0, -0.839, 0.0, 0.896, 0.0, 0.839, 0.0, -0.315, -33.877, -1.645, -195.902)
+transform = Transform3D(-0.315, 0.0, -0.839, 0.0, 0.896, 0.0, 0.839, 0.0, -0.315, -33.877, -1.731, -195.902)
 
 [node name="Pine60" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.162, 0.0, -0.247, 0.0, 1.188, 0.0, 0.247, 0.0, -1.162, -28.241, -1.682, -194.254)
+transform = Transform3D(-1.162, 0.0, -0.247, 0.0, 1.188, 0.0, 0.247, 0.0, -1.162, -28.241, -1.779, -194.254)
 
 [node name="Oak22" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-1.054, 0.0, -0.505, 0.0, 1.169, 0.0, 0.505, 0.0, -1.054, -22.724, -2.543, -196.671)
+transform = Transform3D(-1.054, 0.0, -0.505, 0.0, 1.169, 0.0, 0.505, 0.0, -1.054, -22.724, -2.6, -196.671)
 
 [node name="Oak23" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.085, 0.0, 0.903, 0.0, 0.907, 0.0, -0.903, 0.0, 0.085, -15.385, -2.948, -194.105)
+transform = Transform3D(0.085, 0.0, 0.903, 0.0, 0.907, 0.0, -0.903, 0.0, 0.085, -15.385, -3.047, -194.105)
 
 [node name="Young25" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.368, 0.0, 0.444, 0.0, 0.577, 0.0, -0.444, 0.0, -0.368, -7.239, -1.948, -193.122)
+transform = Transform3D(-0.368, 0.0, 0.444, 0.0, 0.577, 0.0, -0.444, 0.0, -0.368, -7.239, -2.033, -193.122)
 
 [node name="Pine61" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.192, 0.0, 1.152, 0.0, 1.168, 0.0, -1.152, 0.0, 0.192, -1.473, -1.911, -193.087)
+transform = Transform3D(0.192, 0.0, 1.152, 0.0, 1.168, 0.0, -1.152, 0.0, 0.192, -1.473, -2.078, -193.087)
 
 [node name="Young26" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.395, 0.0, 0.742, 0.0, 0.84, 0.0, -0.742, 0.0, 0.395, 3.837, -1.857, -194.753)
+transform = Transform3D(0.395, 0.0, 0.742, 0.0, 0.84, 0.0, -0.742, 0.0, 0.395, 3.837, -1.956, -194.753)
 
 [node name="Pine62" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.681, 0.0, -0.887, 0.0, 1.118, 0.0, 0.887, 0.0, -0.681, 9.264, -1.555, -193.933)
+transform = Transform3D(-0.681, 0.0, -0.887, 0.0, 1.118, 0.0, 0.887, 0.0, -0.681, 9.264, -1.636, -193.933)
 
 [node name="Stump3" parent="." instance=ExtResource("log")]
-transform = Transform3D(0.979, 0.0, 0.205, 0.0, 1.0, 0.0, -0.205, 0.0, 0.979, 27.985, -0.249, -193.761)
+transform = Transform3D(0.963, 0.149, 0.224, -0.204, 0.948, 0.246, -0.176, -0.282, 0.943, 27.985, -0.249, -193.761)
 
 [node name="Pine63" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.974, 0.0, 0.168, 0.0, 0.988, 0.0, -0.168, 0.0, 0.974, 31.005, -0.802, -196.214)
+transform = Transform3D(0.974, 0.0, 0.168, 0.0, 0.988, 0.0, -0.168, 0.0, 0.974, 31.005, -0.871, -196.214)
 
 [node name="Pine64" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-1.047, 0.0, -0.55, 0.0, 1.183, 0.0, 0.55, 0.0, -1.047, 42.774, -1.114, -194.51)
+transform = Transform3D(-1.047, 0.0, -0.55, 0.0, 1.183, 0.0, 0.55, 0.0, -1.047, 42.774, -1.223, -194.51)
 
 [node name="Young27" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.69, 0.0, 0.718, 0.0, 0.996, 0.0, -0.718, 0.0, 0.69, 48.672, -0.275, -194.391)
+transform = Transform3D(0.69, 0.0, 0.718, 0.0, 0.996, 0.0, -0.718, 0.0, 0.69, 48.672, -0.413, -194.391)
 
 [node name="Pine65" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.674, 0.0, 0.532, 0.0, 0.858, 0.0, -0.532, 0.0, -0.674, -45.071, -1.421, -188.779)
+transform = Transform3D(-0.674, 0.0, 0.532, 0.0, 0.858, 0.0, -0.532, 0.0, -0.674, -45.071, -1.487, -188.779)
 
 [node name="Young28" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.414, 0.0, 0.878, 0.0, 0.971, 0.0, -0.878, 0.0, 0.414, -42.578, -1.674, -189.057)
+transform = Transform3D(0.414, 0.0, 0.878, 0.0, 0.971, 0.0, -0.878, 0.0, 0.414, -42.578, -1.724, -189.057)
 
 [node name="Oak24" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.179, 0.0, 1.046, 0.0, 1.061, 0.0, -1.046, 0.0, 0.179, -35.539, -1.374, -189.444)
+transform = Transform3D(0.179, 0.0, 1.046, 0.0, 1.061, 0.0, -1.046, 0.0, 0.179, -35.539, -1.424, -189.444)
 
 [node name="Pine66" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.391, 0.0, 1.123, 0.0, 1.189, 0.0, -1.123, 0.0, 0.391, -31.957, -1.534, -191.597)
+transform = Transform3D(0.391, 0.0, 1.123, 0.0, 1.189, 0.0, -1.123, 0.0, 0.391, -31.957, -1.57, -191.597)
 
 [node name="Oak25" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.132, 0.0, -0.968, 0.0, 0.977, 0.0, 0.968, 0.0, -0.132, -25.042, -2.058, -191.991)
+transform = Transform3D(-0.132, 0.0, -0.968, 0.0, 0.977, 0.0, 0.968, 0.0, -0.132, -25.042, -2.118, -191.991)
 
 [node name="Pine67" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.403, 0.0, -1.042, 0.0, 1.117, 0.0, 1.042, 0.0, 0.403, -22.397, -1.856, -188.797)
+transform = Transform3D(0.403, 0.0, -1.042, 0.0, 1.117, 0.0, 1.042, 0.0, 0.403, -22.397, -1.906, -188.797)
 
 [node name="Young29" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.502, 0.0, -0.578, 0.0, 0.765, 0.0, 0.578, 0.0, 0.502, -15.838, -1.838, -188.765)
+transform = Transform3D(0.502, 0.0, -0.578, 0.0, 0.765, 0.0, 0.578, 0.0, 0.502, -15.838, -1.913, -188.765)
 
 [node name="Young30" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.164, 0.0, -0.499, 0.0, 0.525, 0.0, 0.499, 0.0, 0.164, -13.442, -1.563, -188.023)
+transform = Transform3D(0.164, 0.0, -0.499, 0.0, 0.525, 0.0, 0.499, 0.0, 0.164, -13.442, -1.635, -188.023)
 
 [node name="Oak26" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.872, 0.0, 0.49, 0.0, 1.0, 0.0, -0.49, 0.0, 0.872, -7.995, -1.442, -190.994)
+transform = Transform3D(0.872, 0.0, 0.49, 0.0, 1.0, 0.0, -0.49, 0.0, 0.872, -7.995, -1.488, -190.994)
 
 [node name="Oak27" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.696, 0.0, 0.881, 0.0, 1.123, 0.0, -0.881, 0.0, -0.696, -2.423, -1.303, -189.615)
+transform = Transform3D(-0.696, 0.0, 0.881, 0.0, 1.123, 0.0, -0.881, 0.0, -0.696, -2.423, -1.464, -189.615)
 
 [node name="Pine68" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.61, 0.0, 0.738, 0.0, 0.958, 0.0, -0.738, 0.0, -0.61, 4.556, -1.793, -188.988)
+transform = Transform3D(-0.61, 0.0, 0.738, 0.0, 0.958, 0.0, -0.738, 0.0, -0.61, 4.556, -1.825, -188.988)
 
 [node name="Young31" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.374, 0.0, -0.667, 0.0, 0.765, 0.0, 0.667, 0.0, -0.374, 9.164, -1.788, -189.619)
+transform = Transform3D(-0.374, 0.0, -0.667, 0.0, 0.765, 0.0, 0.667, 0.0, -0.374, 9.164, -1.816, -189.619)
 
 [node name="Oak28" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.179, 0.0, 0.915, 0.0, 0.933, 0.0, -0.915, 0.0, 0.179, 22.317, -0.394, -189.303)
+transform = Transform3D(0.179, 0.0, 0.915, 0.0, 0.933, 0.0, -0.915, 0.0, 0.179, 22.317, -0.467, -189.303)
 
 [node name="Oak29" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.917, 0.0, 0.413, 0.0, 1.006, 0.0, -0.413, 0.0, 0.917, 28.313, -0.387, -189.617)
+transform = Transform3D(0.917, 0.0, 0.413, 0.0, 1.006, 0.0, -0.413, 0.0, 0.917, 28.313, -0.452, -189.617)
 
 [node name="Oak30" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.71, 0.0, 0.454, 0.0, 0.843, 0.0, -0.454, 0.0, -0.71, 33.95, -1.057, -191.695)
+transform = Transform3D(-0.71, 0.0, 0.454, 0.0, 0.843, 0.0, -0.454, 0.0, -0.71, 33.95, -1.101, -191.695)
 
 [node name="Pine69" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.925, 0.0, 0.58, 0.0, 1.092, 0.0, -0.58, 0.0, -0.925, 39.632, -1.433, -191.01)
+transform = Transform3D(-0.925, 0.0, 0.58, 0.0, 1.092, 0.0, -0.58, 0.0, -0.925, 39.632, -1.479, -191.01)
 
 [node name="Pine70" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.826, 0.0, 0.529, 0.0, 0.981, 0.0, -0.529, 0.0, -0.826, 43.369, -1.1, -190.248)
+transform = Transform3D(-0.826, 0.0, 0.529, 0.0, 0.981, 0.0, -0.529, 0.0, -0.826, 43.369, -1.181, -190.248)
 
 [node name="Pine71" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.385, 0.0, -0.84, 0.0, 0.924, 0.0, 0.84, 0.0, -0.385, 49.228, 0.319, -190.805)
+transform = Transform3D(-0.385, 0.0, -0.84, 0.0, 0.924, 0.0, 0.84, 0.0, -0.385, 49.228, 0.294, -190.805)
 
 [node name="Young32" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.524, 0.0, 0.227, 0.0, 0.571, 0.0, -0.227, 0.0, 0.524, -46.204, -1.687, -184.034)
+transform = Transform3D(0.524, 0.0, 0.227, 0.0, 0.571, 0.0, -0.227, 0.0, 0.524, -46.204, -1.716, -184.034)
 
 [node name="Young33" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.054, 0.0, 0.553, 0.0, 0.555, 0.0, -0.553, 0.0, 0.054, -43.9, -1.541, -184.049)
+transform = Transform3D(0.054, 0.0, 0.553, 0.0, 0.555, 0.0, -0.553, 0.0, 0.054, -43.9, -1.563, -184.049)
 
 [node name="Oak31" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.2, 0.0, 0.934, 0.0, 0.955, 0.0, -0.934, 0.0, -0.2, -36.071, -1.252, -184.38)
+transform = Transform3D(-0.2, 0.0, 0.934, 0.0, 0.955, 0.0, -0.934, 0.0, -0.2, -36.071, -1.323, -184.38)
 
 [node name="Young34" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.208, 0.0, -0.47, 0.0, 0.514, 0.0, 0.47, 0.0, -0.208, -31.919, -0.784, -185.704)
+transform = Transform3D(-0.208, 0.0, -0.47, 0.0, 0.514, 0.0, 0.47, 0.0, -0.208, -31.919, -0.855, -185.704)
 
 [node name="Pine72" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.363, 0.0, -0.798, 0.0, 0.877, 0.0, 0.798, 0.0, 0.363, -26.014, -1.097, -183.413)
+transform = Transform3D(0.363, 0.0, -0.798, 0.0, 0.877, 0.0, 0.798, 0.0, 0.363, -26.014, -1.19, -183.413)
 
 [node name="Pine73" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.968, 0.0, 0.304, 0.0, 1.014, 0.0, -0.304, 0.0, 0.968, -11.206, -0.657, -183.386)
+transform = Transform3D(0.968, 0.0, 0.304, 0.0, 1.014, 0.0, -0.304, 0.0, 0.968, -11.206, -0.706, -183.386)
 
 [node name="Oak32" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.286, 0.0, -0.993, 0.0, 1.034, 0.0, 0.993, 0.0, 0.286, -6.931, -0.698, -184.509)
+transform = Transform3D(0.286, 0.0, -0.993, 0.0, 1.034, 0.0, 0.993, 0.0, 0.286, -6.931, -0.792, -184.509)
 
 [node name="Young35" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.124, 0.0, -0.706, 0.0, 0.717, 0.0, 0.706, 0.0, -0.124, -3.667, -0.559, -186.333)
+transform = Transform3D(-0.124, 0.0, -0.706, 0.0, 0.717, 0.0, 0.706, 0.0, -0.124, -3.667, -0.607, -186.333)
 
 [node name="Pine74" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.758, 0.0, 0.485, 0.0, 0.9, 0.0, -0.485, 0.0, -0.758, 1.695, -1.002, -185.797)
+transform = Transform3D(-0.758, 0.0, 0.485, 0.0, 0.9, 0.0, -0.485, 0.0, -0.758, 1.695, -1.097, -185.797)
 
 [node name="Oak33" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.41, 0.0, -0.747, 0.0, 0.852, 0.0, 0.747, 0.0, 0.41, 8.957, -1.491, -185.238)
+transform = Transform3D(0.41, 0.0, -0.747, 0.0, 0.852, 0.0, 0.747, 0.0, 0.41, 8.957, -1.547, -185.238)
 
 [node name="Pine75" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.519, 0.0, 0.771, 0.0, 0.93, 0.0, -0.771, 0.0, -0.519, 24.682, -0.377, -186.954)
+transform = Transform3D(-0.519, 0.0, 0.771, 0.0, 0.93, 0.0, -0.771, 0.0, -0.519, 24.682, -0.466, -186.954)
 
 [node name="Pine76" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.31, 0.0, 0.827, 0.0, 0.883, 0.0, -0.827, 0.0, 0.31, 33.309, -0.734, -184.024)
+transform = Transform3D(0.31, 0.0, 0.827, 0.0, 0.883, 0.0, -0.827, 0.0, 0.31, 33.309, -0.765, -184.024)
 
 [node name="Pine77" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.101, 0.0, 0.861, 0.0, 0.866, 0.0, -0.861, 0.0, -0.101, 38.24, -0.865, -186.046)
+transform = Transform3D(-0.101, 0.0, 0.861, 0.0, 0.866, 0.0, -0.861, 0.0, -0.101, 38.24, -0.956, -186.046)
 
 [node name="Young36" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.442, 0.0, 0.146, 0.0, 0.465, 0.0, -0.146, 0.0, 0.442, 43.269, -0.479, -184.283)
+transform = Transform3D(0.442, 0.0, 0.146, 0.0, 0.465, 0.0, -0.146, 0.0, 0.442, 43.269, -0.517, -184.283)
 
 [node name="Pine78" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.832, 0.0, 0.478, 0.0, 0.96, 0.0, -0.478, 0.0, -0.832, 48.336, 0.615, -185.602)
+transform = Transform3D(-0.832, 0.0, 0.478, 0.0, 0.96, 0.0, -0.478, 0.0, -0.832, 48.336, 0.521, -185.602)
 
 [node name="Pine79" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.804, 0.0, -0.777, 0.0, 1.119, 0.0, 0.777, 0.0, -0.804, -52.335, -1.987, -181.02)
+transform = Transform3D(-0.804, 0.0, -0.777, 0.0, 1.119, 0.0, 0.777, 0.0, -0.804, -52.335, -2.044, -181.02)
 
 [node name="Rock8" parent="." instance=ExtResource("rock2")]
-transform = Transform3D(-0.897, 0.0, 0.915, 0.0, 1.281, 0.0, -0.915, 0.0, -0.897, -45.436, -1.658, -178.443)
+transform = Transform3D(-0.89, 0.169, 0.906, 0.098, 1.27, -0.14, -0.916, -0.028, -0.895, -45.436, -1.658, -178.443)
 
 [node name="Oak34" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.479, 0.0, 1.05, 0.0, 1.154, 0.0, -1.05, 0.0, 0.479, -38.013, -0.897, -179.233)
+transform = Transform3D(0.479, 0.0, 1.05, 0.0, 1.154, 0.0, -1.05, 0.0, 0.479, -38.013, -1.085, -179.233)
 
 [node name="Young37" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.528, 0.0, 0.249, 0.0, 0.584, 0.0, -0.249, 0.0, -0.528, -31.634, -0.08, -179.054)
+transform = Transform3D(-0.528, 0.0, 0.249, 0.0, 0.584, 0.0, -0.249, 0.0, -0.528, -31.634, -0.101, -179.054)
 
 [node name="Young38" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.092, 0.0, 0.493, 0.0, 0.501, 0.0, -0.493, 0.0, -0.092, -23.286, -1.217, -181.247)
+transform = Transform3D(-0.092, 0.0, 0.493, 0.0, 0.501, 0.0, -0.493, 0.0, -0.092, -23.286, -1.24, -181.247)
 
 [node name="Oak35" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.473, 0.0, 0.851, 0.0, 0.974, 0.0, -0.851, 0.0, 0.473, -15.412, 0.122, -178.557)
+transform = Transform3D(0.473, 0.0, 0.851, 0.0, 0.974, 0.0, -0.851, 0.0, 0.473, -15.412, 0.018, -178.557)
 
 [node name="Oak36" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.358, 0.0, 0.733, 0.0, 0.816, 0.0, -0.733, 0.0, -0.358, -8.327, -0.912, -181.052)
+transform = Transform3D(-0.358, 0.0, 0.733, 0.0, 0.816, 0.0, -0.733, 0.0, -0.358, -8.327, -0.988, -181.052)
 
 [node name="Pine80" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.898, 0.0, 0.003, 0.0, 0.898, 0.0, -0.003, 0.0, -0.898, -1.992, -0.002, -180.961)
+transform = Transform3D(-0.898, 0.0, 0.003, 0.0, 0.898, 0.0, -0.003, 0.0, -0.898, -1.992, -0.039, -180.961)
 
 [node name="Oak37" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.038, 0.0, -1.043, 0.0, 1.044, 0.0, 1.043, 0.0, 0.038, 3.392, 0.185, -179.757)
+transform = Transform3D(0.038, 0.0, -1.043, 0.0, 1.044, 0.0, 1.043, 0.0, 0.038, 3.392, 0.095, -179.757)
 
 [node name="Pine81" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.671, 0.0, 0.47, 0.0, 0.82, 0.0, -0.47, 0.0, -0.671, 18.664, -1.695, -180.102)
+transform = Transform3D(-0.671, 0.0, 0.47, 0.0, 0.82, 0.0, -0.47, 0.0, -0.671, 18.664, -1.752, -180.102)
 
 [node name="Oak38" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.604, 0.0, 0.967, 0.0, 1.141, 0.0, -0.967, 0.0, 0.604, 21.057, -1.531, -181.655)
+transform = Transform3D(0.604, 0.0, 0.967, 0.0, 1.141, 0.0, -0.967, 0.0, 0.604, 21.057, -1.622, -181.655)
 
 [node name="Oak39" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.786, 0.0, 0.848, 0.0, 1.156, 0.0, -0.848, 0.0, -0.786, 26.36, -1.601, -178.447)
+transform = Transform3D(-0.786, 0.0, 0.848, 0.0, 1.156, 0.0, -0.848, 0.0, -0.786, 26.36, -1.697, -178.447)
 
 [node name="Oak40" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.972, 0.0, -0.155, 0.0, 0.984, 0.0, 0.155, 0.0, 0.972, 31.563, -1.24, -178.445)
+transform = Transform3D(0.972, 0.0, -0.155, 0.0, 0.984, 0.0, 0.155, 0.0, 0.972, 31.563, -1.319, -178.445)
 
 [node name="Pine82" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.994, 0.0, -0.107, 0.0, 0.999, 0.0, 0.107, 0.0, 0.994, 37.218, -0.526, -179.392)
+transform = Transform3D(0.994, 0.0, -0.107, 0.0, 0.999, 0.0, 0.107, 0.0, 0.994, 37.218, -0.611, -179.392)
 
 [node name="Pine83" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.698, 0.0, 0.811, 0.0, 1.07, 0.0, -0.811, 0.0, -0.698, 43.749, 0.005, -179.833)
+transform = Transform3D(-0.698, 0.0, 0.811, 0.0, 1.07, 0.0, -0.811, 0.0, -0.698, 43.749, -0.042, -179.833)
 
 [node name="Young39" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.288, 0.0, -0.61, 0.0, 0.674, 0.0, 0.61, 0.0, -0.288, 47.138, 0.301, -178.111)
+transform = Transform3D(-0.288, 0.0, -0.61, 0.0, 0.674, 0.0, 0.61, 0.0, -0.288, 47.138, 0.281, -178.111)
 
 [node name="Pine84" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.521, 0.0, -0.716, 0.0, 0.885, 0.0, 0.716, 0.0, -0.521, -42.824, -0.954, -175.857)
+transform = Transform3D(-0.521, 0.0, -0.716, 0.0, 0.885, 0.0, 0.716, 0.0, -0.521, -42.824, -1.03, -175.857)
 
 [node name="Young40" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.905, 0.0, -0.078, 0.0, 0.908, 0.0, 0.078, 0.0, -0.905, -38.351, -0.017, -176.649)
+transform = Transform3D(-0.905, 0.0, -0.078, 0.0, 0.908, 0.0, 0.078, 0.0, -0.905, -38.351, -0.233, -176.649)
 
 [node name="Young41" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.616, 0.0, -0.22, 0.0, 0.654, 0.0, 0.22, 0.0, -0.616, -32.267, 0.737, -174.786)
+transform = Transform3D(-0.616, 0.0, -0.22, 0.0, 0.654, 0.0, 0.22, 0.0, -0.616, -32.267, 0.695, -174.786)
 
 [node name="Pine85" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.214, 0.0, -1.051, 0.0, 1.072, 0.0, 1.051, 0.0, -0.214, -26.979, 0.526, -174.401)
+transform = Transform3D(-0.214, 0.0, -1.051, 0.0, 1.072, 0.0, 1.051, 0.0, -0.214, -26.979, 0.419, -174.401)
 
 [node name="Pine86" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.353, 0.0, 0.833, 0.0, 0.905, 0.0, -0.833, 0.0, 0.353, -23.044, -0.251, -176.686)
+transform = Transform3D(0.353, 0.0, 0.833, 0.0, 0.905, 0.0, -0.833, 0.0, 0.353, -23.044, -0.355, -176.686)
 
 [node name="Pine87" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.268, 0.0, 1.031, 0.0, 1.066, 0.0, -1.031, 0.0, -0.268, -17.636, 0.156, -176.185)
+transform = Transform3D(-0.268, 0.0, 1.031, 0.0, 1.066, 0.0, -1.031, 0.0, -0.268, -17.636, -0.012, -176.185)
 
 [node name="Pine88" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.961, 0.0, -0.419, 0.0, 1.048, 0.0, 0.419, 0.0, -0.961, -11.365, 0.353, -176.988)
+transform = Transform3D(-0.961, 0.0, -0.419, 0.0, 1.048, 0.0, 0.419, 0.0, -0.961, -11.365, 0.245, -176.988)
 
 [node name="Pine89" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.917, 0.0, -0.733, 0.0, 1.174, 0.0, 0.733, 0.0, 0.917, -5.994, 0.851, -173.03)
+transform = Transform3D(0.917, 0.0, -0.733, 0.0, 1.174, 0.0, 0.733, 0.0, 0.917, -5.994, 0.776, -173.03)
 
 [node name="Oak41" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.833, 0.0, -0.752, 0.0, 1.122, 0.0, 0.752, 0.0, 0.833, -2.304, 0.587, -175.408)
+transform = Transform3D(0.833, 0.0, -0.752, 0.0, 1.122, 0.0, 0.752, 0.0, 0.833, -2.304, 0.531, -175.408)
 
 [node name="Oak42" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.566, 0.0, 0.908, 0.0, 1.07, 0.0, -0.908, 0.0, 0.566, 1.04, 0.424, -176.868)
+transform = Transform3D(0.566, 0.0, 0.908, 0.0, 1.07, 0.0, -0.908, 0.0, 0.566, 1.04, 0.358, -176.868)
 
 [node name="Oak43" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.248, 0.0, 0.817, 0.0, 0.854, 0.0, -0.817, 0.0, -0.248, 12.23, -0.801, -174.432)
+transform = Transform3D(-0.248, 0.0, 0.817, 0.0, 0.854, 0.0, -0.817, 0.0, -0.248, 12.23, -0.857, -174.432)
 
 [node name="Pine90" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.549, 0.0, 0.891, 0.0, 1.046, 0.0, -0.891, 0.0, -0.549, 18.591, -1.44, -173.009)
+transform = Transform3D(-0.549, 0.0, 0.891, 0.0, 1.046, 0.0, -0.891, 0.0, -0.549, 18.591, -1.556, -173.009)
 
 [node name="Oak44" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.823, 0.0, -0.709, 0.0, 1.086, 0.0, 0.709, 0.0, -0.823, 24.866, -1.824, -175.59)
+transform = Transform3D(-0.823, 0.0, -0.709, 0.0, 1.086, 0.0, 0.709, 0.0, -0.823, 24.866, -1.87, -175.59)
 
 [node name="Pine91" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.855, 0.0, 0.233, 0.0, 0.886, 0.0, -0.233, 0.0, -0.855, 28.172, -1.478, -175.075)
+transform = Transform3D(-0.855, 0.0, 0.233, 0.0, 0.886, 0.0, -0.233, 0.0, -0.855, 28.172, -1.561, -175.075)
 
 [node name="Oak45" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(1.086, 0.0, 0.123, 0.0, 1.093, 0.0, -0.123, 0.0, 1.086, 31.901, -1.328, -173.392)
+transform = Transform3D(1.086, 0.0, 0.123, 0.0, 1.093, 0.0, -0.123, 0.0, 1.086, 31.901, -1.392, -173.392)
 
 [node name="Pine92" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.849, 0.0, 0.625, 0.0, 1.054, 0.0, -0.625, 0.0, -0.849, 39.455, -0.567, -176.6)
+transform = Transform3D(-0.849, 0.0, 0.625, 0.0, 1.054, 0.0, -0.625, 0.0, -0.849, 39.455, -0.612, -176.6)
 
 [node name="Oak46" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.96, 0.0, -0.059, 0.0, 0.962, 0.0, 0.059, 0.0, 0.96, 42.927, -0.509, -173.019)
+transform = Transform3D(0.96, 0.0, -0.059, 0.0, 0.962, 0.0, 0.059, 0.0, 0.96, 42.927, -0.607, -173.019)
 
 [node name="Young42" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.078, 0.0, 0.911, 0.0, 0.915, 0.0, -0.911, 0.0, 0.078, 46.284, 0.045, -174.992)
+transform = Transform3D(0.078, 0.0, 0.911, 0.0, 0.915, 0.0, -0.911, 0.0, 0.078, 46.284, -0.046, -174.992)
 
 [node name="Pine93" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.015, 0.0, 0.011, 0.0, 1.015, 0.0, -0.011, 0.0, -1.015, -46.32, -1.329, -171.643)
+transform = Transform3D(-1.015, 0.0, 0.011, 0.0, 1.015, 0.0, -0.011, 0.0, -1.015, -46.32, -1.426, -171.643)
 
 [node name="Pine94" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.833, 0.0, -0.203, 0.0, 0.857, 0.0, 0.203, 0.0, -0.833, -42.841, -0.835, -171.105)
+transform = Transform3D(-0.833, 0.0, -0.203, 0.0, 0.857, 0.0, 0.203, 0.0, -0.833, -42.841, -0.875, -171.105)
 
 [node name="Pine95" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.932, 0.0, -0.015, 0.0, 0.932, 0.0, 0.015, 0.0, 0.932, -38.265, -0.011, -169.728)
+transform = Transform3D(0.932, 0.0, -0.015, 0.0, 0.932, 0.0, 0.015, 0.0, 0.932, -38.265, -0.152, -169.728)
 
 [node name="Pine96" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.917, 0.0, -0.586, 0.0, 1.088, 0.0, 0.586, 0.0, -0.917, -32.173, 1.375, -171.95)
+transform = Transform3D(-0.917, 0.0, -0.586, 0.0, 1.088, 0.0, 0.586, 0.0, -0.917, -32.173, 1.307, -171.95)
 
 [node name="Young43" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.567, 0.0, -0.233, 0.0, 0.613, 0.0, 0.233, 0.0, 0.567, -20.958, 0.96, -170.413)
+transform = Transform3D(0.567, 0.0, -0.233, 0.0, 0.613, 0.0, 0.233, 0.0, 0.567, -20.958, 0.875, -170.413)
 
 [node name="Pine97" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.37, 0.0, 0.917, 0.0, 0.989, 0.0, -0.917, 0.0, -0.37, -16.082, 1.091, -171.968)
+transform = Transform3D(-0.37, 0.0, 0.917, 0.0, 0.989, 0.0, -0.917, 0.0, -0.37, -16.082, 1.037, -171.968)
 
 [node name="Pine98" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.588, 0.0, 1.04, 0.0, 1.195, 0.0, -1.04, 0.0, -0.588, -13.271, 1.234, -170.38)
+transform = Transform3D(-0.588, 0.0, 1.04, 0.0, 1.195, 0.0, -1.04, 0.0, -0.588, -13.271, 1.177, -170.38)
 
 [node name="Pine99" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.255, 0.0, 0.894, 0.0, 0.93, 0.0, -0.894, 0.0, -0.255, -8.396, 1.002, -171.069)
+transform = Transform3D(-0.255, 0.0, 0.894, 0.0, 0.93, 0.0, -0.894, 0.0, -0.255, -8.396, 0.867, -171.069)
 
 [node name="Young44" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.681, 0.0, -0.132, 0.0, 0.694, 0.0, 0.132, 0.0, -0.681, -3.546, 1.293, -171.881)
+transform = Transform3D(-0.681, 0.0, -0.132, 0.0, 0.694, 0.0, 0.132, 0.0, -0.681, -3.546, 1.207, -171.881)
 
 [node name="Pine100" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.614, 0.0, 1.029, 0.0, 1.198, 0.0, -1.029, 0.0, -0.614, 8.644, 0.211, -171.448)
+transform = Transform3D(-0.614, 0.0, 1.029, 0.0, 1.198, 0.0, -1.029, 0.0, -0.614, 8.644, 0.033, -171.448)
 
 [node name="Pine101" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.941, 0.0, 0.235, 0.0, 0.969, 0.0, -0.235, 0.0, -0.941, 12.066, 0.45, -168.005)
+transform = Transform3D(-0.941, 0.0, 0.235, 0.0, 0.969, 0.0, -0.235, 0.0, -0.941, 12.066, 0.393, -168.005)
 
 [node name="Pine102" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.941, 0.0, -0.01, 0.0, 0.941, 0.0, 0.01, 0.0, 0.941, 29.858, -1.305, -171.615)
+transform = Transform3D(0.941, 0.0, -0.01, 0.0, 0.941, 0.0, 0.01, 0.0, 0.941, 29.858, -1.363, -171.615)
 
 [node name="Oak47" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.163, 0.0, -0.986, 0.0, 0.999, 0.0, 0.986, 0.0, -0.163, 34.714, -1.022, -169.233)
+transform = Transform3D(-0.163, 0.0, -0.986, 0.0, 0.999, 0.0, 0.986, 0.0, -0.163, 34.714, -1.079, -169.233)
 
 [node name="Oak48" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-1.103, 0.0, 0.179, 0.0, 1.117, 0.0, -0.179, 0.0, -1.103, 39.886, -0.389, -170.087)
+transform = Transform3D(-1.103, 0.0, 0.179, 0.0, 1.117, 0.0, -0.179, 0.0, -1.103, 39.886, -0.495, -170.087)
 
 [node name="Oak49" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-1.172, 0.0, 0.096, 0.0, 1.176, 0.0, -0.096, 0.0, -1.172, 44.48, 0.117, -169.11)
+transform = Transform3D(-1.172, 0.0, 0.096, 0.0, 1.176, 0.0, -0.096, 0.0, -1.172, 44.48, 0.056, -169.11)
 
 [node name="Pine103" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.901, 0.0, -0.215, 0.0, 0.927, 0.0, 0.215, 0.0, -0.901, -42.041, 0.189, -164.477)
+transform = Transform3D(-0.901, 0.0, -0.215, 0.0, 0.927, 0.0, 0.215, 0.0, -0.901, -42.041, 0.147, -164.477)
 
 [node name="Pine104" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-1.137, 0.0, 0.088, 0.0, 1.14, 0.0, -0.088, 0.0, -1.137, -38.353, 0.026, -164.933)
+transform = Transform3D(-1.137, 0.0, 0.088, 0.0, 1.14, 0.0, -0.088, 0.0, -1.137, -38.353, -0.04, -164.933)
 
 [node name="Young45" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.372, 0.0, 0.762, 0.0, 0.848, 0.0, -0.762, 0.0, 0.372, -33.51, 1.191, -165.167)
+transform = Transform3D(0.372, 0.0, 0.762, 0.0, 0.848, 0.0, -0.762, 0.0, 0.372, -33.51, 1.14, -165.167)
 
 [node name="Oak50" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.245, 0.0, 0.929, 0.0, 0.961, 0.0, -0.929, 0.0, 0.245, -27.713, 1.015, -165.92)
+transform = Transform3D(0.245, 0.0, 0.929, 0.0, 0.961, 0.0, -0.929, 0.0, 0.245, -27.713, 0.982, -165.92)
 
 [node name="Pine105" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.538, 0.0, 0.939, 0.0, 1.082, 0.0, -0.939, 0.0, 0.538, -21.884, 1.473, -164.068)
+transform = Transform3D(0.538, 0.0, 0.939, 0.0, 1.082, 0.0, -0.939, 0.0, 0.538, -21.884, 1.299, -164.068)
 
 [node name="Pine106" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.728, 0.0, -0.665, 0.0, 0.986, 0.0, 0.665, 0.0, -0.728, -18.385, 1.424, -165.225)
+transform = Transform3D(-0.728, 0.0, -0.665, 0.0, 0.986, 0.0, 0.665, 0.0, -0.728, -18.385, 1.396, -165.225)
 
 [node name="Pine107" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.171, 0.0, -0.101, 0.0, 1.176, 0.0, 0.101, 0.0, -1.171, -11.11, 1.551, -163.72)
+transform = Transform3D(-1.171, 0.0, -0.101, 0.0, 1.176, 0.0, 0.101, 0.0, -1.171, -11.11, 1.489, -163.72)
 
 [node name="Oak51" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-1.105, 0.0, 0.22, 0.0, 1.127, 0.0, -0.22, 0.0, -1.105, 2.624, 1.889, -163.533)
+transform = Transform3D(-1.105, 0.0, 0.22, 0.0, 1.127, 0.0, -0.22, 0.0, -1.105, 2.624, 1.774, -163.533)
 
 [node name="Oak52" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.848, 0.0, 0.699, 0.0, 1.099, 0.0, -0.699, 0.0, -0.848, 6.877, 1.85, -165.943)
+transform = Transform3D(-0.848, 0.0, 0.699, 0.0, 1.099, 0.0, -0.699, 0.0, -0.848, 6.877, 1.834, -165.943)
 
 [node name="Pine108" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.377, 0.0, 0.982, 0.0, 1.052, 0.0, -0.982, 0.0, -0.377, 18.857, -0.319, -166.204)
+transform = Transform3D(-0.377, 0.0, 0.982, 0.0, 1.052, 0.0, -0.982, 0.0, -0.377, 18.857, -0.466, -166.204)
 
 [node name="Pine109" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.169, 0.0, -0.022, 0.0, 1.169, 0.0, 0.022, 0.0, -1.169, 24.92, -1.529, -166.193)
+transform = Transform3D(-1.169, 0.0, -0.022, 0.0, 1.169, 0.0, 0.022, 0.0, -1.169, 24.92, -1.571, -166.193)
 
 [node name="Young46" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.588, 0.0, 0.71, 0.0, 0.922, 0.0, -0.71, 0.0, -0.588, 27.448, -1.551, -166.771)
+transform = Transform3D(-0.588, 0.0, 0.71, 0.0, 0.922, 0.0, -0.71, 0.0, -0.588, 27.448, -1.575, -166.771)
 
 [node name="Pine110" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.199, 0.0, -1.128, 0.0, 1.145, 0.0, 1.128, 0.0, 0.199, 32.608, -1.121, -166.108)
+transform = Transform3D(0.199, 0.0, -1.128, 0.0, 1.145, 0.0, 1.128, 0.0, 0.199, 32.608, -1.214, -166.108)
 
 [node name="Pine111" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.153, 0.0, -1.123, 0.0, 1.134, 0.0, 1.123, 0.0, -0.153, 36.55, -0.316, -164.274)
+transform = Transform3D(-0.153, 0.0, -1.123, 0.0, 1.134, 0.0, 1.123, 0.0, -0.153, 36.55, -0.356, -164.274)
 
 [node name="Rock9" parent="." instance=ExtResource("rock6")]
-transform = Transform3D(0.794, 0.0, 0.707, 0.0, 1.063, 0.0, -0.707, 0.0, 0.794, 42.677, 0.17, -164.052)
+transform = Transform3D(0.778, -0.184, 0.701, 0.183, 1.045, 0.07, -0.701, 0.069, 0.797, 42.677, 0.17, -164.052)
 
 [node name="Pine112" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.722, 0.0, -0.463, 0.0, 0.858, 0.0, 0.463, 0.0, -0.722, 46.558, 0.657, -164.89)
+transform = Transform3D(-0.722, 0.0, -0.463, 0.0, 0.858, 0.0, 0.463, 0.0, -0.722, 46.558, 0.599, -164.89)
 
 [node name="Pine113" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.063, 0.0, 0.952, 0.0, 0.954, 0.0, -0.952, 0.0, -0.063, -40.428, -0.033, -160.716)
+transform = Transform3D(-0.063, 0.0, 0.952, 0.0, 0.954, 0.0, -0.952, 0.0, -0.063, -40.428, -0.078, -160.716)
 
 [node name="Oak53" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.182, 0.0, -0.936, 0.0, 0.953, 0.0, 0.936, 0.0, 0.182, -37.47, -0.075, -158.617)
+transform = Transform3D(0.182, 0.0, -0.936, 0.0, 0.953, 0.0, 0.936, 0.0, 0.182, -37.47, -0.141, -158.617)
 
 [node name="Young47" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.23, 0.0, 0.693, 0.0, 0.73, 0.0, -0.693, 0.0, -0.23, -32.475, 1.186, -159.334)
+transform = Transform3D(-0.23, 0.0, 0.693, 0.0, 0.73, 0.0, -0.693, 0.0, -0.23, -32.475, 1.07, -159.334)
 
 [node name="Oak54" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.917, 0.0, 0.495, 0.0, 1.042, 0.0, -0.495, 0.0, -0.917, -26.618, 1.242, -160.441)
+transform = Transform3D(-0.917, 0.0, 0.495, 0.0, 1.042, 0.0, -0.495, 0.0, -0.917, -26.618, 1.16, -160.441)
 
 [node name="Pine114" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.749, 0.0, 0.857, 0.0, 1.139, 0.0, -0.857, 0.0, 0.749, -20.655, 0.813, -160.627)
+transform = Transform3D(0.749, 0.0, 0.857, 0.0, 1.139, 0.0, -0.857, 0.0, 0.749, -20.655, 0.803, -160.627)
 
 [node name="Oak55" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.47, 0.0, 0.872, 0.0, 0.99, 0.0, -0.872, 0.0, -0.47, -3.041, 1.304, -158.68)
+transform = Transform3D(-0.47, 0.0, 0.872, 0.0, 0.99, 0.0, -0.872, 0.0, -0.47, -3.041, 1.263, -158.68)
 
 [node name="Pine115" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.202, 0.0, -0.929, 0.0, 0.951, 0.0, 0.929, 0.0, 0.202, 14.787, 0.268, -161.572)
+transform = Transform3D(0.202, 0.0, -0.929, 0.0, 0.951, 0.0, 0.929, 0.0, 0.202, 14.787, 0.262, -161.572)
 
 [node name="Stump4" parent="." instance=ExtResource("log")]
-transform = Transform3D(-0.785, 0.0, -0.62, 0.0, 1.0, 0.0, 0.62, 0.0, -0.785, 23.039, -1.567, -161.453)
+transform = Transform3D(-0.785, 0.077, -0.615, -0.005, 0.991, 0.13, 0.62, 0.105, -0.778, 23.039, -1.567, -161.453)
 
 [node name="Young48" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.949, 0.0, 0.005, 0.0, 0.949, 0.0, -0.005, 0.0, 0.949, 29.866, -0.731, -160.304)
+transform = Transform3D(0.949, 0.0, 0.005, 0.0, 0.949, 0.0, -0.005, 0.0, 0.949, 29.866, -0.806, -160.304)
 
 [node name="Pine116" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.4, 0.0, 0.951, 0.0, 1.032, 0.0, -0.951, 0.0, 0.4, 33.836, -0.352, -161.487)
+transform = Transform3D(0.4, 0.0, 0.951, 0.0, 1.032, 0.0, -0.951, 0.0, 0.4, 33.836, -0.39, -161.487)
 
 [node name="Oak56" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.882, 0.0, 0.064, 0.0, 0.885, 0.0, -0.064, 0.0, 0.882, 36.897, -0.231, -161.252)
+transform = Transform3D(0.882, 0.0, 0.064, 0.0, 0.885, 0.0, -0.064, 0.0, 0.882, 36.897, -0.27, -161.252)
 
 [node name="Oak57" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.424, 0.0, 1.077, 0.0, 1.157, 0.0, -1.077, 0.0, 0.424, 49.575, 1.137, -161.167)
+transform = Transform3D(0.424, 0.0, 1.077, 0.0, 1.157, 0.0, -1.077, 0.0, 0.424, 49.575, 1.076, -161.167)
 
 [node name="Oak58" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.848, 0.0, -0.795, 0.0, 1.163, 0.0, 0.795, 0.0, 0.848, -35.171, -0.039, -156.091)
+transform = Transform3D(0.848, 0.0, -0.795, 0.0, 1.163, 0.0, 0.795, 0.0, 0.848, -35.171, -0.074, -156.091)
 
 [node name="Oak59" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(1.081, 0.0, 0.245, 0.0, 1.109, 0.0, -0.245, 0.0, 1.081, -25.249, 0.857, -156.209)
+transform = Transform3D(1.081, 0.0, 0.245, 0.0, 1.109, 0.0, -0.245, 0.0, 1.081, -25.249, 0.81, -156.209)
 
 [node name="Pine117" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.268, 0.0, -1.085, 0.0, 1.118, 0.0, 1.085, 0.0, -0.268, -23.676, 0.814, -153.23)
+transform = Transform3D(-0.268, 0.0, -1.085, 0.0, 1.118, 0.0, 1.085, 0.0, -0.268, -23.676, 0.79, -153.23)
 
 [node name="Young49" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.171, 0.0, -0.596, 0.0, 0.62, 0.0, 0.596, 0.0, 0.171, -3.135, 1.077, -154.316)
+transform = Transform3D(0.171, 0.0, -0.596, 0.0, 0.62, 0.0, 0.596, 0.0, 0.171, -3.135, 0.981, -154.316)
 
 [node name="Young50" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.741, 0.0, 0.274, 0.0, 0.79, 0.0, -0.274, 0.0, 0.741, 4.886, 0.637, -154.034)
+transform = Transform3D(0.741, 0.0, 0.274, 0.0, 0.79, 0.0, -0.274, 0.0, 0.741, 4.886, 0.541, -154.034)
 
 [node name="Oak60" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.78, 0.0, 0.371, 0.0, 0.864, 0.0, -0.371, 0.0, -0.78, 13.274, -0.377, -156.029)
+transform = Transform3D(-0.78, 0.0, 0.371, 0.0, 0.864, 0.0, -0.371, 0.0, -0.78, 13.274, -0.508, -156.029)
 
 [node name="Pine118" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.308, 0.0, -1.115, 0.0, 1.157, 0.0, 1.115, 0.0, 0.308, 19.618, -1.597, -154.638)
+transform = Transform3D(0.308, 0.0, -1.115, 0.0, 1.157, 0.0, 1.115, 0.0, 0.308, 19.618, -1.671, -154.638)
 
 [node name="Young51" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.497, 0.0, 0.075, 0.0, 0.502, 0.0, -0.075, 0.0, -0.497, 21.014, -1.856, -156.995)
+transform = Transform3D(-0.497, 0.0, 0.075, 0.0, 0.502, 0.0, -0.075, 0.0, -0.497, 21.014, -1.904, -156.995)
 
 [node name="Young52" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.378, 0.0, 0.514, 0.0, 0.638, 0.0, -0.514, 0.0, -0.378, 27.399, -2.06, -154.47)
+transform = Transform3D(-0.378, 0.0, 0.514, 0.0, 0.638, 0.0, -0.514, 0.0, -0.378, 27.399, -2.102, -154.47)
 
 [node name="Young53" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.136, 0.0, -0.627, 0.0, 0.641, 0.0, 0.627, 0.0, -0.136, 31.358, -0.834, -156.545)
+transform = Transform3D(-0.136, 0.0, -0.627, 0.0, 0.641, 0.0, 0.627, 0.0, -0.136, 31.358, -0.941, -156.545)
 
 [node name="Young54" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.144, 0.0, -0.841, 0.0, 0.854, 0.0, 0.841, 0.0, -0.144, 39.668, 0.352, -153.478)
+transform = Transform3D(-0.144, 0.0, -0.841, 0.0, 0.854, 0.0, 0.841, 0.0, -0.144, 39.668, 0.254, -153.478)
 
 [node name="Pine119" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.13, 0.0, -0.793, 0.0, 0.804, 0.0, 0.793, 0.0, -0.13, 42.306, 0.671, -154.21)
+transform = Transform3D(-0.13, 0.0, -0.793, 0.0, 0.804, 0.0, 0.793, 0.0, -0.13, 42.306, 0.647, -154.21)
 
 [node name="Oak61" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.385, 0.0, 0.717, 0.0, 0.814, 0.0, -0.717, 0.0, 0.385, 47.776, 1.308, -156.671)
+transform = Transform3D(0.385, 0.0, 0.717, 0.0, 0.814, 0.0, -0.717, 0.0, 0.385, 47.776, 1.219, -156.671)
 
 [node name="Oak62" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.86, 0.0, 0.025, 0.0, 0.86, 0.0, -0.025, 0.0, -0.86, -36.21, -0.261, -150.806)
+transform = Transform3D(-0.86, 0.0, 0.025, 0.0, 0.86, 0.0, -0.025, 0.0, -0.86, -36.21, -0.265, -150.806)
 
 [node name="Young55" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.523, 0.0, 0.2, 0.0, 0.56, 0.0, -0.2, 0.0, 0.523, -31.254, -0.232, -149.728)
+transform = Transform3D(0.523, 0.0, 0.2, 0.0, 0.56, 0.0, -0.2, 0.0, 0.523, -31.254, -0.244, -149.728)
 
 [node name="Pine120" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(1.095, 0.0, 0.36, 0.0, 1.152, 0.0, -0.36, 0.0, 1.095, -27.028, 0.359, -151.283)
+transform = Transform3D(1.095, 0.0, 0.36, 0.0, 1.152, 0.0, -0.36, 0.0, 1.095, -27.028, 0.203, -151.283)
 
 [node name="Pine121" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.698, 0.0, -0.63, 0.0, 0.941, 0.0, 0.63, 0.0, -0.698, -21.52, 0.621, -150.44)
+transform = Transform3D(-0.698, 0.0, -0.63, 0.0, 0.941, 0.0, 0.63, 0.0, -0.698, -21.52, 0.532, -150.44)
 
 [node name="Stump5" parent="." instance=ExtResource("stump")]
-transform = Transform3D(0.999, 0.0, -0.045, 0.0, 1.0, 0.0, 0.045, 0.0, 0.999, -7.563, 0.239, -150.584)
+transform = Transform3D(0.997, 0.068, -0.042, -0.064, 0.994, 0.088, 0.047, -0.085, 0.995, -7.563, 0.239, -150.584)
 
 [node name="Stump6" parent="." instance=ExtResource("stump")]
-transform = Transform3D(0.255, 0.0, -0.967, 0.0, 1.0, 0.0, 0.967, 0.0, 0.255, -0.312, 0.655, -151.601)
+transform = Transform3D(0.257, -0.029, -0.966, -0.159, 0.985, -0.071, 0.953, 0.172, 0.248, -0.312, 0.655, -151.601)
 
 [node name="Oak63" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.816, 0.0, -0.819, 0.0, 1.156, 0.0, 0.819, 0.0, -0.816, 4.106, 0.013, -150.791)
+transform = Transform3D(-0.816, 0.0, -0.819, 0.0, 1.156, 0.0, 0.819, 0.0, -0.816, 4.106, -0.149, -150.791)
 
 [node name="Pine122" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-1.039, 0.0, -0.47, 0.0, 1.14, 0.0, 0.47, 0.0, -1.039, 9.307, -1.119, -151.154)
+transform = Transform3D(-1.039, 0.0, -0.47, 0.0, 1.14, 0.0, 0.47, 0.0, -1.039, 9.307, -1.234, -151.154)
 
 [node name="Oak64" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.433, 0.0, -0.881, 0.0, 0.982, 0.0, 0.881, 0.0, 0.433, 12.135, -1.705, -150.679)
+transform = Transform3D(0.433, 0.0, -0.881, 0.0, 0.982, 0.0, 0.881, 0.0, 0.433, 12.135, -1.779, -150.679)
 
 [node name="Pine123" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.396, 0.0, -1.084, 0.0, 1.154, 0.0, 1.084, 0.0, 0.396, 18.31, -1.618, -148.831)
+transform = Transform3D(0.396, 0.0, -1.084, 0.0, 1.154, 0.0, 1.084, 0.0, 0.396, 18.31, -1.723, -148.831)
 
 [node name="Oak65" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-1.049, 0.0, 0.39, 0.0, 1.119, 0.0, -0.39, 0.0, -1.049, 22.11, -1.382, -149.773)
+transform = Transform3D(-1.049, 0.0, 0.39, 0.0, 1.119, 0.0, -0.39, 0.0, -1.049, 22.11, -1.426, -149.773)
 
 [node name="Oak66" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.67, 0.0, -0.494, 0.0, 0.832, 0.0, 0.494, 0.0, 0.67, 27.475, -1.936, -149.11)
+transform = Transform3D(0.67, 0.0, -0.494, 0.0, 0.832, 0.0, 0.494, 0.0, 0.67, 27.475, -1.972, -149.11)
 
 [node name="Oak67" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.022, 0.0, 0.942, 0.0, 0.942, 0.0, -0.942, 0.0, -0.022, 32.806, -1.146, -151.024)
+transform = Transform3D(-0.022, 0.0, 0.942, 0.0, 0.942, 0.0, -0.942, 0.0, -0.022, 32.806, -1.27, -151.024)
 
 [node name="Pine124" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-1.026, 0.0, 0.551, 0.0, 1.165, 0.0, -0.551, 0.0, -1.026, 36.171, -0.867, -150.123)
+transform = Transform3D(-1.026, 0.0, 0.551, 0.0, 1.165, 0.0, -0.551, 0.0, -1.026, 36.171, -0.96, -150.123)
 
 [node name="Oak68" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.239, 0.0, -0.839, 0.0, 0.872, 0.0, 0.839, 0.0, -0.239, 43.985, 0.62, -151.808)
+transform = Transform3D(-0.239, 0.0, -0.839, 0.0, 0.872, 0.0, 0.839, 0.0, -0.239, 43.985, 0.617, -151.808)
 
 [node name="Pine125" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.016, 0.0, -0.127, 0.0, 1.024, 0.0, 0.127, 0.0, -1.016, 46.124, 0.163, -148.826)
+transform = Transform3D(-1.016, 0.0, -0.127, 0.0, 1.024, 0.0, 0.127, 0.0, -1.016, 46.124, 0.113, -148.826)
 
 [node name="Pine126" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.778, 0.0, 0.509, 0.0, 0.93, 0.0, -0.509, 0.0, 0.778, -40.736, -0.553, -146.156)
+transform = Transform3D(0.778, 0.0, 0.509, 0.0, 0.93, 0.0, -0.509, 0.0, 0.778, -40.736, -0.701, -146.156)
 
 [node name="Oak69" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.807, 0.0, 0.309, 0.0, 0.864, 0.0, -0.309, 0.0, 0.807, -37.014, -0.686, -146.047)
+transform = Transform3D(0.807, 0.0, 0.309, 0.0, 0.864, 0.0, -0.309, 0.0, 0.807, -37.014, -0.774, -146.047)
 
 [node name="Oak70" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.872, 0.0, 0.214, 0.0, 0.898, 0.0, -0.214, 0.0, -0.872, -31.297, -0.619, -143.904)
+transform = Transform3D(-0.872, 0.0, 0.214, 0.0, 0.898, 0.0, -0.214, 0.0, -0.872, -31.297, -0.688, -143.904)
 
 [node name="Oak71" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.7, 0.0, 0.565, 0.0, 0.9, 0.0, -0.565, 0.0, 0.7, -28.154, -0.472, -143.488)
+transform = Transform3D(0.7, 0.0, 0.565, 0.0, 0.9, 0.0, -0.565, 0.0, 0.7, -28.154, -0.531, -143.488)
 
 [node name="Oak72" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(1.074, 0.0, 0.233, 0.0, 1.099, 0.0, -0.233, 0.0, 1.074, -6.322, 0.558, -145.893)
+transform = Transform3D(1.074, 0.0, 0.233, 0.0, 1.099, 0.0, -0.233, 0.0, 1.074, -6.322, 0.517, -145.893)
 
 [node name="Young56" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.037, 0.0, 0.772, 0.0, 0.772, 0.0, -0.772, 0.0, 0.037, -3.912, 0.404, -143.484)
+transform = Transform3D(0.037, 0.0, 0.772, 0.0, 0.772, 0.0, -0.772, 0.0, 0.037, -3.912, 0.344, -143.484)
 
 [node name="Young57" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.266, 0.0, -0.933, 0.0, 0.97, 0.0, 0.933, 0.0, -0.266, 1.072, 0.582, -146.094)
+transform = Transform3D(-0.266, 0.0, -0.933, 0.0, 0.97, 0.0, 0.933, 0.0, -0.266, 1.072, 0.566, -146.094)
 
 [node name="Oak73" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.642, 0.0, -0.715, 0.0, 0.961, 0.0, 0.715, 0.0, -0.642, 8.615, -1.081, -143.851)
+transform = Transform3D(-0.642, 0.0, -0.715, 0.0, 0.961, 0.0, 0.715, 0.0, -0.642, 8.615, -1.122, -143.851)
 
 [node name="Young58" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.581, 0.0, -0.473, 0.0, 0.749, 0.0, 0.473, 0.0, 0.581, 11.355, -1.784, -145.453)
+transform = Transform3D(0.581, 0.0, -0.473, 0.0, 0.749, 0.0, 0.473, 0.0, 0.581, 11.355, -1.889, -145.453)
 
 [node name="Young59" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.064, 0.0, 0.713, 0.0, 0.715, 0.0, -0.713, 0.0, 0.064, 16.609, -2.283, -143.901)
+transform = Transform3D(0.064, 0.0, 0.713, 0.0, 0.715, 0.0, -0.713, 0.0, 0.064, 16.609, -2.301, -143.901)
 
 [node name="Pine127" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.167, 0.0, 1.146, 0.0, 1.159, 0.0, -1.146, 0.0, 0.167, 22.011, -1.947, -144.078)
+transform = Transform3D(0.167, 0.0, 1.146, 0.0, 1.159, 0.0, -1.146, 0.0, 0.167, 22.011, -1.99, -144.078)
 
 [node name="Pine128" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.836, 0.0, 0.041, 0.0, 0.837, 0.0, -0.041, 0.0, 0.836, 28.802, -1.712, -143.063)
+transform = Transform3D(0.836, 0.0, 0.041, 0.0, 0.837, 0.0, -0.041, 0.0, 0.836, 28.802, -1.801, -143.063)
 
 [node name="Oak74" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.314, 0.0, 0.924, 0.0, 0.976, 0.0, -0.924, 0.0, -0.314, 34.662, -1.158, -143.076)
+transform = Transform3D(-0.314, 0.0, 0.924, 0.0, 0.976, 0.0, -0.924, 0.0, -0.314, 34.662, -1.17, -143.076)
 
 [node name="Oak75" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.327, 0.0, -0.965, 0.0, 1.018, 0.0, 0.965, 0.0, 0.327, 38.761, -0.983, -146.947)
+transform = Transform3D(0.327, 0.0, -0.965, 0.0, 1.018, 0.0, 0.965, 0.0, 0.327, 38.761, -1.062, -146.947)
 
 [node name="Young60" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.181, 0.0, -0.675, 0.0, 0.699, 0.0, 0.675, 0.0, 0.181, 44.03, 0.339, -144.36)
+transform = Transform3D(0.181, 0.0, -0.675, 0.0, 0.699, 0.0, 0.675, 0.0, 0.181, 44.03, 0.26, -144.36)
 
 [node name="Young61" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.256, 0.0, -0.41, 0.0, 0.483, 0.0, 0.41, 0.0, -0.256, 47.685, 0.569, -145.138)
+transform = Transform3D(-0.256, 0.0, -0.41, 0.0, 0.483, 0.0, 0.41, 0.0, -0.256, 47.685, 0.519, -145.138)
 
 [node name="Oak76" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.446, 0.0, 1.036, 0.0, 1.128, 0.0, -1.036, 0.0, -0.446, -42.221, -1.651, -140.585)
+transform = Transform3D(-0.446, 0.0, 1.036, 0.0, 1.128, 0.0, -1.036, 0.0, -0.446, -42.221, -1.779, -140.585)
 
 [node name="Young62" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.318, 0.0, 0.925, 0.0, 0.978, 0.0, -0.925, 0.0, -0.318, -35.676, -0.983, -141.02)
+transform = Transform3D(-0.318, 0.0, 0.925, 0.0, 0.978, 0.0, -0.925, 0.0, -0.318, -35.676, -1.065, -141.02)
 
 [node name="Oak77" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.371, 0.0, 1.018, 0.0, 1.084, 0.0, -1.018, 0.0, 0.371, -30.212, -0.813, -141.047)
+transform = Transform3D(0.371, 0.0, 1.018, 0.0, 1.084, 0.0, -1.018, 0.0, 0.371, -30.212, -0.825, -141.047)
 
 [node name="Oak78" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-1.143, 0.0, 0.311, 0.0, 1.185, 0.0, -0.311, 0.0, -1.143, -27.809, -0.549, -138.443)
+transform = Transform3D(-1.143, 0.0, 0.311, 0.0, 1.185, 0.0, -0.311, 0.0, -1.143, -27.809, -0.616, -138.443)
 
 [node name="Rock10" parent="." instance=ExtResource("rock4")]
-transform = Transform3D(0.166, 0.0, 0.95, 0.0, 0.965, 0.0, -0.95, 0.0, 0.166, -11.646, -0.503, -139.58)
+transform = Transform3D(0.166, 0.02, 0.95, -0.039, 0.964, -0.014, -0.95, -0.036, 0.166, -11.646, -0.503, -139.58)
 
 [node name="Oak79" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.627, 0.0, -0.779, 0.0, 1.0, 0.0, 0.779, 0.0, 0.627, -6.028, 0.008, -138.083)
+transform = Transform3D(0.627, 0.0, -0.779, 0.0, 1.0, 0.0, 0.779, 0.0, 0.627, -6.028, -0.029, -138.083)
 
 [node name="Oak80" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.084, 0.0, 0.887, 0.0, 0.891, 0.0, -0.887, 0.0, 0.084, -2.68, 0.324, -140.26)
+transform = Transform3D(0.084, 0.0, 0.887, 0.0, 0.891, 0.0, -0.887, 0.0, 0.084, -2.68, 0.291, -140.26)
 
 [node name="Young63" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.195, 0.0, 0.463, 0.0, 0.503, 0.0, -0.463, 0.0, -0.195, 4.838, -0.37, -140.384)
+transform = Transform3D(-0.195, 0.0, 0.463, 0.0, 0.503, 0.0, -0.463, 0.0, -0.195, 4.838, -0.45, -140.384)
 
 [node name="Rock11" parent="." instance=ExtResource("rock4")]
-transform = Transform3D(-1.234, 0.0, -0.123, 0.0, 1.241, 0.0, 0.123, 0.0, -1.234, 9.395, -1.194, -140.186)
+transform = Transform3D(-1.234, 0.045, -0.119, 0.025, 1.224, 0.203, 0.125, 0.2, -1.218, 9.395, -1.194, -140.186)
 
 [node name="Pine129" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.553, 0.0, -0.748, 0.0, 0.93, 0.0, 0.748, 0.0, 0.553, 16.543, -2.226, -140.7)
+transform = Transform3D(0.553, 0.0, -0.748, 0.0, 0.93, 0.0, 0.748, 0.0, 0.553, 16.543, -2.247, -140.7)
 
 [node name="Oak81" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-1.063, 0.0, -0.057, 0.0, 1.065, 0.0, 0.057, 0.0, -1.063, 22.01, -1.702, -141.172)
+transform = Transform3D(-1.063, 0.0, -0.057, 0.0, 1.065, 0.0, 0.057, 0.0, -1.063, 22.01, -1.777, -141.172)
 
 [node name="Oak82" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.926, 0.0, 0.233, 0.0, 0.955, 0.0, -0.233, 0.0, -0.926, 27.683, -1.179, -138.536)
+transform = Transform3D(-0.926, 0.0, 0.233, 0.0, 0.955, 0.0, -0.233, 0.0, -0.926, 27.683, -1.225, -138.536)
 
 [node name="Young64" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.704, 0.0, -0.162, 0.0, 0.722, 0.0, 0.162, 0.0, -0.704, 37.785, -1.053, -140.164)
+transform = Transform3D(-0.704, 0.0, -0.162, 0.0, 0.722, 0.0, 0.162, 0.0, -0.704, 37.785, -1.091, -140.164)
 
 [node name="Oak83" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.704, 0.0, 0.914, 0.0, 1.154, 0.0, -0.914, 0.0, 0.704, 44.314, -0.086, -138.842)
+transform = Transform3D(0.704, 0.0, 0.914, 0.0, 1.154, 0.0, -0.914, 0.0, 0.704, 44.314, -0.208, -138.842)
 
 [node name="Oak84" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.887, 0.0, 0.213, 0.0, 0.912, 0.0, -0.213, 0.0, -0.887, 48.463, 0.638, -140.35)
+transform = Transform3D(-0.887, 0.0, 0.213, 0.0, 0.912, 0.0, -0.213, 0.0, -0.887, 48.463, 0.553, -140.35)
 
 [node name="Oak85" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.953, 0.0, -0.366, 0.0, 1.021, 0.0, 0.366, 0.0, -0.953, -47.547, -2.253, -135.245)
+transform = Transform3D(-0.953, 0.0, -0.366, 0.0, 1.021, 0.0, 0.366, 0.0, -0.953, -47.547, -2.395, -135.245)
 
 [node name="Pine130" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.909, 0.0, 0.162, 0.0, 0.923, 0.0, -0.162, 0.0, -0.909, -42.443, -2.47, -134.658)
+transform = Transform3D(-0.909, 0.0, 0.162, 0.0, 0.923, 0.0, -0.162, 0.0, -0.909, -42.443, -2.531, -134.658)
 
 [node name="Oak86" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.921, 0.0, -0.162, 0.0, 0.935, 0.0, 0.162, 0.0, -0.921, -36.592, -2.186, -135.234)
+transform = Transform3D(-0.921, 0.0, -0.162, 0.0, 0.935, 0.0, 0.162, 0.0, -0.921, -36.592, -2.25, -135.234)
 
 [node name="Oak87" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.43, 0.0, -0.987, 0.0, 1.076, 0.0, 0.987, 0.0, 0.43, -33.887, -2.027, -134.735)
+transform = Transform3D(0.43, 0.0, -0.987, 0.0, 1.076, 0.0, 0.987, 0.0, 0.43, -33.887, -2.098, -134.735)
 
 [node name="Pine131" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.99, 0.0, -0.648, 0.0, 1.183, 0.0, 0.648, 0.0, -0.99, -27.696, -0.902, -135.096)
+transform = Transform3D(-0.99, 0.0, -0.648, 0.0, 1.183, 0.0, 0.648, 0.0, -0.99, -27.696, -0.97, -135.096)
 
 [node name="Oak88" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.562, 0.0, -0.908, 0.0, 1.068, 0.0, 0.908, 0.0, 0.562, -13.937, -0.616, -135.32)
+transform = Transform3D(0.562, 0.0, -0.908, 0.0, 1.068, 0.0, 0.908, 0.0, 0.562, -13.937, -0.65, -135.32)
 
 [node name="Oak89" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.546, 0.0, -0.614, 0.0, 0.822, 0.0, 0.614, 0.0, -0.546, -2.891, 0.326, -136.4)
+transform = Transform3D(-0.546, 0.0, -0.614, 0.0, 0.822, 0.0, 0.614, 0.0, -0.546, -2.891, 0.273, -136.4)
 
 [node name="Pine132" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.86, 0.0, -0.806, 0.0, 1.179, 0.0, 0.806, 0.0, -0.86, 4.399, -1.113, -136.754)
+transform = Transform3D(-0.86, 0.0, -0.806, 0.0, 1.179, 0.0, 0.806, 0.0, -0.86, 4.399, -1.202, -136.754)
 
 [node name="Young65" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.249, 0.0, -0.502, 0.0, 0.561, 0.0, 0.502, 0.0, -0.249, 7.574, -1.658, -133.671)
+transform = Transform3D(-0.249, 0.0, -0.502, 0.0, 0.561, 0.0, 0.502, 0.0, -0.249, 7.574, -1.718, -133.671)
 
 [node name="Young66" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.299, 0.0, 0.352, 0.0, 0.461, 0.0, -0.352, 0.0, -0.299, 11.511, -1.726, -135.532)
+transform = Transform3D(-0.299, 0.0, 0.352, 0.0, 0.461, 0.0, -0.352, 0.0, -0.299, 11.511, -1.754, -135.532)
 
 [node name="Young67" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.719, 0.0, 0.391, 0.0, 0.818, 0.0, -0.391, 0.0, 0.719, 18.549, -1.066, -133.951)
+transform = Transform3D(0.719, 0.0, 0.391, 0.0, 0.818, 0.0, -0.391, 0.0, 0.719, 18.549, -1.135, -133.951)
 
 [node name="Oak90" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.138, 0.0, 0.872, 0.0, 0.883, 0.0, -0.872, 0.0, -0.138, 24.539, -1.18, -133.574)
+transform = Transform3D(-0.138, 0.0, 0.872, 0.0, 0.883, 0.0, -0.872, 0.0, -0.138, 24.539, -1.262, -133.574)
 
 [node name="Pine133" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.8, 0.0, -0.766, 0.0, 1.108, 0.0, 0.766, 0.0, 0.8, 28.546, -1.317, -135.563)
+transform = Transform3D(0.8, 0.0, -0.766, 0.0, 1.108, 0.0, 0.766, 0.0, 0.8, 28.546, -1.363, -135.563)
 
 [node name="Pine134" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.102, 0.0, -0.846, 0.0, 0.853, 0.0, 0.846, 0.0, -0.102, 34.986, -0.727, -135.476)
+transform = Transform3D(-0.102, 0.0, -0.846, 0.0, 0.853, 0.0, 0.846, 0.0, -0.102, 34.986, -0.746, -135.476)
 
 [node name="Young68" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.357, 0.0, 0.866, 0.0, 0.937, 0.0, -0.866, 0.0, 0.357, 39.667, -0.174, -134.706)
+transform = Transform3D(0.357, 0.0, 0.866, 0.0, 0.937, 0.0, -0.866, 0.0, 0.357, 39.667, -0.292, -134.706)
 
 [node name="Oak91" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.778, 0.0, 0.811, 0.0, 1.123, 0.0, -0.811, 0.0, -0.778, 44.43, 0.341, -135.041)
+transform = Transform3D(-0.778, 0.0, 0.811, 0.0, 1.123, 0.0, -0.811, 0.0, -0.778, 44.43, 0.309, -135.041)
 
 [node name="Young69" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.646, 0.0, 0.675, 0.0, 0.934, 0.0, -0.675, 0.0, 0.646, 48.24, 0.477, -135.571)
+transform = Transform3D(0.646, 0.0, 0.675, 0.0, 0.934, 0.0, -0.675, 0.0, 0.646, 48.24, 0.425, -135.571)
 
 [node name="Pine135" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.332, 0.0, 1.052, 0.0, 1.103, 0.0, -1.052, 0.0, -0.332, -40.383, -1.791, -129.831)
+transform = Transform3D(-0.332, 0.0, 1.052, 0.0, 1.103, 0.0, -1.052, 0.0, -0.332, -40.383, -1.858, -129.831)
 
 [node name="Rock12" parent="." instance=ExtResource("rock2")]
-transform = Transform3D(0.662, 0.0, 0.643, 0.0, 0.923, 0.0, -0.643, 0.0, 0.662, -32.317, -2.26, -130.535)
+transform = Transform3D(0.662, -0.088, 0.637, 0.002, 0.915, 0.124, -0.643, -0.087, 0.656, -32.317, -2.26, -130.535)
 
 [node name="Oak92" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.999, 0.0, 0.266, 0.0, 1.034, 0.0, -0.266, 0.0, 0.999, -13.504, 0.029, -130.283)
+transform = Transform3D(0.999, 0.0, 0.266, 0.0, 1.034, 0.0, -0.266, 0.0, 0.999, -13.504, -0.076, -130.283)
 
 [node name="Young70" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.397, 0.0, -0.366, 0.0, 0.54, 0.0, 0.366, 0.0, -0.397, -5.374, 0.311, -129.458)
+transform = Transform3D(-0.397, 0.0, -0.366, 0.0, 0.54, 0.0, 0.366, 0.0, -0.397, -5.374, 0.267, -129.458)
 
 [node name="Stump7" parent="." instance=ExtResource("stump")]
-transform = Transform3D(-0.441, 0.0, -0.898, 0.0, 1.0, 0.0, 0.898, 0.0, -0.441, -1.685, -0.524, -131.393)
+transform = Transform3D(-0.438, 0.285, -0.853, 0.02, 0.951, 0.308, 0.899, 0.118, -0.422, -1.685, -0.524, -131.393)
 
 [node name="Pine136" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.25, 0.0, -0.948, 0.0, 0.98, 0.0, 0.948, 0.0, -0.25, 1.781, -1.369, -129.138)
+transform = Transform3D(-0.25, 0.0, -0.948, 0.0, 0.98, 0.0, 0.948, 0.0, -0.25, 1.781, -1.422, -129.138)
 
 [node name="Young71" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.414, 0.0, -0.5, 0.0, 0.649, 0.0, 0.5, 0.0, 0.414, 7.528, -1.754, -130.607)
+transform = Transform3D(0.414, 0.0, -0.5, 0.0, 0.649, 0.0, 0.5, 0.0, 0.414, 7.528, -1.781, -130.607)
 
 [node name="Rock13" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(-0.59, 0.0, 1.148, 0.0, 1.291, 0.0, -1.148, 0.0, -0.59, 12.139, -1.411, -131.207)
+transform = Transform3D(-0.579, -0.305, 1.113, -0.095, 1.253, 0.295, -1.15, 0.051, -0.584, 12.139, -1.411, -131.207)
 
 [node name="Young72" parent="." instance=ExtResource("young2")]
-transform = Transform3D(0.644, 0.0, 0.742, 0.0, 0.982, 0.0, -0.742, 0.0, 0.644, 18.336, -0.969, -129.954)
+transform = Transform3D(0.644, 0.0, 0.742, 0.0, 0.982, 0.0, -0.742, 0.0, 0.644, 18.336, -1.0, -129.954)
 
 [node name="Young73" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.785, 0.0, 0.002, 0.0, 0.785, 0.0, -0.002, 0.0, 0.785, 23.27, -0.797, -129.675)
+transform = Transform3D(0.785, 0.0, 0.002, 0.0, 0.785, 0.0, -0.002, 0.0, 0.785, 23.27, -0.867, -129.675)
 
 [node name="Pine137" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(0.027, 0.0, -0.895, 0.0, 0.895, 0.0, 0.895, 0.0, 0.027, 28.136, -0.694, -129.194)
+transform = Transform3D(0.027, 0.0, -0.895, 0.0, 0.895, 0.0, 0.895, 0.0, 0.027, 28.136, -0.73, -129.194)
 
 [node name="Oak93" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.378, 0.0, -0.863, 0.0, 0.943, 0.0, 0.863, 0.0, -0.378, 32.492, -0.537, -131.859)
+transform = Transform3D(-0.378, 0.0, -0.863, 0.0, 0.943, 0.0, 0.863, 0.0, -0.378, 32.492, -0.614, -131.859)
 
 [node name="Oak94" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.655, 0.0, 0.522, 0.0, 0.838, 0.0, -0.522, 0.0, 0.655, 36.537, -0.235, -131.576)
+transform = Transform3D(0.655, 0.0, 0.522, 0.0, 0.838, 0.0, -0.522, 0.0, 0.655, 36.537, -0.366, -131.576)
 
 [node name="Pine138" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(-0.489, 0.0, -0.931, 0.0, 1.051, 0.0, 0.931, 0.0, -0.489, 44.313, 0.272, -130.754)
+transform = Transform3D(-0.489, 0.0, -0.931, 0.0, 1.051, 0.0, 0.931, 0.0, -0.489, 44.313, 0.218, -130.754)
 
 [node name="Oak95" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.816, 0.0, -0.073, 0.0, 0.819, 0.0, 0.073, 0.0, 0.816, -57.233, -2.024, -123.154)
+transform = Transform3D(0.816, 0.0, -0.073, 0.0, 0.819, 0.0, 0.073, 0.0, 0.816, -57.233, -2.123, -123.154)
 
 [node name="Oak96" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.101, 0.0, -0.923, 0.0, 0.929, 0.0, 0.923, 0.0, -0.101, -51.505, -2.986, -125.419)
+transform = Transform3D(-0.101, 0.0, -0.923, 0.0, 0.929, 0.0, 0.923, 0.0, -0.101, -51.505, -3.051, -125.419)
 
 [node name="Oak97" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-1.085, 0.0, 0.331, 0.0, 1.135, 0.0, -0.331, 0.0, -1.085, -43.46, -3.152, -125.398)
+transform = Transform3D(-1.085, 0.0, 0.331, 0.0, 1.135, 0.0, -0.331, 0.0, -1.085, -43.46, -3.331, -125.398)
 
 [node name="Pine139" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.283, 0.0, 1.156, 0.0, 1.19, 0.0, -1.156, 0.0, -0.283, -31.308, -2.364, -125.27)
+transform = Transform3D(-0.283, 0.0, 1.156, 0.0, 1.19, 0.0, -1.156, 0.0, -0.283, -31.308, -2.397, -125.27)
 
 [node name="Oak98" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(1.027, 0.0, -0.391, 0.0, 1.099, 0.0, 0.391, 0.0, 1.027, -6.315, 0.394, -124.131)
+transform = Transform3D(1.027, 0.0, -0.391, 0.0, 1.099, 0.0, 0.391, 0.0, 1.027, -6.315, 0.302, -124.131)
 
 [node name="Rock14" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(0.189, 0.0, -1.007, 0.0, 1.025, 0.0, 1.007, 0.0, 0.189, 16.692, -1.015, -123.336)
+transform = Transform3D(0.191, -0.03, -1.007, -0.128, 1.015, -0.055, 0.999, 0.135, 0.185, 16.692, -1.015, -123.336)
 
 [node name="Oak99" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(1.09, 0.0, 0.404, 0.0, 1.162, 0.0, -0.404, 0.0, 1.09, 23.879, -0.988, -126.168)
+transform = Transform3D(1.09, 0.0, 0.404, 0.0, 1.162, 0.0, -0.404, 0.0, 1.09, 23.879, -1.117, -126.168)
 
 [node name="Oak100" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.637, 0.0, -0.73, 0.0, 0.968, 0.0, 0.73, 0.0, 0.637, 29.657, -0.253, -125.932)
+transform = Transform3D(0.637, 0.0, -0.73, 0.0, 0.968, 0.0, 0.73, 0.0, 0.637, 29.657, -0.363, -125.932)
 
 [node name="Oak101" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.988, 0.0, 0.405, 0.0, 1.068, 0.0, -0.405, 0.0, 0.988, 37.646, 0.782, -125.239)
+transform = Transform3D(0.988, 0.0, 0.405, 0.0, 1.068, 0.0, -0.405, 0.0, 0.988, 37.646, 0.731, -125.239)
 
 [node name="Oak102" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(1.077, 0.0, -0.304, 0.0, 1.119, 0.0, 0.304, 0.0, 1.077, 43.241, 0.688, -126.385)
+transform = Transform3D(1.077, 0.0, -0.304, 0.0, 1.119, 0.0, 0.304, 0.0, 1.077, 43.241, 0.599, -126.385)
 
 [node name="Oak103" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.219, 0.0, -1.013, 0.0, 1.037, 0.0, 1.013, 0.0, 0.219, 48.416, 0.06, -123.75)
+transform = Transform3D(0.219, 0.0, -1.013, 0.0, 1.037, 0.0, 1.013, 0.0, 0.219, 48.416, -0.029, -123.75)
 
 [node name="Oak104" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-1.169, 0.0, -0.028, 0.0, 1.17, 0.0, 0.028, 0.0, -1.169, 52.848, -0.197, -124.372)
+transform = Transform3D(-1.169, 0.0, -0.028, 0.0, 1.17, 0.0, 0.028, 0.0, -1.169, 52.848, -0.268, -124.372)
 
 [node name="Young74" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.184, 0.0, 0.445, 0.0, 0.482, 0.0, -0.445, 0.0, 0.184, -46.779, -1.747, -119.462)
+transform = Transform3D(0.184, 0.0, 0.445, 0.0, 0.482, 0.0, -0.445, 0.0, 0.184, -46.779, -1.854, -119.462)
 
 [node name="Oak105" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.955, 0.0, 0.717, 0.0, 1.194, 0.0, -0.717, 0.0, 0.955, -33.749, -1.592, -121.906)
+transform = Transform3D(0.955, 0.0, 0.717, 0.0, 1.194, 0.0, -0.717, 0.0, 0.955, -33.749, -1.656, -121.906)
 
 [node name="Pine140" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-1.009, 0.0, -0.25, 0.0, 1.039, 0.0, 0.25, 0.0, -1.009, -26.156, -1.377, -119.563)
+transform = Transform3D(-1.009, 0.0, -0.25, 0.0, 1.039, 0.0, 0.25, 0.0, -1.009, -26.156, -1.51, -119.563)
 
 [node name="Oak106" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.204, 0.0, -1.112, 0.0, 1.13, 0.0, 1.112, 0.0, -0.204, -22.687, -0.707, -119.589)
+transform = Transform3D(-0.204, 0.0, -1.112, 0.0, 1.13, 0.0, 1.112, 0.0, -0.204, -22.687, -0.815, -119.589)
 
 [node name="Pine141" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.179, 0.0, -0.945, 0.0, 0.962, 0.0, 0.945, 0.0, 0.179, -5.225, -0.278, -121.545)
+transform = Transform3D(0.179, 0.0, -0.945, 0.0, 0.962, 0.0, 0.945, 0.0, 0.179, -5.225, -0.358, -121.545)
 
 [node name="Young75" parent="." instance=ExtResource("young3")]
-transform = Transform3D(-0.505, 0.0, -0.122, 0.0, 0.519, 0.0, 0.122, 0.0, -0.505, -1.442, -0.027, -118.027)
+transform = Transform3D(-0.505, 0.0, -0.122, 0.0, 0.519, 0.0, 0.122, 0.0, -0.505, -1.442, -0.078, -118.027)
 
 [node name="Pine142" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.374, 0.0, -0.812, 0.0, 0.894, 0.0, 0.812, 0.0, 0.374, 8.266, -1.101, -121.642)
+transform = Transform3D(0.374, 0.0, -0.812, 0.0, 0.894, 0.0, 0.812, 0.0, 0.374, 8.266, -1.145, -121.642)
 
 [node name="Oak107" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.861, 0.0, 0.253, 0.0, 0.897, 0.0, -0.253, 0.0, 0.861, 19.56, -1.641, -120.46)
+transform = Transform3D(0.861, 0.0, 0.253, 0.0, 0.897, 0.0, -0.253, 0.0, 0.861, 19.56, -1.653, -120.46)
 
 [node name="Oak108" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.877, 0.0, -0.303, 0.0, 0.927, 0.0, 0.303, 0.0, 0.877, 23.002, -1.441, -119.241)
+transform = Transform3D(0.877, 0.0, -0.303, 0.0, 0.927, 0.0, 0.303, 0.0, 0.877, 23.002, -1.497, -119.241)
 
 [node name="Young76" parent="." instance=ExtResource("young1")]
-transform = Transform3D(-0.869, 0.0, -0.442, 0.0, 0.975, 0.0, 0.442, 0.0, -0.869, 28.642, -0.012, -118.228)
+transform = Transform3D(-0.869, 0.0, -0.442, 0.0, 0.975, 0.0, 0.442, 0.0, -0.869, 28.642, -0.158, -118.228)
 
 [node name="Oak109" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.069, 0.0, -0.989, 0.0, 0.992, 0.0, 0.989, 0.0, 0.069, 34.706, 0.612, -118.035)
+transform = Transform3D(0.069, 0.0, -0.989, 0.0, 0.992, 0.0, 0.989, 0.0, 0.069, 34.706, 0.541, -118.035)
 
 [node name="Oak110" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(1.172, 0.0, -0.065, 0.0, 1.174, 0.0, 0.065, 0.0, 1.172, 36.101, 0.693, -121.564)
+transform = Transform3D(1.172, 0.0, -0.065, 0.0, 1.174, 0.0, 0.065, 0.0, 1.172, 36.101, 0.595, -121.564)
 
 [node name="Young77" parent="." instance=ExtResource("young3")]
-transform = Transform3D(0.58, 0.0, -0.629, 0.0, 0.856, 0.0, 0.629, 0.0, 0.58, 48.184, 0.292, -119.04)
+transform = Transform3D(0.58, 0.0, -0.629, 0.0, 0.856, 0.0, 0.629, 0.0, 0.58, 48.184, 0.182, -119.04)
 
 [node name="Pine143" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.981, 0.0, 0.098, 0.0, 0.986, 0.0, -0.098, 0.0, -0.981, 59.706, 0.576, -118.39)
+transform = Transform3D(-0.981, 0.0, 0.098, 0.0, 0.986, 0.0, -0.098, 0.0, -0.981, 59.706, 0.511, -118.39)
 
 [node name="Oak111" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.246, 0.0, 0.913, 0.0, 0.946, 0.0, -0.913, 0.0, -0.246, -63.994, -0.438, -116.242)
+transform = Transform3D(-0.246, 0.0, 0.913, 0.0, 0.946, 0.0, -0.913, 0.0, -0.246, -63.994, -0.519, -116.242)
 
 [node name="Oak112" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.061, 0.0, 0.831, 0.0, 0.834, 0.0, -0.831, 0.0, -0.061, -53.31, -0.75, -114.157)
+transform = Transform3D(-0.061, 0.0, 0.831, 0.0, 0.834, 0.0, -0.831, 0.0, -0.061, -53.31, -0.868, -114.157)
 
 [node name="Oak113" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.908, 0.0, -0.157, 0.0, 0.921, 0.0, 0.157, 0.0, -0.908, -47.666, -0.447, -115.987)
+transform = Transform3D(-0.908, 0.0, -0.157, 0.0, 0.921, 0.0, 0.157, 0.0, -0.908, -47.666, -0.572, -115.987)
 
 [node name="Pine144" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(-0.181, 0.0, -1.142, 0.0, 1.156, 0.0, 1.142, 0.0, -0.181, -28.404, -0.149, -113.444)
+transform = Transform3D(-0.181, 0.0, -1.142, 0.0, 1.156, 0.0, 1.142, 0.0, -0.181, -28.404, -0.217, -113.444)
 
 [node name="Oak114" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.114, 0.0, -1.072, 0.0, 1.078, 0.0, 1.072, 0.0, -0.114, -15.855, 0.594, -113.744)
+transform = Transform3D(-0.114, 0.0, -1.072, 0.0, 1.078, 0.0, 1.072, 0.0, -0.114, -15.855, 0.55, -113.744)
 
 [node name="Oak115" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.087, 0.0, 0.918, 0.0, 0.923, 0.0, -0.918, 0.0, -0.087, 11.732, -1.432, -114.929)
+transform = Transform3D(-0.087, 0.0, 0.918, 0.0, 0.923, 0.0, -0.918, 0.0, -0.087, 11.732, -1.473, -114.929)
 
 [node name="Pine145" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(-0.546, 0.0, -0.662, 0.0, 0.858, 0.0, 0.662, 0.0, -0.546, 21.557, -1.632, -116.874)
+transform = Transform3D(-0.546, 0.0, -0.662, 0.0, 0.858, 0.0, 0.662, 0.0, -0.546, 21.557, -1.669, -116.874)
 
 [node name="Young78" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.296, 0.0, 0.908, 0.0, 0.955, 0.0, -0.908, 0.0, 0.296, 33.47, 0.124, -113.345)
+transform = Transform3D(0.296, 0.0, 0.908, 0.0, 0.955, 0.0, -0.908, 0.0, 0.296, 33.47, 0.029, -113.345)
 
 [node name="Pine146" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.27, 0.0, 0.946, 0.0, 0.984, 0.0, -0.946, 0.0, 0.27, 56.623, -0.297, -114.958)
+transform = Transform3D(0.27, 0.0, 0.946, 0.0, 0.984, 0.0, -0.946, 0.0, 0.27, 56.623, -0.375, -114.958)
 
 [node name="Oak116" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.248, 0.0, -1.101, 0.0, 1.128, 0.0, 1.101, 0.0, -0.248, -63.264, -0.055, -108.579)
+transform = Transform3D(-0.248, 0.0, -1.101, 0.0, 1.128, 0.0, 1.101, 0.0, -0.248, -63.264, -0.117, -108.579)
 
 [node name="Rock15" parent="." instance=ExtResource("rock1")]
-transform = Transform3D(1.09, 0.0, -0.615, 0.0, 1.252, 0.0, 0.615, 0.0, 1.09, -55.727, 0.129, -108.406)
+transform = Transform3D(1.085, -0.109, -0.615, 0.122, 1.246, -0.006, 0.613, -0.054, 1.091, -55.727, 0.129, -108.406)
 
 [node name="Young79" parent="." instance=ExtResource("young2")]
-transform = Transform3D(-0.121, 0.0, 0.554, 0.0, 0.567, 0.0, -0.554, 0.0, -0.121, -43.255, -0.005, -108.736)
+transform = Transform3D(-0.121, 0.0, 0.554, 0.0, 0.567, 0.0, -0.554, 0.0, -0.121, -43.255, -0.01, -108.736)
 
 [node name="Oak117" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.751, 0.0, 0.378, 0.0, 0.841, 0.0, -0.378, 0.0, -0.751, -37.319, -0.008, -109.9)
+transform = Transform3D(-0.751, 0.0, 0.378, 0.0, 0.841, 0.0, -0.378, 0.0, -0.751, -37.319, -0.01, -109.9)
 
 [node name="Pine147" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.797, 0.0, -0.822, 0.0, 1.145, 0.0, 0.822, 0.0, 0.797, -56.557, 0.173, -105.298)
+transform = Transform3D(0.797, 0.0, -0.822, 0.0, 1.145, 0.0, 0.822, 0.0, 0.797, -56.557, 0.148, -105.298)
 
 [node name="Rock16" parent="." instance=ExtResource("rock2")]
-transform = Transform3D(-0.993, 0.0, -0.066, 0.0, 0.995, 0.0, 0.066, 0.0, -0.993, -43.441, -0.086, -103.14)
+transform = Transform3D(-0.993, 0.003, -0.066, 0.002, 0.995, 0.011, 0.066, 0.011, -0.993, -43.441, -0.086, -103.14)
 
 [node name="Pine148" parent="." instance=ExtResource("pine1")]
-transform = Transform3D(0.674, 0.0, 0.463, 0.0, 0.818, 0.0, -0.463, 0.0, 0.674, -58.199, 0.233, -99.174)
+transform = Transform3D(0.674, 0.0, 0.463, 0.0, 0.818, 0.0, -0.463, 0.0, 0.674, -58.199, 0.206, -99.174)
 
 [node name="Pine149" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.517, 0.0, -0.737, 0.0, 0.9, 0.0, 0.737, 0.0, 0.517, -51.008, -0.058, -99.717)
+transform = Transform3D(0.517, 0.0, -0.737, 0.0, 0.9, 0.0, 0.737, 0.0, 0.517, -51.008, -0.072, -99.717)
 
 [node name="Oak118" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(1.036, 0.0, -0.464, 0.0, 1.135, 0.0, 0.464, 0.0, 1.036, 57.891, -0.707, -99.646)
+transform = Transform3D(1.036, 0.0, -0.464, 0.0, 1.135, 0.0, 0.464, 0.0, 1.036, 57.891, -0.73, -99.646)
 
 [node name="Stump8" parent="." instance=ExtResource("stump")]
-transform = Transform3D(-0.975, 0.0, 0.222, 0.0, 1.0, 0.0, -0.222, 0.0, -0.975, -10.536, -0.005, -93.686)
+transform = Transform3D(-0.975, -0.027, 0.222, -0.018, 0.999, 0.039, -0.222, 0.034, -0.974, -10.536, -0.005, -93.686)
 
 [node name="Oak119" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(-0.127, 0.0, 0.847, 0.0, 0.857, 0.0, -0.847, 0.0, -0.127, 39.043, -0.13, -96.565)
+transform = Transform3D(-0.127, 0.0, 0.847, 0.0, 0.857, 0.0, -0.847, 0.0, -0.127, 39.043, -0.2, -96.565)
 
 [node name="Pine150" parent="." instance=ExtResource("pine3")]
-transform = Transform3D(1.094, 0.0, -0.207, 0.0, 1.113, 0.0, 0.207, 0.0, 1.094, 59.865, -0.49, -93.75)
+transform = Transform3D(1.094, 0.0, -0.207, 0.0, 1.113, 0.0, 0.207, 0.0, 1.094, 59.865, -0.577, -93.75)
 
 [node name="Oak120" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.909, 0.0, 0.515, 0.0, 1.045, 0.0, -0.515, 0.0, 0.909, 61.987, -0.501, -88.084)
+transform = Transform3D(0.909, 0.0, 0.515, 0.0, 1.045, 0.0, -0.515, 0.0, 0.909, 61.987, -0.603, -88.084)
 
 [node name="Oak121" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.077, 0.0, -1.053, 0.0, 1.056, 0.0, 1.053, 0.0, -0.077, -58.602, -0.118, -86.293)
+transform = Transform3D(-0.077, 0.0, -1.053, 0.0, 1.056, 0.0, 1.053, 0.0, -0.077, -58.602, -0.148, -86.293)
 
 [node name="Oak122" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.542, 0.0, -0.926, 0.0, 1.073, 0.0, 0.926, 0.0, 0.542, 62.411, -1.387, -83.161)
+transform = Transform3D(0.542, 0.0, -0.926, 0.0, 1.073, 0.0, 0.926, 0.0, 0.542, 62.411, -1.424, -83.161)
 
 [node name="Oak123" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.76, 0.0, 0.501, 0.0, 0.911, 0.0, -0.501, 0.0, 0.76, 6.78, 0.706, -81.152)
+transform = Transform3D(0.76, 0.0, 0.501, 0.0, 0.911, 0.0, -0.501, 0.0, 0.76, 6.78, 0.691, -81.152)
 
 [node name="Rock17" parent="." instance=ExtResource("rock1")]
-transform = Transform3D(-0.201, 0.0, -1.004, 0.0, 1.024, 0.0, 1.004, 0.0, -0.201, 22.497, -0.003, -81.221)
+transform = Transform3D(-0.197, -0.155, -0.992, -0.046, 1.012, -0.149, 1.003, 0.016, -0.202, 22.497, -0.003, -81.221)
 
 [node name="Oak124" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.971, 0.0, 0.23, 0.0, 0.998, 0.0, -0.23, 0.0, 0.971, 61.554, -1.388, -78.119)
+transform = Transform3D(0.971, 0.0, 0.23, 0.0, 0.998, 0.0, -0.23, 0.0, 0.971, 61.554, -1.425, -78.119)
 
 [node name="Oak125" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.141, 0.0, 1.0, 0.0, 1.01, 0.0, -1.0, 0.0, 0.141, 66.747, -0.96, -78.677)
+transform = Transform3D(0.141, 0.0, 1.0, 0.0, 1.01, 0.0, -1.0, 0.0, 0.141, 66.747, -1.171, -78.677)
 
 [node name="Oak126" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.895, 0.0, -0.465, 0.0, 1.009, 0.0, 0.465, 0.0, -0.895, -66.951, -0.299, -75.262)
+transform = Transform3D(-0.895, 0.0, -0.465, 0.0, 1.009, 0.0, 0.465, 0.0, -0.895, -66.951, -0.342, -75.262)
 
 [node name="Pine151" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(1.049, 0.0, -0.48, 0.0, 1.154, 0.0, 0.48, 0.0, 1.049, 66.649, -0.788, -74.768)
+transform = Transform3D(1.049, 0.0, -0.48, 0.0, 1.154, 0.0, 0.48, 0.0, 1.049, 66.649, -0.917, -74.768)
 
 [node name="Oak127" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.744, 0.0, 0.879, 0.0, 1.152, 0.0, -0.879, 0.0, -0.744, 64.863, -0.75, -69.5)
+transform = Transform3D(-0.744, 0.0, 0.879, 0.0, 1.152, 0.0, -0.879, 0.0, -0.744, 64.863, -0.835, -69.5)
 
 [node name="Oak128" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-1.084, 0.0, -0.435, 0.0, 1.168, 0.0, 0.435, 0.0, -1.084, 61.454, -0.308, -63.389)
+transform = Transform3D(-1.084, 0.0, -0.435, 0.0, 1.168, 0.0, 0.435, 0.0, -1.084, 61.454, -0.372, -63.389)
 
 [node name="Oak129" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.987, 0.0, -0.557, 0.0, 1.134, 0.0, 0.557, 0.0, 0.987, 43.544, -1.672, -58.784)
+transform = Transform3D(0.987, 0.0, -0.557, 0.0, 1.134, 0.0, 0.557, 0.0, 0.987, 43.544, -1.724, -58.784)
 
 [node name="Young80" parent="." instance=ExtResource("young1")]
-transform = Transform3D(0.538, 0.0, -0.324, 0.0, 0.628, 0.0, 0.324, 0.0, 0.538, 46.223, -1.672, -58.922)
+transform = Transform3D(0.538, 0.0, -0.324, 0.0, 0.628, 0.0, 0.324, 0.0, 0.538, 46.223, -1.686, -58.922)
 
 [node name="Oak130" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.859, 0.0, 0.173, 0.0, 0.876, 0.0, -0.173, 0.0, 0.859, 64.426, -0.807, -59.278)
+transform = Transform3D(0.859, 0.0, 0.173, 0.0, 0.876, 0.0, -0.173, 0.0, 0.859, 64.426, -0.879, -59.278)
 
 [node name="Oak131" parent="." instance=ExtResource("oak3")]
-transform = Transform3D(0.142, 0.0, -1.182, 0.0, 1.19, 0.0, 1.182, 0.0, 0.142, 28.891, -1.398, -55.799)
+transform = Transform3D(0.142, 0.0, -1.182, 0.0, 1.19, 0.0, 1.182, 0.0, 0.142, 28.891, -1.482, -55.799)
 
 [node name="Oak132" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.174, 0.0, -0.961, 0.0, 0.977, 0.0, 0.961, 0.0, -0.174, 52.522, -1.155, -55.89)
+transform = Transform3D(-0.174, 0.0, -0.961, 0.0, 0.977, 0.0, 0.961, 0.0, -0.174, 52.522, -1.257, -55.89)
 
 [node name="Rock18" parent="." instance=ExtResource("rock2")]
-transform = Transform3D(0.057, 0.0, 1.178, 0.0, 1.179, 0.0, -1.178, 0.0, 0.057, -38.122, -0.097, -50.609)
+transform = Transform3D(0.057, 0.0, 1.178, -0.004, 1.179, 0.0, -1.178, -0.004, 0.057, -38.122, -0.097, -50.609)
 
 [node name="Rock19" parent="." instance=ExtResource("rock6")]
-transform = Transform3D(-1.016, 0.0, -0.803, 0.0, 1.295, 0.0, 0.803, 0.0, -1.016, -21.289, 0.117, -48.976)
+transform = Transform3D(-1.017, -0.035, -0.802, 0.033, 1.291, -0.098, 0.802, -0.097, -1.013, -21.289, 0.117, -48.976)
 
 [node name="Oak133" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(-0.912, 0.0, 0.05, 0.0, 0.914, 0.0, -0.05, 0.0, -0.912, 19.66, -0.878, -50.217)
+transform = Transform3D(-0.912, 0.0, 0.05, 0.0, 0.914, 0.0, -0.05, 0.0, -0.912, 19.66, -1.0, -50.217)
 
 [node name="Oak134" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.802, 0.0, 0.647, 0.0, 1.031, 0.0, -0.647, 0.0, -0.802, 28.528, -1.39, -50.739)
+transform = Transform3D(-0.802, 0.0, 0.647, 0.0, 1.031, 0.0, -0.647, 0.0, -0.802, 28.528, -1.522, -50.739)
 
 [node name="Oak135" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.426, 0.0, -0.936, 0.0, 1.028, 0.0, 0.936, 0.0, 0.426, 39.666, -1.745, -50.29)
+transform = Transform3D(0.426, 0.0, -0.936, 0.0, 1.028, 0.0, 0.936, 0.0, 0.426, 39.666, -1.858, -50.29)
 
 [node name="Oak136" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.887, 0.0, 0.264, 0.0, 0.925, 0.0, -0.264, 0.0, -0.887, -46.787, 0.006, -43.808)
+transform = Transform3D(-0.887, 0.0, 0.264, 0.0, 0.925, 0.0, -0.264, 0.0, -0.887, -46.787, -0.022, -43.808)
 
 [node name="Rock20" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(-0.357, 0.0, -0.852, 0.0, 0.924, 0.0, 0.852, 0.0, -0.357, 52.205, -1.411, -45.711)
+transform = Transform3D(-0.339, 0.161, -0.844, 0.197, 0.898, 0.093, 0.836, -0.146, -0.364, 52.205, -1.411, -45.711)
 
 [node name="Oak137" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.645, 0.0, 0.588, 0.0, 0.873, 0.0, -0.588, 0.0, 0.645, 49.508, -0.797, -41.176)
+transform = Transform3D(0.645, 0.0, 0.588, 0.0, 0.873, 0.0, -0.588, 0.0, 0.645, 49.508, -0.854, -41.176)
 
 [node name="Oak138" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.466, 0.0, -1.061, 0.0, 1.158, 0.0, 1.061, 0.0, -0.466, -33.128, 0.374, -36.105)
+transform = Transform3D(-0.466, 0.0, -1.061, 0.0, 1.158, 0.0, 1.061, 0.0, -0.466, -33.128, 0.344, -36.105)
 
 [node name="Oak139" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.914, 0.0, -0.63, 0.0, 1.11, 0.0, 0.63, 0.0, 0.914, -38.057, 1.045, -31.466)
+transform = Transform3D(0.914, 0.0, -0.63, 0.0, 1.11, 0.0, 0.63, 0.0, 0.914, -38.057, 0.993, -31.466)
 
 [node name="Rock21" parent="." instance=ExtResource("rock6")]
-transform = Transform3D(-0.849, 0.0, -0.256, 0.0, 0.887, 0.0, 0.256, 0.0, -0.849, -27.225, 0.39, -31.423)
+transform = Transform3D(-0.849, -0.005, -0.256, -0.017, 0.886, 0.039, 0.255, 0.042, -0.848, -27.225, 0.39, -31.423)
 
 [node name="Oak140" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.6, 0.0, -1.015, 0.0, 1.18, 0.0, 1.015, 0.0, 0.6, -45.886, 1.006, -16.706)
+transform = Transform3D(0.6, 0.0, -1.015, 0.0, 1.18, 0.0, 1.015, 0.0, 0.6, -45.886, 0.938, -16.706)
 
 [node name="Oak141" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.017, 0.0, 1.139, 0.0, 1.139, 0.0, -1.139, 0.0, -0.017, 42.249, 0.141, -16.699)
+transform = Transform3D(-0.017, 0.0, 1.139, 0.0, 1.139, 0.0, -1.139, 0.0, -0.017, 42.249, 0.098, -16.699)
 
 [node name="Rock22" parent="." instance=ExtResource("rock6")]
-transform = Transform3D(-0.364, 0.0, -0.844, 0.0, 0.919, 0.0, 0.844, 0.0, -0.364, 48.042, 0.242, -16.915)
+transform = Transform3D(-0.365, 0.041, -0.843, -0.036, 0.917, 0.06, 0.843, 0.057, -0.362, 48.042, 0.242, -16.915)
 
 [node name="Pine152" parent="." instance=ExtResource("pine2")]
-transform = Transform3D(0.641, 0.0, 0.484, 0.0, 0.803, 0.0, -0.484, 0.0, 0.641, -41.428, -0.133, -1.715)
+transform = Transform3D(0.641, 0.0, 0.484, 0.0, 0.803, 0.0, -0.484, 0.0, 0.641, -41.428, -0.145, -1.715)
 
 [node name="Oak142" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(0.529, 0.0, 0.906, 0.0, 1.049, 0.0, -0.906, 0.0, 0.529, 47.825, 0.36, 0.912)
+transform = Transform3D(0.529, 0.0, 0.906, 0.0, 1.049, 0.0, -0.906, 0.0, 0.529, 47.825, 0.323, 0.912)
 
 [node name="Rock23" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(-0.034, 0.0, 0.668, 0.0, 0.669, 0.0, -0.668, 0.0, -0.034, 42.307, 0.013, 6.757)
+transform = Transform3D(-0.034, -0.004, 0.668, 0.033, 0.668, 0.006, -0.668, 0.033, -0.034, 42.307, 0.013, 6.757)
 
 [node name="Rock24" parent="." instance=ExtResource("rock1")]
-transform = Transform3D(-0.111, 0.0, 0.988, 0.0, 0.994, 0.0, -0.988, 0.0, -0.111, 49.423, 0.256, 6.637)
+transform = Transform3D(-0.111, -0.01, 0.988, 0.069, 0.992, 0.018, -0.985, 0.071, -0.11, 49.423, 0.256, 6.637)
 
 [node name="Oak143" parent="." instance=ExtResource("oak2")]
-transform = Transform3D(-0.911, 0.0, 0.393, 0.0, 0.992, 0.0, -0.393, 0.0, -0.911, -41.086, -0.29, 21.683)
+transform = Transform3D(-0.911, 0.0, 0.393, 0.0, 0.992, 0.0, -0.393, 0.0, -0.911, -41.086, -0.344, 21.683)
 
 [node name="Rock25" parent="." instance=ExtResource("rock3")]
 transform = Transform3D(-0.884, 0.0, 0.602, 0.0, 1.07, 0.0, -0.602, 0.0, -0.884, -25.999, -0.1, 18.162)
@@ -2090,16 +2136,16 @@ transform = Transform3D(-0.884, 0.0, 0.602, 0.0, 1.07, 0.0, -0.602, 0.0, -0.884,
 transform = Transform3D(0.677, 0.0, -0.663, 0.0, 0.948, 0.0, 0.663, 0.0, 0.677, -15.469, -0.1, 23.214)
 
 [node name="Rock27" parent="." instance=ExtResource("rock5")]
-transform = Transform3D(0.365, 0.0, -0.578, 0.0, 0.684, 0.0, 0.578, 0.0, 0.365, -28.716, -0.569, 31.952)
+transform = Transform3D(0.366, -0.075, -0.573, -0.009, 0.677, -0.094, 0.577, 0.058, 0.361, -28.716, -0.569, 31.952)
 
 [node name="Rock28" parent="." instance=ExtResource("rock2")]
 transform = Transform3D(-0.419, 0.0, 0.706, 0.0, 0.821, 0.0, -0.706, 0.0, -0.419, -7.535, -0.1, 28.896)
 
 [node name="Oak144" parent="." instance=ExtResource("oak1")]
-transform = Transform3D(0.273, 0.0, -0.914, 0.0, 0.954, 0.0, 0.914, 0.0, 0.273, -40.371, -2.367, 34.906)
+transform = Transform3D(0.273, 0.0, -0.914, 0.0, 0.954, 0.0, 0.914, 0.0, 0.273, -40.371, -2.386, 34.906)
 
 [node name="Rock29" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(-0.203, 0.0, -1.028, 0.0, 1.048, 0.0, 1.028, 0.0, -0.203, 24.747, -0.639, 34.738)
+transform = Transform3D(-0.203, 0.028, -1.028, -0.051, 1.046, 0.039, 1.027, 0.057, -0.202, 24.747, -0.639, 34.738)
 
 [node name="Rock30" parent="." instance=ExtResource("rock5")]
-transform = Transform3D(0.551, 0.0, 0.415, 0.0, 0.689, 0.0, -0.415, 0.0, 0.551, 43.667, -1.109, 33.019)
+transform = Transform3D(0.541, -0.132, 0.406, 0.095, 0.677, 0.093, -0.416, -0.017, 0.549, 43.667, -1.109, 33.019)

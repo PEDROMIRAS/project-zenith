@@ -249,8 +249,8 @@ func materials() -> void:
 	keep("flame", flame)
 	var pebbles := ShaderMaterial.new()
 	pebbles.shader = load("res://pebbles.gdshader")
-	pebbles.set_shader_parameter("albedo", load("res://terrain/textures/rock.webp"))
-	pebbles.set_shader_parameter("normals", load("res://terrain/textures/rock_normal.webp"))
+	pebbles.set_shader_parameter("albedo", load("res://terrain/textures/dirt.webp"))
+	pebbles.set_shader_parameter("normals", load("res://terrain/textures/dirt_normal.webp"))
 	pebbles.set_shader_parameter("fade_end", 75.0)
 	ResourceSaver.save(pebbles, "res://props/pebbles.tres")
 	mats["pebbles"] = load("res://props/pebbles.tres")
@@ -572,10 +572,10 @@ func pebbles() -> Pile:
 	var normals: PackedVector3Array = ball.get_mesh_arrays()[Mesh.ARRAY_NORMAL]
 	for i in 16:
 		var r := rng.randf_range(0.02, 0.045) if i > 2 else rng.randf_range(0.055, 0.085)
-		var form := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)).scaled_local(Vector3(r * rng.randf_range(1.0, 1.6), r * rng.randf_range(0.5, 0.8), r))
-		var at := Vector3(rng.randf_range(-0.6, 0.6), r * 0.15, rng.randf_range(-0.6, 0.6))
+		var form := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)).scaled_local(Vector3(r * rng.randf_range(1.0, 1.6), r * rng.randf_range(0.4, 0.65), r))
+		var at := Vector3(rng.randf_range(-0.6, 0.6), r * 0.05, rng.randf_range(-0.6, 0.6))
 		var patch := Vector2(rng.randf(), rng.randf())
-		var tone := rng.randf_range(0.4, 0.85)
+		var tone := rng.randf_range(0.7, 1.2)
 		var bend := rng.randf() * TAU
 		for k in ball.get_mesh_arrays()[Mesh.ARRAY_INDEX]:
 			var p := points[k] * (2.0 + 0.35 * sin(points[k].x * 5.0 + bend) * cos(points[k].z * 4.0 + bend))
