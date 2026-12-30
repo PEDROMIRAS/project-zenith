@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://light_slash.gd" id="1"]
+[ext_resource type="Shader" path="res://light_slash.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="look"]
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="blade"]
+material = SubResource("look")
+size = Vector2(2.6, 1.5)
+
+[node name="LightSlash" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("blade")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 4.0
+omni_range = 7.0

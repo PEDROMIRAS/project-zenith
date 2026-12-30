@@ -51,6 +51,8 @@ var light := 0
 var levels := { life = 0, sword = 0, flasks = 0, charm = 0 }
 var quest := Quest.NOT_STARTED
 var tree_restored := false
+# The first power: the slash of light.
+var has_slash := false
 var lost_light := 0
 var lost_place := Vector3.ZERO
 # Whether the player appears by the brazier instead of at the entrance of the village.
@@ -189,6 +191,7 @@ func new_game() -> void:
 		levels[upgrade] = 0
 	quest = Quest.NOT_STARTED
 	tree_restored = false
+	has_slash = false
 	lost_light = 0
 	rested = false
 	at_inn = false
@@ -204,7 +207,7 @@ func has_save() -> bool:
 
 func save() -> void:
 	var data := {
-		light = light, levels = levels, quest = quest, tree_restored = tree_restored,
+		light = light, levels = levels, quest = quest, tree_restored = tree_restored, has_slash = has_slash,
 		lost_light = lost_light, lost_place = [lost_place.x, lost_place.y, lost_place.z],
 		at_inn = at_inn, comfort = comfort, dreams = dreams, items = items, taken = taken,
 	}
@@ -232,6 +235,7 @@ func load_save() -> bool:
 		levels[upgrade] = clampi(int(data.get("levels", {}).get(upgrade, 0)), 0, UPGRADES[upgrade].costs.size())
 	quest = clampi(int(data.get("quest", 0)), 0, Quest.COMPLETED) as Quest
 	tree_restored = bool(data.get("tree_restored", false))
+	has_slash = bool(data.get("has_slash", false))
 	lost_light = maxi(0, int(data.get("lost_light", 0)))
 	var place: Array = data.get("lost_place", [])
 	if place.size() == 3:

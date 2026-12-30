@@ -16,7 +16,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
-**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está escrito y pendiente de aprobar (30 de diciembre de 2026).
+**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está aprobado (30 de diciembre de 2026). Va en tres partes: **1, el tajo y su carga, hecha** y pendiente de que la pruebe quien dirige el juego; 2, tocar el árbol y el recuerdo; 3, el desfiladero y los grupos.
 
 **Siguiente, propuesto y sin empezar:**
 
@@ -118,6 +118,16 @@ Hecho el 30 de diciembre de 2026, tras probarlo quien dirige el juego: «faltan 
 - **Laderas:** la base de cada planta sigue la pendiente aunque crezca recta, y se hunde en los filos; rocas y tocones se tumban con el terreno y los troncos entran más. Los guijarros son más planos y del color de la tierra. Lo comprueba `test_world.gd`.
 - **Coste** a 2560x1440, como en la tabla anterior (media / 99 %, en ms): aldea 11,2 / 13,8; prado 12,2 / 15,8; bosque 11,6 / 15,9; templo 7,3 / 9,1. De 2.795 imágenes, siete pasaron de 16,6 (la peor, 27,6).
 
+### El tajo de luz, parte 1
+
+Hecho el 30 de diciembre de 2026 ([plan](docs/superpowers/plans/2026-12-30-tajo-de-luz-1.md)).
+
+- **Cómo va:** se mantiene el botón derecho o la K; la espada se enciende del todo a los 0,6 s y al soltar sale `light_slash.tscn`. Un golpe, rodar, saltar o abrir un menú lo cancelan sin gastarlo.
+- **Carga:** tres golpes acertados dan uno, dos como mucho; las marcas están bajo la vida.
+- **Todavía no se consigue jugando:** `Game.has_slash` solo lo activará el árbol, en la parte 2. Para probarlo: `godot --path . --script ../project-zenith-recursos/scripts/try_slash.gd`, que usa la partida de las pruebas. No va a la vez que `tools/test.sh`.
+- **Coste** en el bosque a 2560x1440: menos de 1 ms. La primera vez que se lanza hay un tirón de una imagen (37 ms); se puede quitar en la parte 2, preparándolo durante el recuerdo.
+- Lo comprueba `test_slash.gd`. Captura: `despues/tajo.jpg`.
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -191,7 +201,8 @@ Reglas que valen para todo lo que se haga:
 | `28ac140` | Luz y niebla: aire limpio, bruma en el bosque y el lago, sombras sin puntos |
 | `479437c` | Reflejo del lago, color por zonas, velas, vetas, bruma del templo, guijarros y sombras de contacto |
 | `e778db6` | Partículas en el aire y en las acciones, salto, zoom con la rueda y plantas pegadas a las laderas |
-| El siguiente a `e778db6` | Muchas menos partículas |
+| `148419f` | Muchas menos partículas |
+| `d7af6c3` y el siguiente | Diseño del primer poder; el tajo de luz y su carga |
 
 ## Cómo se trabaja
 

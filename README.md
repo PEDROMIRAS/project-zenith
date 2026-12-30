@@ -15,6 +15,7 @@ RPG de acción en 3D hecho con Godot 4.8.
 | Ratón, Q y R | Girar la cámara |
 | Rueda del ratón | Acercar o alejar la cámara |
 | Clic izquierdo o J | Atacar; mantén o repite para encadenar tres golpes |
+| Clic derecho o K | Mantener y soltar: tajo de luz, cuando se tiene |
 | Espacio | Saltar |
 | Mayús | Rodar: mientras ruedas no te pueden herir |
 | F | Beber del frasco |

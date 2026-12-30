@@ -12,6 +12,15 @@ const COMBO := [
 	{ clip = "swing_b", from = 0.05, hit = 0.24, end = 0.45, speed = 1.25, recovery = "swing_b_end", extra = 0, reach = 0.0, lunge = 5.0 },
 	{ clip = "swing_c", from = 0.22, hit = 0.68, end = 1.1, speed = 1.75, recovery = "", extra = 1, reach = 0.4, lunge = 7.0 },
 ]
+# The blow that throws the slash of light, what it adds to the damage of the sword, how long it takes to charge and how
+# fast one walks meanwhile.
+const SLASH := { clip = "swing_b", from = 0.05, hit = 0.22, end = 0.45, speed = 1.1, recovery = "swing_b_end", extra = 1, reach = 0.0, lunge = 0.0, beam = true }
+const SLASH_DAMAGE := 2
+const CHARGE_TIME := 0.6
+const CHARGE_PACE := 0.3
+# Slashes that can be kept, and blows that must land to earn one.
+const MAX_BEAMS := 2
+const BLOWS_PER_BEAM := 3
 # Time to continue the combo after a blow ends.
 const COMBO_WINDOW := 0.45
 const DODGE_SPEED := 11.0
@@ -64,9 +73,16 @@ var queued := false
 var combo := -1
 var since_swing := 1.0
 var walked := 0.0
+# Slashes ready, blows towards the next one, whether the button waits for its turn and how long it has been charging.
+var beams := MAX_BEAMS
+var blows := 0
+var aiming := false
+var charge := 0.0
 
 var sword := MeshInstance3D.new()
 var sheathed := MeshInstance3D.new()
+var blaze := OmniLight3D.new()
+var heat := ShaderMaterial.new()
 
 @onready var model: Puppet = $Model
 @onready var camera_rig: Node3D = $CameraRig
@@ -81,6 +97,12 @@ func _ready() -> void:
 	model.hold(sword, "hand_r", IN_HAND)
 	model.hold(sheathed, "spine_03", on_back())
 	$Trail.sword = sword
+	heat.shader = preload("res://glow.gdshader")
+	blaze.position.y = 0.6
+	blaze.omni_range = 4.0
+	blaze.light_color = Color(1, 0.82, 0.55)
+	sword.add_child(blaze)
+	_ignite(0.0)
 	if Game.rested:
 		position = Game.BED_PLACE if Game.at_inn else Game.REST_PLACE
 		facing = Vector3.BACK if Game.at_inn else Vector3(-0.6, 0, -1).normalized()
@@ -91,6 +113,12 @@ func _ready() -> void:
 		orb.lost = true
 		get_parent().add_child.call_deferred(orb)
 		orb.position = Game.lost_place
+
+
+# The button may be let go behind a menu, and nothing must be thrown on coming back.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and is_node_ready():
+		_drop_charge()
 
 
 func on_back() -> Transform3D:
@@ -134,11 +162,19 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("jump"):
 		leap = JUMP_GRACE
+	if Input.is_action_just_pressed("slash") and Game.has_slash:
+		aiming = beams > 0
+		if not aiming:
+			UI.toast("La espada no tiene luz. Acierta tres golpes.")
+	elif charge == 0.0 and not Input.is_action_pressed("slash"):
+		aiming = false
 	if dodge <= 0.0 and stagger <= 0.0:
 		if leap > 0.0 and aloft < JUMP_GRACE:
 			_jump(direction)
 		elif Input.is_action_just_pressed("dodge") and dodge_cooldown <= 0.0 and aloft < JUMP_GRACE:
 			_roll(direction)
+		elif charge > 0.0 or aiming and swing.is_empty() and drink <= 0.0 and aloft < JUMP_GRACE:
+			_charge(delta)
 		elif not swing.is_empty():
 			_swing(direction, delta)
 		elif drink > 0.0:
@@ -158,6 +194,8 @@ func _physics_process(delta: float) -> void:
 		motion = Vector3.ZERO
 	elif not swing.is_empty():
 		motion = facing * swing.lunge if not struck and not _touching() else Vector3.ZERO
+	elif charge > 0.0:
+		motion *= CHARGE_PACE
 	elif drink > 0.0:
 		motion *= DRINK_PACE
 	_slide(motion, delta)
@@ -195,7 +233,10 @@ func _swing(direction: Vector3, delta: float) -> void:
 		queued = true
 	if not struck and swing_time >= swing.hit:
 		struck = true
-		_strike()
+		if swing.has("beam"):
+			_launch()
+		else:
+			_strike()
 	elif swing_time >= swing.end:
 		var recovery: String = swing.recovery
 		swing = {}
@@ -227,10 +268,68 @@ func _strike() -> void:
 		Game.sparks(enemy.global_position - way * enemy.BODY_RADIUS + Vector3.UP * 1.2, Color("ffd9a0"), 26 if swing.extra else 16, 8.0)
 		enemy.take_damage(Game.damage() + swing.extra + int(oil > 0.0), way * (1.7 if swing.extra else 1.0))
 	if landed:
+		_earn()
 		Sound.play("cut", global_position)
 		Sound.play("wood", global_position, 0.8 if swing.extra else 1.0)
 		camera_rig.shake(0.3 if swing.extra else 0.14)
 		Game.hit_stop(0.11 if swing.extra else 0.06)
+
+
+# --- the slash of light
+
+# Three blows that land bring one back.
+func _earn() -> void:
+	if not Game.has_slash or beams >= MAX_BEAMS:
+		return
+	blows += 1
+	if blows >= BLOWS_PER_BEAM:
+		blows = 0
+		beams += 1
+		Sound.play("light", global_position)
+
+
+func _charge(delta: float) -> void:
+	facing = Vector3.FORWARD.rotated(Vector3.UP, camera_rig.rotation.y)
+	armed = ARMED_TIME
+	if Input.is_action_pressed("slash"):
+		if charge < CHARGE_TIME and charge + delta >= CHARGE_TIME:
+			Sound.play("light", global_position, 0.7)
+		charge += delta
+		return
+	var ready := charge >= CHARGE_TIME
+	_drop_charge()
+	if ready:
+		swing = SLASH
+		swing_time = swing.from
+		struck = false
+		queued = false
+		combo = -1
+		model.act(swing.clip, swing.speed, swing.from)
+		Sound.play("heavy")
+
+
+func _drop_charge() -> void:
+	charge = 0.0
+	aiming = false
+	_ignite(0.0)
+
+
+func _launch() -> void:
+	beams -= 1
+	var slash: Node3D = preload("res://light_slash.tscn").instantiate()
+	slash.way = facing
+	slash.damage = Game.damage() + SLASH_DAMAGE
+	slash.position = global_position
+	get_parent().add_child(slash)
+	camera_rig.shake(0.2)
+
+
+# The blade shines and lights what is near, from 0 to 1.
+func _ignite(amount: float) -> void:
+	sword.material_overlay = heat if amount > 0.0 else null
+	heat.set_shader_parameter("glow", Color(2.2, 1.7, 1.0, amount))
+	blaze.light_energy = 2.0 * amount
+	blaze.visible = amount > 0.0
 
 
 func _touching() -> bool:
@@ -247,6 +346,7 @@ func _jump(direction: Vector3) -> void:
 	leap = 0.0
 	aloft = JUMP_GRACE
 	swing = {}
+	_drop_charge()
 	model.act("jump", 1.6)
 	Sound.play("swing", global_position, 0.7)
 
@@ -263,6 +363,7 @@ func _roll(direction: Vector3) -> void:
 	dodge = DODGE_TIME
 	dodge_cooldown = DODGE_COOLDOWN
 	swing = {}
+	_drop_charge()
 	drink = 0.0
 	model.face(facing)
 	model.act("roll", 0.95 / DODGE_TIME, 0.08)
@@ -324,6 +425,7 @@ func take_damage(amount: int, from := Vector3.INF) -> void:
 	mercy = MERCY_TIME
 	stagger = STAGGER_TIME
 	swing = {}
+	_drop_charge()
 	drink = 0.0
 	armed = ARMED_TIME
 	if from != Vector3.INF:
@@ -346,6 +448,8 @@ func _animate(delta: float) -> void:
 	model.feel("stern" if armed > 0.0 else "")
 	sword.visible = armed > 0.0
 	sheathed.visible = not sword.visible
+	# Dim until it is ready, so that one sees when to let go.
+	_ignite(1.0 if charge >= CHARGE_TIME or swing.has("beam") and not struck else 0.3 * charge / CHARGE_TIME)
 	$Trail.cutting = not swing.is_empty() and swing_time < swing.hit + 0.16
 	model.glow(Color(1, 0.3, 0.25, 0.55 * clampf(stagger / STAGGER_TIME, 0.0, 1.0)))
 	if drink > 0.0:
@@ -362,7 +466,9 @@ func _animate(delta: float) -> void:
 	var pace := Vector2(velocity.x, velocity.z).length()
 	if pace > 0.4:
 		var running := pace > 3.4
-		model.loop("sprint" if running else "walk", pace / (6.4 if running else 1.6))
+		# Backwards when one walks away from where one looks.
+		var ahead := -1.0 if charge > 0.0 and velocity.dot(facing) < -0.4 else 1.0
+		model.loop("sprint" if running else "walk", ahead * pace / (6.4 if running else 1.6))
 		walked += pace * delta
 		if walked > STRIDE * (1.0 if running else 0.4) and is_on_floor():
 			walked = 0.0

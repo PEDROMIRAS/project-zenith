@@ -34,6 +34,8 @@ var life := ProgressBar.new()
 var lost_life := ProgressBar.new()
 var life_text: Label
 var quick := HBoxContainer.new()
+# The slashes of light that are ready, under the life.
+var beams := HBoxContainer.new()
 var minimap := preload("res://minimap.gd").new()
 var light_label: Label
 var objective: Label
@@ -179,6 +181,17 @@ func _status() -> void:
 	life_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	life_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	life_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lost_life.add_child(beams)
+	beams.position = Vector2(0, 32)
+	for i in 2:
+		var beam := ProgressBar.new()
+		beam.custom_minimum_size = Vector2(POINT_LENGTH, 6)
+		beam.max_value = 1.0
+		beam.step = 0.0
+		beam.show_percentage = false
+		beam.add_theme_stylebox_override("background", _box(Color(0, 0, 0, 0.65), 0))
+		beam.add_theme_stylebox_override("fill", _box(GOLD, 0))
+		beams.add_child(beam)
 	_quick()
 
 	status.add_child(minimap)
@@ -306,6 +319,9 @@ func _process(delta: float) -> void:
 	if not status.visible:
 		return
 	_bars(delta)
+	beams.visible = Game.has_slash
+	for i in player.MAX_BEAMS:
+		beams.get_child(i).value = player.beams - i + float(player.blows) / player.BLOWS_PER_BEAM
 	quick.visible = not in_dialogue
 	for i in Game.QUICK.size():
 		var item: String = Game.QUICK.keys()[i]
@@ -693,7 +709,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"], ["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)

@@ -1,6 +1,6 @@
 # El tajo de luz
 
-Primer poder de los árboles. Diseño del 30 de diciembre de 2026, **pendiente de aprobar**. Lo marcado con *(propuesta)* no lo ha pedido quien dirige el juego: se puede cambiar.
+Primer poder de los árboles. Diseño del 30 de diciembre de 2026, **aprobado** ese mismo día. Lo marcado con *(propuesta)* no lo ha pedido quien dirige el juego: se puede cambiar.
 
 ## Para qué
 

@@ -36,10 +36,11 @@ func _initialize() -> void:
 
 	# Everything comes back from the file.
 	game.quest = game.Quest.ACTIVE
+	game.has_slash = true
 	game.save()
 	game.new_game()
-	var cleared: bool = game.damage() == 1 and game.lost_light == 0
-	var loaded: bool = game.load_save() and game.damage() == 3 and game.lost_light == 70 and game.quest == game.Quest.ACTIVE
+	var cleared: bool = not game.has_slash and game.damage() == 1 and game.lost_light == 0
+	var loaded: bool = game.load_save() and game.has_slash and game.damage() == 3 and game.lost_light == 70 and game.quest == game.Quest.ACTIVE
 
 	# Walking over the lost light recovers it, without the bonus of the charm.
 	game.levels.charm = 1
@@ -57,6 +58,10 @@ func _initialize() -> void:
 	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	player.health = health
 	closes = closes and game.load_save() and game.light == 71
+
+	# A save from before the power opens without it.
+	FileAccess.open(game.save_path, FileAccess.WRITE).store_string('{ "light": 5, "tree_restored": true }')
+	var old: bool = game.load_save() and game.tree_restored and not game.has_slash and game.light == 5
 
 	# A broken file must not break the game.
 	FileAccess.open(game.save_path, FileAccess.WRITE).store_string("{ roto")
@@ -80,7 +85,7 @@ func _initialize() -> void:
 
 	var results := {
 		apart = apart, starts_away = starts_away, bought = bought, too_dear = too_dear, last = last, back = back, healed = healed, lost = lost,
-		cleared = cleared, loaded = loaded, recovered = recovered, survives = survives, stays_dead = stays_dead, closes = closes, warns = warns,
+		cleared = cleared, loaded = loaded, recovered = recovered, survives = survives, old = old, stays_dead = stays_dead, closes = closes, warns = warns,
 	}
 	print(results)
 	quit(1 if false in results.values() else 0)
