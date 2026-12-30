@@ -16,7 +16,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
-**Lo próximo, decidido:** lluvia de ideas del primer poder y de cómo seguir (30 de diciembre de 2026).
+**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está escrito y pendiente de aprobar (30 de diciembre de 2026).
 
 **Siguiente, propuesto y sin empezar:**
 
