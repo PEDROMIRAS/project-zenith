@@ -23,40 +23,40 @@ size = Vector3(0.698031, 0.89795834, 0.69803095)
 [sub_resource type="BoxShape3D" id="BoxShape3D_wq6go"]
 size = Vector3(0.6551766, 0.79915255, 0.54439336)
 
-[node name="HomeLia" type="StaticBody3D" unique_id=1514883085]
+[node name="HomeLia" type="StaticBody3D" unique_id=1405502757]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=2078429471]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1672813752]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.5, 3.380257, -0.75)
 shape = SubResource("BoxShape3D_7je11")
 
-[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=620364708]
+[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=1595691922]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.9436544, 0.40798616, 1.1)
 shape = SubResource("BoxShape3D_v0a30")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1935516956]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=842737882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1003065, 0.23033038, 0.79969347)
 shape = SubResource("BoxShape3D_t02ev")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=45820239]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=100817315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19957729, 0.33491674, -2.35)
 shape = SubResource("BoxShape3D_pohgr")
 
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1442260986]
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1684398839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 3.601643, -2.5464208)
 shape = SubResource("BoxShape3D_2c7k4")
 
-[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1385388668]
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1904337304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.4524159, 2.45)
 shape = SubResource("BoxShape3D_56t1n")
 
-[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=397946315]
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=1645175116]
 transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 0.5165132, 3.4019933, -0.076921485)
 shape = SubResource("BoxShape3D_wq6go")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1716629399]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=392540724]
 mesh = ExtResource("1_g3t5g")
 
-[node name="Candle" type="OmniLight3D" parent="." unique_id=546266387]
+[node name="Candle" type="OmniLight3D" parent="." unique_id=1102886182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 3.9, -1.7)
 light_color = Color(1, 0.7058824, 0.4117647, 1)
 light_energy = 0.6

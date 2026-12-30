@@ -46,6 +46,10 @@ func creatures() -> void:
 	cells.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
 	cells.frequency = 0.012
 	cells.domain_warp_enabled = true
+	# One soft bend: the finer ones broke the veins into loose dots.
+	cells.domain_warp_fractal_type = FastNoiseLite.DOMAIN_WARP_FRACTAL_NONE
+	cells.domain_warp_frequency = 0.02
+	cells.domain_warp_amplitude = 22.0
 	var patches := FastNoiseLite.new()
 	patches.frequency = 0.006
 	var stains := FastNoiseLite.new()
@@ -55,8 +59,8 @@ func creatures() -> void:
 	var bone := Image.create(512, 512, false, Image.FORMAT_RGB8)
 	for y in 512:
 		for x in 512:
-			var line := 1.0 - smoothstep(0.0, 0.09, cells.get_noise_2d(x, y) + 1.0)
-			veins.set_pixel(x, y, Color.WHITE * line * smoothstep(0.0, 0.3, patches.get_noise_2d(x, y)))
+			var line := 1.0 - smoothstep(0.0, 0.3, cells.get_noise_2d(x, y) + 1.0)
+			veins.set_pixel(x, y, Color.WHITE * line * smoothstep(-0.35, 0.15, patches.get_noise_2d(x, y)))
 			bone.set_pixel(x, y, Color("c2b595").lerp(Color("77644e"), clampf(stains.get_noise_2d(x, y) * 1.1 + 0.2, 0.0, 0.6)))
 	veins.save_webp("res://models/textures/veins.webp", true, 0.9)
 	bone.save_webp("res://models/textures/bone.webp", true, 0.9)

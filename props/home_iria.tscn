@@ -35,56 +35,56 @@ size = Vector3(0.698031, 0.89795834, 0.69803095)
 [sub_resource type="BoxShape3D" id="BoxShape3D_pt4lx"]
 size = Vector3(0.6946827, 0.5163135, 0.69468266)
 
-[node name="HomeIria" type="StaticBody3D" unique_id=805821518]
+[node name="HomeIria" type="StaticBody3D" unique_id=24237455]
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=848855126]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1069556452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.4030051, -1.5)
 shape = SubResource("BoxShape3D_j578o")
 
-[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=19066820]
+[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=43410905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.6016431, -2.5464208)
 shape = SubResource("BoxShape3D_bgacj")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=952272924]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=149005791]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.3563457, 0.40798616, 0.7)
 shape = SubResource("BoxShape3D_5250m")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=920042697]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=539842316]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.43292215, 0.5589361, 0.3)
 shape = SubResource("BoxShape3D_2osjd")
 
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=108399268]
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=673304930]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.3, 0.33491674, 1.6004227)
 shape = SubResource("BoxShape3D_owt2p")
 
-[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=2096212592]
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=467772859]
 transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 3.1453562, 0.41303238, 2.2008188)
 shape = SubResource("BoxShape3D_hqa7r")
 
-[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=467924129]
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=1063615942]
 transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, 3.224743, 0.189676, 0.51326984)
 shape = SubResource("BoxShape3D_3tq6p")
 
-[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=1684517520]
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=1917753018]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 2.3622546, 0.40199324, 2.4255955)
 shape = SubResource("BoxShape3D_l4l23")
 
-[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=1118957722]
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=356138360]
 transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, 3.4274845, 0.40199324, -0.29293534)
 shape = SubResource("BoxShape3D_kyd73")
 
-[node name="CollisionShape3D9" type="CollisionShape3D" parent="." unique_id=1155396352]
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="." unique_id=122215704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49999994, 0.4524159, -2.3)
 shape = SubResource("BoxShape3D_056s1")
 
-[node name="CollisionShape3D10" type="CollisionShape3D" parent="." unique_id=2118639971]
+[node name="CollisionShape3D10" type="CollisionShape3D" parent="." unique_id=1597901850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.2572623, -2.4)
 shape = SubResource("BoxShape3D_pt4lx")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=284777778]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=716385218]
 mesh = ExtResource("1_iyrrf")
 
-[node name="Candle" type="OmniLight3D" parent="." unique_id=297039495]
+[node name="Candle" type="OmniLight3D" parent="." unique_id=1756670412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.25, 0.6)
 light_color = Color(1, 0.7058824, 0.4117647, 1)
 light_energy = 0.6

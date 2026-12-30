@@ -93,7 +93,7 @@ func _initialize() -> void:
 	i = 0
 	# What is scattered: [scene, how far each level of detail is seen, shadows].
 	# Terrain3D shows them by squares of 32 m, measured to their middle: those of the floor go 23 m beyond where the last plant has shrunk away.
-	for n in [["grass", [123.0], 0], ["wheat", [123.0], 0], ["fern", [30.0, 123.0], 0], ["pine1_slope", [17.0, 45.0, 420.0], 0], ["pine2_slope", [17.0, 45.0, 420.0], 0], ["oak1_slope", [17.0, 45.0, 420.0], 0], ["nettle", [30.0, 123.0], 0], ["celandine", [26.0, 93.0], 0], ["twigs", [93.0], 0], ["bush", [34.0, 143.0], 0], ["sapling", [34.0, 163.0], 0]]:
+	for n in [["grass", [123.0], 0], ["wheat", [123.0], 0], ["fern", [30.0, 123.0], 0], ["pine1_slope", [17.0, 45.0, 420.0], 0], ["pine2_slope", [17.0, 45.0, 420.0], 0], ["oak1_slope", [17.0, 45.0, 420.0], 0], ["nettle", [30.0, 123.0], 0], ["celandine", [26.0, 93.0], 0], ["twigs", [93.0], 0], ["bush", [34.0, 143.0], 0], ["sapling", [34.0, 163.0], 0], ["pebbles", [98.0], 0]]:
 		var ma: Resource = ClassDB.instantiate("Terrain3DMeshAsset")
 		ma.name = n[0]
 		ma.id = i
@@ -158,7 +158,7 @@ func _initialize() -> void:
 	var head := "[gd_scene format=3]\n\n"
 	for n in used:
 		head += "[ext_resource type=\"PackedScene\" path=\"%s\" id=\"%s\"]\n" % [used[n], n]
-	head += "[ext_resource type=\"Terrain3DAssets\" path=\"res://terrain/assets.tres\" id=\"assets\"]\n[ext_resource type=\"Texture2D\" path=\"res://assets/sky.hdr\" id=\"sky\"]\n[ext_resource type=\"Shader\" path=\"res://water.gdshader\" id=\"water\"]\n\n"
+	head += "[ext_resource type=\"Terrain3DAssets\" path=\"res://terrain/assets.tres\" id=\"assets\"]\n[ext_resource type=\"Texture2D\" path=\"res://assets/sky.hdr\" id=\"sky\"]\n[ext_resource type=\"Shader\" path=\"res://water.gdshader\" id=\"water\"]\n[ext_resource type=\"Script\" path=\"res://lake.gd\" id=\"lake\"]\n[ext_resource type=\"Script\" path=\"res://grading.gd\" id=\"grading\"]\n\n"
 	var f := FileAccess.open("res://main.tscn", FileAccess.WRITE)
 	f.store_string(head + FileAccess.get_file_as_string("res://tools/world_head.txt") + out)
 	f.close()
@@ -293,7 +293,7 @@ func village() -> void:
 		put("Villager" + who.capitalize(), "villager", at[0], at[1], at[2], 1, 0, 1.0, "who = \"%s\"\n" % who)
 
 func scatter(t: Node3D) -> void:
-	var lists := range(11).map(func(_i): return [])
+	var lists := range(12).map(func(_i): return [])
 	for k in 340000:
 		var x := rng.randf_range(-75, 75)
 		var z := rng.randf_range(-305, 46)
@@ -353,6 +353,21 @@ func scatter(t: Node3D) -> void:
 		if slope > 1.1:
 			continue
 		add_to(lists[3 + [0, 0, 1, 1, 2][rng.randi() % 5]], x, z, rng.randf_range(0.8, 1.4))
+	# Stones washed up along the shore, and loose ones on the paths and among the ruins. With dice of their own, not to move the rest.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 41
+	for k in 150000:
+		var x := dice.randf_range(-62, 40)
+		var z := dice.randf_range(-298, 36)
+		var ground: float = data.get_height(Vector3(x, 0, z))
+		var chance := 0.1 * (1.0 - smoothstep(1.2, 3.4, absf(absf(x - path_x(z)) - 2.2))) * float(z < -36.0)
+		if z < -238.0:
+			chance *= 0.4
+		if Vector2(x, z).distance_to(LAKE) < 30.0:
+			chance = maxf(chance, 1.0 - smoothstep(0.15, 0.6, absf(ground + 0.65)))
+		if dice.randf() < chance:
+			var s := dice.randf_range(0.5, 1.3)
+			lists[11].append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, ground, z)))
 	for id in lists.size():
 		var typed: Array[Transform3D] = []
 		typed.assign(lists[id])

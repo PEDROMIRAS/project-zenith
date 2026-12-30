@@ -94,6 +94,8 @@ camera_right={
 
 [rendering]
 
+; The little shadows under stones, leaves and feet that the shadow map is too coarse for.
+lights_and_shadows/contact_shadow/enabled=true
 ; SMAA. Not MSAA: with it Godot 4.8 loses the reflections and metals turn black.
 anti_aliasing/quality/screen_space_aa=2
 ; Finer sunbeams between the trees.

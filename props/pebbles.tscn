@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://props/meshes/pebbles.res" id="1_st34u"]
+
+[node name="Pebbles" type="Node3D" unique_id=1195831763]
+
+[node name="MeshLOD0" type="MeshInstance3D" parent="." unique_id=746822944]
+mesh = ExtResource("1_st34u")

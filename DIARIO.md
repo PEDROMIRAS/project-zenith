@@ -12,9 +12,11 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
-**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas y corregidas tras probarlas (29 de diciembre de 2026); falta que quien dirige el juego dé el visto bueno. La luz y la niebla están hechas (29 de diciembre de 2026), también a falta de su visto bueno. Lo siguiente es el lago: ver [Cómo se ve la zona 1](#cómo-se-ve-la-zona-1).
+**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas y corregidas tras probarlas (29 de diciembre de 2026); falta que quien dirige el juego dé el visto bueno. La luz y la niebla están hechas (29 de diciembre de 2026), también a falta de su visto bueno. El lago, el templo, la taberna y el color de cada zona están hechos (30 de diciembre de 2026) y hay que verlos jugando: ver [Reflejos, resplandor y color](#reflejos-resplandor-y-color).
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
+
+**Lo próximo, decidido:** lluvia de ideas del primer poder y de cómo seguir (30 de diciembre de 2026).
 
 **Siguiente, propuesto y sin empezar:**
 
@@ -37,9 +39,9 @@ Mirado el 29 de diciembre de 2026 en 24 capturas (`project-zenith-recursos/antes
 
 - [x] **Plantas:** era lo que menos realista parecía: copas y hierba eran recortes planos. Hecho, ver [El bosque nuevo](#el-bosque-nuevo).
 - [x] **Luz:** plana y con una bruma lechosa; la sombra del bosque salía azulada; las caras claras salían quemadas y había una trama de puntos en las sombras de la piel y la ropa. Hecho, ver [Luz y niebla](#luz-y-niebla).
-- **Lago:** no refleja los árboles, solo el cielo, y al personaje le sale un borde blanco.
-- **Templo:** el filtro morado aplana todo, y las montañas del fondo se quedan amarillas y verdes.
-- **Interiores:** la taberna está iluminada por igual, sin ambiente.
+- [x] **Lago:** no reflejaba los árboles, solo el cielo, y al personaje le salía un borde blanco. Hecho.
+- [x] **Templo:** el filtro morado aplanaba todo, y las montañas del fondo se quedaban amarillas y verdes. Hecho.
+- [x] **Interiores:** la taberna estaba iluminada por igual, sin ambiente. Hecho; las casas solo han ganado velas encendidas.
 - **Bordes del valle:** detrás del muro del sur no hay nada.
 
 Coste de la iluminación que Godot tiene y el juego no usa, en ms por imagen a 1920x1080 en una RTX 3070 Ti (`cost.gd`; el límite para 60 imágenes por segundo es 16,6):
@@ -84,6 +86,24 @@ Hecho el 29 de diciembre de 2026. Todo está en `tools/world_head.txt`, menos el
 - **Coste:** ninguno que se note. El mismo recorrido a 2560x1440 da la misma media (aldea 8,8; prado 9,0; bosque 11,1; templo 6,7 ms) y ninguna imagen pasa de 16,6.
 
 El sol de la luz está a 35° de altura y el del cielo pintado, a 8°: la dirección coincide y la altura no. A 8°, los montes dejarían seguramente casi todo el valle en sombra.
+
+### Reflejos, resplandor y color
+
+Hecho el 30 de diciembre de 2026. Quien dirige el juego preguntó por un motor mejor (se propuso seguir en Godot) y pidió ocho técnicas. Capturas: `despues/render_*.jpg`.
+
+| Técnica | Cómo queda |
+|---|---|
+| Reflejos planos | Nuevo. Una segunda cámara bajo el agua dibuja el valle del revés (`lake.gd`, `water.gdshader`). Trabaja solo a menos de 70 m del lago y si se ve; más lejos, el agua refleja el cielo |
+| Gradación de color | Nuevo. Cada zona tiene su tinte, contraste y exposición: valle, bosque, templo marchito, templo sanado y taberna (`grading.gd`). El filtro del templo deja ver el color de cada cosa y alcanza los montes |
+| Resplandor emisivo | Velas con llama, ventanas y farol más vivos, y vetas violetas en raíces y criaturas. Las vetas ya existían, pero su textura estaba casi vacía y no se veían |
+| Luz volumétrica | Rayos de sol más marcados, bruma baja en el templo (se aclara al sanar) y humo en la taberna |
+| Luz direccional | Sombras de contacto de Godot 4.8: las pequeñas, bajo piedras, hojas y pies |
+| Instanciado procedural | Ya estaba en las plantas. Se añaden unos 3.000 grupos de guijarros en la orilla y los caminos, mojados junto al agua (`pebbles.gdshader`) |
+| Mallas con esqueleto y texturas PBR | Ya estaban: los 18 personajes tienen esqueleto, y solo van sin relieve ojos, pelo, líquidos, llamas y alguna pieza menor |
+
+- **Coste** a 2560x1440 en una RTX 3070 Ti, con la ventana delante y sin enemigos peleando (media / 99 %, en ms): aldea 10,0 / 13,7; prado 12,0 / 15,7; bosque 11,1 / 15,5; templo 7,3 / 8,7. De 2.900 imágenes, una pasó de 16,6 (19,7). El espejo cuesta 2,3 donde se ve el lago; las sombras de contacto, hasta 1,2 en el bosque.
+- **Queda poco margen** en el prado y el bosque: lo próximo que se añada allí tiene que salir barato.
+- Cada zona se retoca en las listas del principio de `grading.gd`, sin regenerar nada.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -155,7 +175,8 @@ Reglas que valen para todo lo que se haga:
 | `7619964` | Doce arreglos de la revisión: opciones bloqueadas, clics, guardado, pausa del golpe final; prueba del título |
 | `fe98e4e` | El bosque nuevo: árboles, hierba y plantas escaneados; mapa redibujado |
 | `c42e553` | Segunda vuelta del bosque: ramas completas, más plantas, sin apariciones de golpe |
-| El siguiente a `c42e553` | Luz y niebla: aire limpio, bruma en el bosque y el lago, sombras sin puntos |
+| `28ac140` | Luz y niebla: aire limpio, bruma en el bosque y el lago, sombras sin puntos |
+| El siguiente a `28ac140` | Reflejo del lago, color por zonas, velas, vetas, bruma del templo, guijarros y sombras de contacto |
 
 ## Cómo se trabaja
 
@@ -173,6 +194,7 @@ Reglas que valen para todo lo que se haga:
 | Color, tamaño y distancia de las plantas del suelo | `UNDERGROWTH` en `tools/props.gd` | `props.gd -- nature`; si cambia la distancia, también `world.gd` |
 | Cuántas plantas hay y dónde | `scatter()` en `tools/world.gd` | `world.gd` y `map.gd` |
 | Luz, niebla y cielo | `tools/world_head.txt`; el color de la niebla, en `light_tree.gd` | `world.gd` |
+| Color de cada zona | `grading.gd` | Nada |
 | Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
@@ -193,6 +215,10 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 
 ## Trampas ya conocidas
 
+- El juego se abre siempre en silencio al probarlo: `--audio-driver Dummy`. Lo pidió quien dirige el juego.
+- Con la ventana detrás de otra, la tarjeta baja de velocidad y el juego se queda en 30 imágenes por segundo: se mide con ella delante (`render_run.gd`, `render_cost.gd`).
+- La capa 2 es lo que el espejo del lago no debe ver: el agua y el filtro del templo.
+- `props.gd` cambia identificadores en unos 100 archivos aunque no cambie nada: se guardan solo los que tocan y el resto se devuelve con `git checkout`.
 - `region_size` de Terrain3D no se pone nunca en la escena: rompe el terreno.
 - MSAA apagado; se usa SMAA.
 - Los interiores de la taberna están 60 m bajo el valle (`Game.UNDERGROUND`).

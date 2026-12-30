@@ -8,12 +8,19 @@ const RESTORE_TIME := 6.0
 # Width of the soft border in the shader; starting behind it withers the tree itself too.
 const EDGE := 3.0
 const DEAD_MIST := Color(0.2, 0.12, 0.32)
+# How thick the mist lies on the floor of the temple, withered and healed.
+const THICK := 0.035
+const THIN := 0.006
 const LIVE_MIST := Color(0.5, 0.6, 0.72)
 
 var restored := false
 var radius := -EDGE
+# How close the camera is to the tree, and how withered the land looks from there; grading.gd reads both.
+var near := 0.0
+var gloom := 0.0
 
 @onready var withering: ShaderMaterial = $Withering.material_override
+@onready var mist: FogMaterial = $"../TempleMist".material
 @onready var environment: Environment = get_world_3d().environment
 
 
@@ -36,8 +43,9 @@ func _process(delta: float) -> void:
 		_restore()
 	# Sky and mist darken as the camera enters the withered land.
 	var offset := get_viewport().get_camera_3d().global_position - global_position
-	var gloom := 1.0 - smoothstep(BLIGHT - 25.0, BLIGHT + 10.0, Vector2(offset.x, offset.z).length())
-	gloom *= clampf(1.0 - radius / RADIUS, 0.0, 1.0)
+	near = 1.0 - smoothstep(BLIGHT - 25.0, BLIGHT + 10.0, Vector2(offset.x, offset.z).length())
+	gloom = near * clampf(1.0 - radius / RADIUS, 0.0, 1.0)
+	mist.density = lerpf(THICK, THIN, clampf(radius / RADIUS, 0.0, 1.0))
 	environment.fog_light_color = LIVE_MIST.lerp(DEAD_MIST, gloom)
 	withering.set_shader_parameter("gloom", gloom)
 	Sound.ambience(gloom, delta)

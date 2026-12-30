@@ -1,14 +1,20 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://models/textures/bark.webp" id="1_bxbjn"]
-[ext_resource type="Texture2D" path="res://models/textures/bark_normal.webp" id="2_2uwhf"]
+[ext_resource type="Texture2D" path="res://models/textures/bark.webp" id="1_2uwhf"]
+[ext_resource type="Texture2D" path="res://models/textures/veins.webp" id="2_ke1vc"]
+[ext_resource type="Texture2D" path="res://models/textures/bark_normal.webp" id="3_l3siq"]
 
 [resource]
 cull_mode = 2
 albedo_color = Color(0.36, 0.3, 0.42, 1)
-albedo_texture = ExtResource("1_bxbjn")
+albedo_texture = ExtResource("1_2uwhf")
+emission_enabled = true
+emission = Color(0.627451, 0.2509804, 0.8784314, 1)
+emission_energy_multiplier = 3.0
+emission_operator = 1
+emission_texture = ExtResource("2_ke1vc")
 normal_enabled = true
-normal_texture = ExtResource("2_2uwhf")
+normal_texture = ExtResource("3_l3siq")
 uv1_scale = Vector3(2, 1.2, 1)
 distance_fade_mode = 2
 distance_fade_min_distance = 0.6

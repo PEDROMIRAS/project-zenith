@@ -75,6 +75,8 @@
 [ext_resource type="Terrain3DAssets" path="res://terrain/assets.tres" id="assets"]
 [ext_resource type="Texture2D" path="res://assets/sky.hdr" id="sky"]
 [ext_resource type="Shader" path="res://water.gdshader" id="water"]
+[ext_resource type="Script" path="res://lake.gd" id="lake"]
+[ext_resource type="Script" path="res://grading.gd" id="grading"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("sky")
@@ -99,7 +101,10 @@ ssao_radius = 1.6
 ssao_intensity = 2.6
 ssao_light_affect = 0.1
 glow_enabled = true
-glow_intensity = 0.35
+glow_levels/3 = 0.6
+glow_levels/4 = 0.4
+glow_levels/5 = 0.25
+glow_intensity = 0.4
 glow_hdr_threshold = 1.2
 fog_enabled = true
 fog_sun_scatter = 0.12
@@ -109,7 +114,7 @@ fog_sky_affect = 0.0
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.002
 volumetric_fog_albedo = Color(0.95, 0.95, 0.95, 1)
-volumetric_fog_anisotropy = 0.5
+volumetric_fog_anisotropy = 0.6
 volumetric_fog_length = 80.0
 volumetric_fog_ambient_inject = 0.15
 volumetric_fog_sky_affect = 0.3
@@ -128,6 +133,12 @@ density = 0.02
 albedo = Color(0.95, 0.97, 1, 1)
 height_falloff = 0.6
 edge_fade = 0.5
+
+[sub_resource type="FogMaterial" id="temple_mist"]
+density = 0.035
+albedo = Color(0.8, 0.82, 1, 1)
+height_falloff = 0.5
+edge_fade = 0.4
 
 [sub_resource type="Terrain3DMaterial" id="terrain_material"]
 texture_filtering = 0
@@ -161,11 +172,13 @@ size = Vector2(70, 70)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
+script = ExtResource("grading")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.5, -0.497, 0.709, 0, 0.819, 0.574, -0.866, -0.287, 0.409, 0, 20, 0)
 light_color = Color(1, 0.86, 0.68, 1)
 light_energy = 2.2
+light_volumetric_fog_energy = 1.8
 shadow_enabled = true
 shadow_blur = 1.4
 directional_shadow_max_distance = 95.0
@@ -181,6 +194,12 @@ size = Vector3(64, 5, 64)
 shape = 0
 material = SubResource("lake_mist")
 
+[node name="TempleMist" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, -270)
+size = Vector3(70, 5, 70)
+shape = 0
+material = SubResource("temple_mist")
+
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://terrain"
 material = SubResource("terrain_material")
@@ -190,7 +209,22 @@ collision_layer = 3
 
 [node name="Lake" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -0.7, -78)
+layers = 2
 mesh = SubResource("water")
+script = ExtResource("lake")
+
+[node name="Mirror" type="SubViewport" parent="Lake"]
+use_hdr_2d = true
+positional_shadow_atlas_size = 0
+render_target_update_mode = 0
+
+[node name="Camera3D" type="Camera3D" parent="Lake/Mirror"]
+cull_mask = 1048573
+far = 400.0
+
+[node name="Watch" type="VisibleOnScreenNotifier3D" parent="Lake"]
+layers = 2
+aabb = AABB(-27, -0.2, -27, 54, 0.4, 54)
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 14.0)

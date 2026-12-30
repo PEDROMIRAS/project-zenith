@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://pebbles.gdshader" id="1_a4sne"]
+[ext_resource type="Texture2D" path="res://terrain/textures/rock.webp" id="2_aticv"]
+[ext_resource type="Texture2D" path="res://terrain/textures/rock_normal.webp" id="3_gdy42"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_a4sne")
+shader_parameter/albedo = ExtResource("2_aticv")
+shader_parameter/normals = ExtResource("3_gdy42")
+shader_parameter/water = null
+shader_parameter/fade_start = null
+shader_parameter/fade_end = 75.0

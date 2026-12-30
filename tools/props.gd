@@ -226,14 +226,34 @@ func materials() -> void:
 	var root := bark.duplicate()
 	root.albedo_color = Color(0.36, 0.3, 0.42)
 	root.uv1_scale = Vector3(2, 1.2, 1)
+	# The same violet light that runs under the skin of the creatures.
+	root.emission_enabled = true
+	root.emission_texture = load("res://models/textures/veins.webp")
+	root.emission = Color("a040e0")
+	root.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	root.emission_energy_multiplier = 3.0
 	keep("dark_root", root)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color("2a2018")
 	glass.emission_enabled = true
 	glass.emission = Color("ff9d45")
-	glass.emission_energy_multiplier = 0.9
+	glass.emission_energy_multiplier = 2.4
 	glass.roughness = 0.2
 	keep("glass", glass)
+	# The flame of a candle.
+	var flame := StandardMaterial3D.new()
+	flame.albedo_color = Color.BLACK
+	flame.emission_enabled = true
+	flame.emission = Color("ffa040")
+	flame.emission_energy_multiplier = 9.0
+	keep("flame", flame)
+	var pebbles := ShaderMaterial.new()
+	pebbles.shader = load("res://pebbles.gdshader")
+	pebbles.set_shader_parameter("albedo", load("res://terrain/textures/rock.webp"))
+	pebbles.set_shader_parameter("normals", load("res://terrain/textures/rock_normal.webp"))
+	pebbles.set_shader_parameter("fade_end", 75.0)
+	ResourceSaver.save(pebbles, "res://props/pebbles.tres")
+	mats["pebbles"] = load("res://props/pebbles.tres")
 
 
 # --- meshes
@@ -477,6 +497,7 @@ func nature() -> void:
 			var lean: Vector3 = Vector3(rng.randf_range(-0.12, 0.12), 1, rng.randf_range(-0.12, 0.12)) * n[2] * tall
 			card(tuft, n[0], at + lean * 0.88, Vector3(cos(a), 0, sin(a)) * n[1] * tall * (1 if i % 2 else -1), lean, Vector3.UP, Rect2(i % 4 * 0.25, 0, 0.25, 1))
 		instanced(n[0], [commit(n[0], tuft, false)])
+	instanced("pebbles", [commit("pebbles", pebbles(), false)])
 	# From here on the dice do not depend on the plants: changing these must not move a root nor a stone.
 	rng.state = 5726802100820305193
 	roots()
@@ -538,6 +559,31 @@ func instanced(n: String, meshes: Array) -> void:
 	for i in meshes.size():
 		seen(b, meshes[i], "MeshLOD%d" % i)
 	save(b, n)
+
+
+# A handful of rounded stones, each with its own shape, tone and piece of the photograph.
+func pebbles() -> Pile:
+	var pile := Pile.new()
+	var tool := pile.tool("pebbles")
+	var ball := SphereMesh.new()
+	ball.radial_segments = 8
+	ball.rings = 4
+	var points: PackedVector3Array = ball.get_mesh_arrays()[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = ball.get_mesh_arrays()[Mesh.ARRAY_NORMAL]
+	for i in 16:
+		var r := rng.randf_range(0.02, 0.045) if i > 2 else rng.randf_range(0.055, 0.085)
+		var form := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, 0)).scaled_local(Vector3(r * rng.randf_range(1.0, 1.6), r * rng.randf_range(0.5, 0.8), r))
+		var at := Vector3(rng.randf_range(-0.6, 0.6), r * 0.15, rng.randf_range(-0.6, 0.6))
+		var patch := Vector2(rng.randf(), rng.randf())
+		var tone := rng.randf_range(0.4, 0.85)
+		var bend := rng.randf() * TAU
+		for k in ball.get_mesh_arrays()[Mesh.ARRAY_INDEX]:
+			var p := points[k] * (2.0 + 0.35 * sin(points[k].x * 5.0 + bend) * cos(points[k].z * 4.0 + bend))
+			tool.set_color(Color(tone, tone, tone))
+			tool.set_normal((form.inverse().transposed() * normals[k]).normalized())
+			tool.set_uv(patch + Vector2(points[k].x, points[k].z) * r * 1.6)
+			tool.add_vertex(form * p + at)
+	return pile
 
 
 func solid(n: String, pile: Pile) -> void:
@@ -923,11 +969,23 @@ func stand(piece: String, at: Vector3, turn := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled_local(low), at)
 
 
+# Where the wicks are; a plain candlestick comes empty and gets a candle.
+const WICKS := {
+	"Candle_1": [Vector3(0, 0.13, 0)], "CandleStick": [Vector3(0, 0.165, 0)],
+	"CandleStick_Triple": [Vector3(0.003, 0.46, 0), Vector3(-0.17, 0.338, 0), Vector3(0.172, 0.338, 0)],
+	"Chandelier": [Vector3(0.578, -0.91, 0), Vector3(0.406, -0.97, 0.406), Vector3(0, -0.945, 0.575), Vector3(-0.408, -0.91, 0.412), Vector3(-0.578, -0.91, 0), Vector3(-0.41, -0.97, -0.409), Vector3(0, -0.945, -0.57), Vector3(0.408, -0.91, -0.407)],
+}
+
 # Pieces of furniture: name, place and turn. Those on the floor, or on that of a loft, are solid.
 func furnish(b: Node, pile: Pile, things: Array) -> void:
 	for thing in things:
 		var where := stand(thing[0], Vector3(thing[1], thing[2], thing[3]), thing[4])
 		put(pile, fantasy + thing[0] + ".gltf", where, TRIM)
+		if thing[0] == "CandleStick":
+			put(pile, fantasy + "Candle_1.gltf", where * Transform3D(Basis().scaled(Vector3.ONE * 0.7), Vector3(0, 0.07, 0)), TRIM)
+		for wick: Vector3 in WICKS.get(thing[0], []):
+			var foot := where * wick
+			tube(pile, "flame", [foot, foot + Vector3(0, 0.014, 0), foot + Vector3(0, 0.032, 0), foot + Vector3(0, 0.062, 0)], [0.003, 0.011, 0.008, 0.001], 7)
 		var bulk := AABB()
 		for part in scan(fantasy + thing[0] + ".gltf"):
 			var held: AABB = part[3] * part[0].get_aabb()
@@ -1066,9 +1124,17 @@ func tavern_inside() -> void:
 	air.interior = true
 	air.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 	air.ambient_color = Color("6b5140")
-	air.ambient_color_energy = 0.7
+	air.ambient_color_energy = 0.4
 	air.intensity = 0.4
 	add(b, air, "Air")
+	# Smoke of the hearth and the candles, which their light shines through.
+	var haze := FogVolume.new()
+	haze.size = Vector3(17, 5.4, 9)
+	haze.position = Vector3(-2, 2.4, 0)
+	haze.material = FogMaterial.new()
+	haze.material.density = 0.022
+	haze.material.albedo = Color("ffe2c0")
+	add(b, haze, "Haze")
 	save(b, "tavern_inside")
 
 
