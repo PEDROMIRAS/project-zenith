@@ -8,7 +8,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`, subida a GitHub. `main` sigue en el primer combate (`d47dd6b`): falta juntarla cuando se decida.
+**Rama:** `valle-de-alba`, subida a GitHub hasta `28ac140`; lo del 30 de diciembre de 2026 está solo en este PC, sin subir. `main` sigue en el primer combate (`d47dd6b`): falta juntarla cuando se decida.
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
