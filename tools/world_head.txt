@@ -90,7 +90,7 @@ size = Vector2(70, 70)
 
 [sub_resource type="ShaderMaterial" id="midge_look"]
 shader = ExtResource("motes")
-shader_parameter/caught = 0.6
+shader_parameter/caught = 0.4
 
 [sub_resource type="QuadMesh" id="midge"]
 material = SubResource("midge_look")
@@ -163,7 +163,7 @@ aabb = AABB(-27, -0.2, -27, 54, 0.4, 54)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 layers = 2
 cast_shadow = 0
-amount = 110
+amount = 35
 lifetime = 6.0
 preprocess = 6.0
 mesh = SubResource("midge")

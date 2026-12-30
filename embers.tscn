@@ -9,7 +9,7 @@ shader_parameter/caught = 0.0
 
 [sub_resource type="QuadMesh" id="mesh"]
 material = SubResource("look")
-size = Vector2(0.055, 0.055)
+size = Vector2(0.04, 0.04)
 
 [sub_resource type="Gradient" id="cool"]
 offsets = PackedFloat32Array(0, 0.1, 0.6, 1)
@@ -17,7 +17,7 @@ colors = PackedColorArray(1, 0.7, 0.3, 0, 1, 0.62, 0.22, 1, 1, 0.3, 0.06, 1, 0.5
 
 [node name="Embers" type="CPUParticles3D"]
 cast_shadow = 0
-amount = 34
+amount = 14
 lifetime = 1.9
 preprocess = 2.0
 lifetime_randomness = 0.6

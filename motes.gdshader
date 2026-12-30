@@ -3,7 +3,7 @@ render_mode blend_add, cull_disabled, depth_draw_never, ambient_light_disabled, 
 
 // Specks that float in the air: dust shines only where some light falls on it, and spores by themselves.
 uniform float own_light = 0.0;
-uniform float caught = 1.1;
+uniform float caught = 0.5;
 
 varying float close;
 

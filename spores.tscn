@@ -9,7 +9,7 @@ shader_parameter/caught = 0.0
 
 [sub_resource type="QuadMesh" id="mesh"]
 material = SubResource("look")
-size = Vector2(0.08, 0.08)
+size = Vector2(0.05, 0.05)
 
 [sub_resource type="Gradient" id="fade"]
 offsets = PackedFloat32Array(0, 0.2, 1)
@@ -17,7 +17,7 @@ colors = PackedColorArray(0.62, 0.3, 1, 0, 0.62, 0.3, 1, 1, 0.35, 0.1, 0.8, 0)
 
 [node name="Spores" type="CPUParticles3D"]
 cast_shadow = 0
-amount = 30
+amount = 10
 lifetime = 2.2
 preprocess = 2.0
 mesh = SubResource("mesh")

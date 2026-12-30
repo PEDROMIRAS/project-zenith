@@ -242,7 +242,7 @@ func _touching() -> bool:
 func _jump(direction: Vector3) -> void:
 	if direction != Vector3.ZERO:
 		facing = direction.normalized()
-	_raise(6, 0.5)
+	_raise(3, 0.4)
 	velocity.y = JUMP_SPEED
 	leap = 0.0
 	aloft = JUMP_GRACE
@@ -253,7 +253,7 @@ func _jump(direction: Vector3) -> void:
 
 func _land() -> void:
 	Sound.play("step_" + _ground())
-	_raise(8, 0.6)
+	_raise(4, 0.5)
 	if swing.is_empty() and dodge <= 0.0 and stagger <= 0.0 and health > 0:
 		model.act("jump_end", 1.4)
 
@@ -267,7 +267,7 @@ func _roll(direction: Vector3) -> void:
 	model.face(facing)
 	model.act("roll", 0.95 / DODGE_TIME, 0.08)
 	Sound.play("roll")
-	_raise(10, 0.8)
+	_raise(5, 0.6)
 
 
 # The flask or something from the bag. It takes a moment without stopping the legs, and a blow or a roll interrupts it.
@@ -367,7 +367,8 @@ func _animate(delta: float) -> void:
 		if walked > STRIDE * (1.0 if running else 0.4) and is_on_floor():
 			walked = 0.0
 			Sound.play("step_" + _ground())
-			_raise(3 if running else 2, 0.45 if running else 0.25)
+			if running:
+				_raise(2, 0.3)
 	elif not model.animation.is_playing() or not model.animation.assigned_animation.ends_with("_end"):
 		model.loop("guard" if armed > 0.0 else "idle", 1.0, 0.25)
 

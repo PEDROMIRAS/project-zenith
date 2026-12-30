@@ -124,6 +124,6 @@ func _die() -> void:
 		thing.global_position = global_position
 	# The earth takes it back.
 	var tween := create_tween()
-	tween.tween_callback(func() -> void: Game.puff(global_position, Game.EARTH, 14, 1.3)).set_delay(2.2)
+	tween.tween_callback(func() -> void: Game.puff(global_position, Game.EARTH, 8, 1.0)).set_delay(2.2)
 	tween.tween_property(model, "position:y", -0.7, 1.6)
 	tween.tween_callback(queue_free)

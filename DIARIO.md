@@ -110,6 +110,7 @@ Hecho el 30 de diciembre de 2026. Quien dirige el juego preguntó por un motor m
 Hecho el 30 de diciembre de 2026, tras probarlo quien dirige el juego: «faltan partículas en todo, que pueda acercar o alejar la vista con la ruleta, los arbustos de las pendientes no están pegados al suelo» y «también se debe poder saltar con el espacio». Capturas en `project-zenith-recursos/despues` (`aire_*.jpg`, `salto.jpg`).
 
 - **Aire** (`air.tscn` y `air.gd`, sigue a la cámara): polvo que brilla donde da la luz, hojas secas que caen en el bosque y esporas junto al árbol, moradas o doradas cuando ya está curado. Mosquitos sobre el lago. Cuesta unos 0,1 ms.
+- **Cantidad:** la primera versión era demasiado («te has pasado con las partículas») y se bajó a entre un cuarto y la mitad, más pequeñas y tenues; andar ya no levanta polvo. Lo que se añada tiene que notarse solo al fijarse. Se ajusta con `amount` y `size` en `air.tscn`, `spores.tscn` y `embers.tscn`.
 - **De las cosas:** pavesas en los fuegos y la fragua, chispas al martillear, esporas en las criaturas y el jefe (se apagan al morir), y polvo al correr, rodar, saltar, caer y con los golpes del jefe. En el lago, gotas.
 - **Salto:** Espacio; rodar queda solo en **Mayús**. Sube 1,2 m, perdona 0,13 s al salir de un borde o antes de caer, y no se puede rodar en el aire. La onda del jefe pasa por debajo de quien salta.
 - **Nadie sale del valle saltando:** el muro del sur mide 1,25 m y lleva encima una barrera invisible. Comprobado con un personaje que salta contra los bordes en 42 sitios, 25 s en cada uno (`climb.gd`).
@@ -189,7 +190,8 @@ Reglas que valen para todo lo que se haga:
 | `c42e553` | Segunda vuelta del bosque: ramas completas, más plantas, sin apariciones de golpe |
 | `28ac140` | Luz y niebla: aire limpio, bruma en el bosque y el lago, sombras sin puntos |
 | `479437c` | Reflejo del lago, color por zonas, velas, vetas, bruma del templo, guijarros y sombras de contacto |
-| El siguiente a `479437c` | Partículas en el aire y en las acciones, salto, zoom con la rueda y plantas pegadas a las laderas |
+| `e778db6` | Partículas en el aire y en las acciones, salto, zoom con la rueda y plantas pegadas a las laderas |
+| El siguiente a `e778db6` | Muchas menos partículas |
 
 ## Cómo se trabaja
 

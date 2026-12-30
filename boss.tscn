@@ -20,6 +20,6 @@ transform = Transform3D(1.95, 0, 0, 0, 1.95, 0, 0, 0, 1.95, 0, 0, 0)
 
 [node name="Spores" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-amount = 50
+amount = 24
 emission_sphere_radius = 1.2
 scale_amount_max = 2.0
