@@ -61,6 +61,7 @@ Cada pueblo debe sentirse habitado: oficios a la vista, rutinas y comentarios al
 ## Objetos y sueños
 
 - **Consumibles:** manzana, guiso, aceite para la espada y ámbar. Usarlos lleva un momento, pero no detiene: se puede andar y correr mientras tanto, y una tecla pulsada durante un golpe o una voltereta espera su turno. Un golpe recibido los interrumpe, así que no salvan de una pelea mal llevada.
+- **Pesca:** en el lago y en la poza, con un juego de habilidad como el de Stardew Valley. Da un pez, cuyo uso está por decidir.
 - **Recuerdos:** objetos que cuentan quién era el protagonista. Hay dos en el prado: medio sol de bronce, junto al lago, y una carta de su puño y letra, tras el árbol: «Empieza por Alba. No le digas que lo sabes».
 - **Sueños:** cada noche en una cama devuelve un fragmento del pasado. Hay tres; cada región debería añadir los suyos.
 

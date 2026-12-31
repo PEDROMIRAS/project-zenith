@@ -57,9 +57,9 @@ const PEOPLE := {
 	},
 	mateo = {
 		name = "Mateo", role = "el pescador", mood = "sorrow", clip = "lean",
-		lines = ["Los peces ya no suben a la superficie. Algo les tira desde abajo.", "Si oyes al bosque callarse de golpe, no sigas andando."],
+		lines = ["Los peces ya casi no suben a la superficie. Algo les tira desde abajo.", "Si oyes al bosque callarse de golpe, no sigas andando."],
 		after = ["¡Han vuelto a saltar! Llévate uno. Bueno, cuando pique."],
-		barks = ["Paciencia…", "Hoy tampoco pican."], after_barks = ["¡Mira cómo saltan!"],
+		barks = ["Paciencia…", "Hoy pican poco."], after_barks = ["¡Mira cómo saltan!"],
 	},
 	vecino = {
 		name = "Oto", role = "un vecino", mood = "sorrow", clip = "sit_talk",

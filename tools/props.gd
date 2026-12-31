@@ -1,6 +1,6 @@
 extends SceneTree
 # Builds props/ (trees, rocks, houses, temple, market) and the textures of the world from the downloaded packs.
-# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants and "homes" the houses, their doors, the chest and the inside of the tavern.
+# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants, "fish" the one of the bag and "homes" the houses, their doors, the chest and the inside of the tavern.
 var packs := OS.get_environment("PACKS") + "/"
 var cards := OS.get_environment("CARDS") + "/"
 var village := packs + "x_medieval-village-megakit/Medieval Village MegaKit[Standard]/glTF/"
@@ -21,6 +21,8 @@ func _initialize() -> void:
 		thick_roots()
 	elif "waterfall" in OS.get_cmdline_user_args():
 		waterfall()
+	elif "fish" in OS.get_cmdline_user_args():
+		fish()
 	elif "homes" in OS.get_cmdline_user_args():
 		materials()
 		houses()
@@ -1318,8 +1320,21 @@ func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float, y := 
 		box(pile, "glass", Vector3(1.5, 1.6, 0.02), Vector3(x, 1.7, z) + Vector3(0, 0, -0.12).rotated(Vector3.UP, deg_to_rad(turn)), Vector3(0, turn, 0))
 
 
+# The one of the lake, on its side.
+func fish() -> void:
+	var skin := StandardMaterial3D.new()
+	skin.albedo_texture = load("res://models/animals/fish_Fish.png")
+	skin.roughness = 0.35
+	keep("fish_skin", skin)
+	var pile := Pile.new()
+	# Without the scale of its skeleton (animals.py): 36 cm long.
+	put(pile, "res://models/animals/fish.glb", Transform3D(Basis(Vector3.UP, -PI / 2).scaled(Vector3.ONE / 0.036)), { "": "fish_skin" })
+	commit("item_fish", pile)
+
+
 # What the player can carry.
 func items() -> void:
+	fish()
 	for m in [["apple_skin", Color("7d1f17"), 0.4, 0.0], ["amber", Color("d9761a"), 0.1, 0.5], ["bronze", Color("a8763a"), 0.35, 0.0], ["broth", Color("7a4420"), 0.3, 0.0], ["sap", Color("d99a2b"), 0.15, 0.35]]:
 		var skin := StandardMaterial3D.new()
 		skin.albedo_color = m[1]

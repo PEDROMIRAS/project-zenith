@@ -35,6 +35,7 @@ const ITEMS := {
 	stew = { title = "Guiso de Bruna", text = "Aún humea. Nadie pregunta qué lleva, y nadie deja nada en el cuenco.", heals = 3, price = 15, size = 1.0 },
 	oil = { title = "Aceite de brasa", effect = "La espada hace 1 más de daño durante un minuto", text = "Nerea lo destila de corteza quemada. No lo acerques a la cara.", price = 25, size = 1.6 },
 	amber = { title = "Ámbar vivo", effect = "Al romperlo libera 40 de luz", text = "Una gota de luz que el árbol lloró y nadie recogió.", light = 40, size = 1.8 },
+	fish = { title = "Pez del valle", effect = "Recién pescado", keepsake = true, text = "Frío, brillante y todavía con ganas de volver al agua.", size = 1.0 },
 	medallion = { title = "Medio sol de bronce", effect = "Un recuerdo", keepsake = true, text = "Partido por la mitad con un solo golpe. Encaja en tu palma como si la conociera.", size = 1.4 },
 	letter = { title = "Carta sin firma", effect = "Un recuerdo", keepsake = true, text = "«Si lees esto, es que has vuelto a olvidar. Empieza por Alba. No le digas que lo sabes.» La letra es tuya.", size = 2.0 },
 }

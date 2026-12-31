@@ -127,6 +127,14 @@ many("crack", ["bfh1_wood_hit_01.ogg", "bfh1_wood_hit_02.ogg", "bfh1_wood_hit_03
 many("roll", ["cloth1.ogg", "cloth3.ogg", "dropLeather.ogg"], -25, 100, 9000)
 many("hurt", ["3grunt1.wav", "3grunt4.wav", "3grunt5.wav"], -21, 100, 8000, 1.0, 0.9)
 many("drink", ["burble_01.ogg"], -25, 100, 7000)
+# Water: a handful of the river that dies away, over a bubble
+def plunge(at, seconds):
+    water = band(read("river.wav", at, at + seconds), 250, 9000)
+    bubble = trim(read("burble_01.ogg"))[:int(seconds * RATE)]
+    return mix((water / envelope(water).max() * np.exp(-np.arange(len(water)) / RATE * 7), 0), (fade(bubble / envelope(bubble).max(), 0.02, 0.2) * 0.5, 0.04))
+
+
+many("splash", [plunge(2.0, 0.7), plunge(5.0, 0.55)], -24, 150, 9000)
 # The withered: snarls of an animal, lowered
 snarls = events(read("monster-snarls-2_0.ogg")) + events(read("monster-snarls_0.ogg"))
 many("growl", snarls[:4], -24, 70, 6000, 0.8, 1.8)

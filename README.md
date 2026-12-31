@@ -25,6 +25,10 @@ El valle tiene vida propia: ciervos, conejos, gallinas, cuervos, peces y maripos
 |---|---|
 | ![Gallinas que picotean en el camino junto al campo](docs/images/gallinas.jpg) | ![Cuervos posados en la valla del trigo](docs/images/cuervos.jpg) |
 
+En el lago y en la poza de la cascada se puede pescar:
+
+![El protagonista con la caña a la orilla del lago, junto a la barra con el pez](docs/images/pesca.jpg)
+
 Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia que lo guarda, recupera el color:
 
 | Antes | Después |
@@ -79,7 +83,7 @@ Probado en Windows con una RTX 3070 Ti: unas 60 imágenes por segundo o más a 2
 | F | Beber del frasco |
 | 1 a 4 | Usar manzana, guiso, aceite o ámbar sin abrir el inventario |
 | I o Tab | Inventario |
-| E | Hablar, recoger, abrir y cerrar puertas, abrir cofres y continuar |
+| E | Hablar, recoger, abrir y cerrar puertas, abrir cofres, pescar y continuar |
 | Esc | Pausa, ajustes y controles |
 
 Los enemigos brillan en dorado justo antes de golpear: rueda, o golpéalos antes para interrumpirlos. Al caer dejan luz, que sirve para mejorar. Descansar junto a Alba te cura, rellena los frascos y guarda la partida, pero las criaturas vuelven. Al cerrar la ventana también se guarda. Si caes, despiertas junto a Alba y tu luz se queda donde caíste: si vuelves a caer antes de recogerla, la pierdes.
@@ -99,6 +103,8 @@ Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta 
 El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada.
 
 En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento, y puedes seguir corriendo mientras tanto: si te golpean antes, no se gasta, pero tampoco hace efecto.
+
+Para pescar, acércate a la orilla del lago o de la poza y pulsa E. Cuando salga «!», tira con E, clic o Espacio antes de un segundo. Luego mantén pulsado para que suba el recuadro dorado y suelta para que baje: mientras el pez esté dentro, la barra de la derecha se llena; si se vacía, se suelta. Con un enemigo cerca no se puede, y un golpe lo corta. De momento, el pez solo se guarda.
 
 En la bolsa caben cinco de cada cosa. Lo demás se guarda en un cofre: hay uno en la plaza y otro en el cuarto de la taberna, y los dos dan a las mismas cosas.
 

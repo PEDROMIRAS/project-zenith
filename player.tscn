@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://models/hero.tscn" id="2"]
 [ext_resource type="Script" path="res://trail.gd" id="3"]
 [ext_resource type="Script" path="res://camera_rig.gd" id="4"]
+[ext_resource type="Script" path="res://fishing.gd" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -33,6 +34,9 @@ shape = SubResource("shape")
 material_override = SubResource("trail")
 cast_shadow = 0
 script = ExtResource("3")
+
+[node name="Fishing" type="Node3D" parent="."]
+script = ExtResource("5")
 
 [node name="CameraRig" type="SpringArm3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 1.7, 0)

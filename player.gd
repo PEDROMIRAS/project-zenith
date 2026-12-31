@@ -87,6 +87,7 @@ var sheathed := MeshInstance3D.new()
 
 @onready var model: Puppet = $Model
 @onready var camera_rig: Node3D = $CameraRig
+@onready var fishing: Node3D = $Fishing
 
 
 func _ready() -> void:
@@ -151,6 +152,10 @@ func _physics_process(delta: float) -> void:
 		oil -= delta
 		if oil <= 0.0:
 			UI.toast("El aceite de la espada se ha consumido")
+	if fishing.state:
+		_slide(Vector3.ZERO, delta)
+		_animate(delta)
+		return
 	if get_tree().get_nodes_in_group("enemies").any(func(e): return e.global_position.distance_to(global_position) < DANGER):
 		armed = maxf(armed, 1.0)
 
@@ -331,6 +336,15 @@ func _touching() -> bool:
 	return get_tree().get_nodes_in_group("enemies").any(func(e): return _flat(e.global_position - global_position).length() < e.BODY_RADIUS + 0.75)
 
 
+# Turns to the water with free hands; from here on fishing.gd leads.
+func begin_fishing(way: Vector3) -> void:
+	facing = way
+	armed = 0.0
+	swing = {}
+	drink = 0.0
+	_drop_charge()
+
+
 # --- jump, roll, flask and wounds
 
 func _jump(direction: Vector3) -> void:
@@ -417,6 +431,7 @@ func take_damage(amount: int, from := Vector3.INF) -> void:
 	if health <= 0 or dodge > 0.0 or mercy > 0.0:
 		return
 	health -= amount
+	fishing.stop()
 	mercy = MERCY_TIME
 	stagger = STAGGER_TIME
 	swing = {}
@@ -472,7 +487,7 @@ func _animate(delta: float) -> void:
 			if running:
 				_raise(2, 0.3)
 	elif not model.animation.is_playing() or not model.animation.assigned_animation.ends_with("_end"):
-		model.loop("guard" if armed > 0.0 else "idle", 1.0, 0.25)
+		model.loop("hold" if fishing.state else "guard" if armed > 0.0 else "idle", 1.0, 0.25)
 
 
 func in_water() -> bool:

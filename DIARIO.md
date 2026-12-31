@@ -200,6 +200,18 @@ Hecho el 31 de diciembre de 2026, a falta de que lo pruebe quien dirige el juego
 - **Coste** a 2560x1440 en las ruinas (`stag_cost.gd`, típica / 99 %, en ms): 9,3 / 12,0 sin él y 9,0 / 11,8 atacando, con una sola imagen de 33 ms.
 - Lo comprueba `test_stag.gd`. Capturas: `stag.gd`.
 
+### La pesca
+
+Hecha el 1 de enero de 2027. Pedida por quien dirige el juego: «un pequeño minijuego de pesca que te dé como resultado un ítem pez, que ya veremos más adelante para qué sirve», «básicamente como el de Stardew Valley».
+
+- **Cómo va:** en la orilla del lago o de la poza sale «Pescar» (E). Se lanza, pica entre 2 y 6 s después, hay un segundo para tirar y empieza la pelea: mantener pulsado (E, clic o Espacio) sube el recuadro, soltar lo baja, y hay que tener al pez dentro. No se ofrece con un enemigo a menos de 11 m ni con cinco peces en la bolsa.
+- **Dónde está:** `fishing.gd` (nodo `Fishing` del jugador; los números de la pelea, arriba del todo), `fishing_bar.gd` (la barra) y `fish` en `ITEMS` de `game.gd`. El modelo sale de `props.gd -- fish`.
+- **Dificultad:** en simulación, con 0,27 s de reflejos se gana cerca del 90 %; sin pulsar, el 3 %, y sin soltar, el 10 %. Falta probarla a mano: `ZONE` (más grande, más fácil), `DART` (velocidad del pez), `GAIN` y `LOSS`.
+- **Por decidir:** para qué sirve el pez. Lleva `keepsake`, que impide usarlo; quitárselo y darle `heals`, `price` o lo que toque.
+- **De paso:** Mateo ya no dice que los peces no pican, sino que pican poco.
+- **Propuesto, sin que se pidiera:** también en la poza, tener que tirar cuando pica, y que la caña aparezca solo al pescar.
+- El chapoteo (`splash`) está hecho con el río y una burbuja; nadie lo ha oído todavía. Lo comprueba `test_fishing.gd`. Capturas: `fishing.gd`, en `project-zenith-recursos/scripts`.
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -285,6 +297,8 @@ Reglas que valen para todo lo que se haga:
 | `1dee216` | Animales, puertas que se abren y se cierran, cofres e inventario nuevo |
 | `2675024` | El Bosque Profundo, parte 1: la tierra |
 | `c5876ee` | El Bosque Profundo, parte 2: el ciervo marchito |
+| `f3cf4d4` | El editor ya no cambia el formato de las texturas del suelo |
+| siguiente | La pesca |
 
 ## Cómo se trabaja
 

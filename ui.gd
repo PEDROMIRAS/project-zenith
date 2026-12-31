@@ -38,6 +38,7 @@ var quick := HBoxContainer.new()
 # The slashes of light that are ready, under the life.
 var beams := HBoxContainer.new()
 var minimap := preload("res://minimap.gd").new()
+var fishing_bar := preload("res://fishing_bar.gd").new()
 var light_label: Label
 var objective: Label
 var prompt: PanelContainer
@@ -204,6 +205,10 @@ func _status() -> void:
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	minimap.position += Vector2(-36 - minimap.RADIUS, 34 + minimap.RADIUS)
 
+	status.add_child(fishing_bar)
+	fishing_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	fishing_bar.position += Vector2(130, -10)
+
 	objective = _label(status, "", 20)
 	objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	objective.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -352,10 +357,9 @@ func _process(delta: float) -> void:
 		objective.text = "Toca el árbol de luz"
 		minimap.goal = player.get_node_or_null("../LightTree")
 
-	talker = null if in_dialogue else _nearest_talker()
-	prompt.visible = talker != null
-	if talker:
-		prompt_text.text = talker.invitation()
+	talker = null if in_dialogue else player.fishing if player.fishing.state else _nearest_talker()
+	prompt_text.text = talker.invitation() if talker else ""
+	prompt.visible = prompt_text.text != ""
 
 	var here := Game.area_at(player.global_position)
 	if here != area:
@@ -849,7 +853,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar, abrir y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar, abrir, pescar y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)
