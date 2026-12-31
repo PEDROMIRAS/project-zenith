@@ -55,7 +55,8 @@ Cada pueblo debe sentirse habitado: oficios a la vista, rutinas y comentarios al
 - **Vecinos:** Bruna lleva la taberna, Elio el campo, Mateo pesca en el lago, Bren guarda el camino del norte, Lía caza, Uxía acarrea agua, Oto y Sabela beben en la puerta, Breixo y Dora dentro, y Aldara, la más vieja, recuerda al antiguo guardián.
 
 - **Taberna El Rescoldo:** se puede entrar, comer y dormir.
-- **Casas:** un camino de tierra lleva a cada puerta y se puede entrar en todas. Tienen el fuego encendido, y lo que hay dentro cuenta quién vive allí: Tobar, Nerea, Bren, Iria, Aldara, Lía y Elio.
+- **Animales:** gallinas junto al campo, conejos, cuervos, peces en el lago y mariposas. Los ciervos solo quedan junto a la cascada; cuando sana el árbol vuelven al bosque del norte.
+- **Casas:** un camino de tierra lleva a cada puerta, que se abre y se cierra, y se puede entrar en todas. Tienen el fuego encendido, y lo que hay dentro cuenta quién vive allí: Tobar, Nerea, Bren, Iria, Aldara, Lía y Elio.
 
 ## Objetos y sueños
 

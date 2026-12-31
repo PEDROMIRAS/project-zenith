@@ -63,7 +63,7 @@ func _initialize() -> void:
 	# The key that opens the bag closes it, though it also moves between buttons.
 	game.items = { apple = 1 }
 	await _key(KEY_TAB)
-	var bag: bool = ui.in_menu and ui.details.visible
+	var bag: bool = ui.in_menu and ui.bag.is_visible_in_tree()
 	await _key(KEY_TAB)
 	bag = bag and not ui.in_menu and not paused
 

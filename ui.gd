@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal advanced
 signal chosen(index: int)
+signal menu_closed
 
 const GOLD := Color("d9b872")
 const PAPER := Color("efe7d6")
@@ -55,10 +56,15 @@ var menu := ColorRect.new()
 var menu_box := VBoxContainer.new()
 # Figures as tall as capitals.
 var figures := FontVariation.new()
-# What the inventory tells about the chosen item.
-var details := VBoxContainer.new()
-var item_model := MeshInstance3D.new()
+# The bag, alone or beside an open chest, and what it tells about the chosen item.
+var bag := PanelContainer.new()
+var bag_body: HBoxContainer
+var item_model: MeshInstance3D
+var item_name: Label
+var item_effect: Label
 var item_text: Label
+# A picture of each item, taken once.
+var pictures := {}
 var curtain := ColorRect.new()
 var verdict: Label
 
@@ -269,16 +275,7 @@ func _quick() -> void:
 		fill.color = Color(GOLD, 0.45)
 		slot.add_child(fill)
 		fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var model := MeshInstance3D.new()
-		_fit(model, item)
-		var view := _stage(model, 192)
-		view.render_target_update_mode = SubViewport.UPDATE_ONCE
-		slot.add_child(view)
-		var picture := TextureRect.new()
-		picture.texture = view.get_texture()
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		slot.add_child(picture)
-		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_picture(slot, item)
 		_label(slot, InputMap.action_get_events(Game.QUICK[item])[0].as_text_physical_keycode(), 16, GOLD, figures).position = Vector2(5, 0)
 		var count := _label(slot, "", 17, PAPER, figures)
 		count.name = "Count"
@@ -537,8 +534,12 @@ func _menu(root: Control) -> void:
 	menu_box.offset_left = 110
 	menu_box.custom_minimum_size.x = 420
 	menu_box.add_theme_constant_override("separation", 6)
+	menu.add_child(bag)
+	bag.add_theme_stylebox_override("panel", _box(INK, 30))
+	bag.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	bag.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bag.grow_vertical = Control.GROW_DIRECTION_BOTH
 	menu.hide()
-	_details()
 
 
 # A small world of its own, lit for looking at an item.
@@ -576,23 +577,20 @@ func _fit(model: MeshInstance3D, item: String) -> void:
 	model.position = -(model.basis * bounds.get_center())
 
 
-# What the inventory tells about the chosen item.
-func _details() -> void:
-	menu.add_child(details)
-	details.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	details.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	details.grow_vertical = Control.GROW_DIRECTION_BOTH
-	details.offset_right = -110
-	details.custom_minimum_size.x = 440
-	var frame := SubViewportContainer.new()
-	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	details.add_child(frame)
-	frame.add_child(_stage(item_model, 320))
-	item_text = _label(details, "", 22)
-	item_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	item_text.custom_minimum_size = Vector2(440, 150)
-	item_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	details.hide()
+func _picture(parent: Control, item: String) -> void:
+	if not pictures.has(item):
+		var model := MeshInstance3D.new()
+		_fit(model, item)
+		var view := _stage(model, 192)
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(view)
+		pictures[item] = view.get_texture()
+	var picture := TextureRect.new()
+	picture.texture = pictures[item]
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(picture)
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _page(title: String, size := 40) -> void:
@@ -604,7 +602,8 @@ func _page(title: String, size := 40) -> void:
 	line.custom_minimum_size.y = 1
 	menu_box.add_child(line)
 	in_menu = true
-	details.hide()
+	bag.hide()
+	menu_box.show()
 	menu.show()
 	_point()
 
@@ -623,33 +622,167 @@ func close_menu() -> void:
 	if not full_screen:
 		get_tree().paused = false
 	_point()
+	menu_closed.emit()
 
+
+# --- the bag and the chest
 
 func inventory(back := close_menu) -> void:
-	get_tree().paused = true
-	_page("Inventario")
-	details.show()
-	item_model.mesh = null
-	item_text.text = ""
-	var worn := ["Espada %s" % ["mellada", "afilada", "de guardián"][Game.levels.sword]]
-	if Game.levels.charm:
-		worn.append("Amuleto de ámbar")
-	if Game.comfort:
-		worn.append("Sueño reparador")
-	_label(menu_box, "Vida %d %%   ·   Daño %d   ·   Tragos %d" % [roundi(100.0 * player.health / Game.max_health()), Game.damage(), player.flasks], 21, GOLD)
-	_label(menu_box, "   ·   ".join(worn), 19, DIM)
-	if Game.items.is_empty():
-		_label(menu_box, "No llevas nada. Los vecinos venden, y el valle esconde.", 21)
-	for item in Game.ITEMS:
-		if not Game.items.has(item):
+	_open_bag("Inventario", back, "Llevas hasta %d de cada cosa; el resto se guarda en un cofre.   ·   Clic o Intro: usar   ·   Tab: cerrar" % Game.STACK)
+	var figure := VBoxContainer.new()
+	figure.custom_minimum_size.x = 215
+	figure.add_theme_constant_override("separation", 3)
+	bag_body.add_child(figure)
+	for row in [["Vida", "%d %%" % roundi(100.0 * player.health / Game.max_health())], ["Daño", str(Game.damage())], ["Tragos", "%d de %d" % [player.flasks, Game.max_flasks()]], []] \
+			+ [["Espada", ["mellada", "afilada", "de guardián"][Game.levels.sword]]] + ([["Amuleto", "de ámbar"]] if Game.levels.charm else []) \
+			+ ([["Poder", "tajo de luz"]] if Game.has_slash else []) + ([["Descanso", "sueño reparador"]] if Game.comfort else []):
+		if row.is_empty():
+			figure.add_child(_line())
 			continue
-		var button := _button(menu_box, "%s   ×%d" % [Game.ITEMS[item].title, Game.items[item]], func() -> void:
-			if _usable(item):
-				close_menu()
-				player.use(item))
-		button.focus_entered.connect(_show_item.bind(item))
-	_button(menu_box, "Cerrar", back)
-	_focus_first()
+		var pair := HBoxContainer.new()
+		figure.add_child(pair)
+		_label(pair, row[0], 20, DIM).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_label(pair, row[1], 20, PAPER, figures)
+	_grid("Bolsa", Game.items, func(item: String) -> void:
+		if _usable(item):
+			close_menu()
+			player.use(item))
+	_details(300)
+	if Game.items.is_empty():
+		item_text.text = "No llevas nada. Los vecinos venden, y el valle esconde."
+	_focus_slot()
+
+
+# A chest: each click takes one thing across, and with Shift all of them.
+func chest() -> void:
+	_open_bag("Cofre", close_menu, "Clic o Intro: pasar uno   ·   con Mayús: pasar todos   ·   Tab: cerrar")
+	_chest()
+	_focus_slot()
+
+
+func _chest() -> void:
+	for child in bag_body.get_children():
+		child.free()
+	_grid("Bolsa", Game.items, _pass.bind(true))
+	_grid("Cofre", Game.stored, _pass.bind(false))
+	_details(250)
+	if Game.items.is_empty() and Game.stored.is_empty():
+		item_text.text = "Lo que dejes aquí te espera en cualquiera de tus cofres."
+
+
+func _pass(item: String, to_chest: bool) -> void:
+	if Game.move_item(item, to_chest, 999 if Input.is_key_pressed(KEY_SHIFT) else 1) == 0:
+		toast("No te caben más en la bolsa")
+		return
+	_chest()
+	_focus_slot(item, 0 if to_chest else 1)
+
+
+# An empty window for the bag, over the world stopped.
+func _open_bag(title: String, back: Callable, help: String) -> void:
+	get_tree().paused = true
+	in_menu = true
+	menu_box.hide()
+	for child in bag.get_children():
+		child.free()
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 16)
+	bag.add_child(column)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 24)
+	column.add_child(head)
+	_label(head, title, 34, GOLD, TITLE_FONT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_label(head, "✦ %d" % Game.light, 26, GOLD, TITLE_FONT)
+	_button(head, "Cerrar", back).name = "Close"
+	column.add_child(_line())
+	bag_body = HBoxContainer.new()
+	bag_body.add_theme_constant_override("separation", 30)
+	column.add_child(bag_body)
+	column.add_child(_line())
+	_label(column, help, 18, DIM)
+	bag.show()
+	menu.show()
+	_point()
+
+
+func _line() -> ColorRect:
+	var line := ColorRect.new()
+	line.color = Color(GOLD, 0.35)
+	line.custom_minimum_size.y = 1
+	return line
+
+
+# Twelve places, those with something first.
+func _grid(title: String, things: Dictionary, action: Callable) -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	bag_body.add_child(column)
+	_label(column, title, 20, DIM)
+	var grid := GridContainer.new()
+	grid.name = "Grid"
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	var held := Game.ITEMS.keys().filter(func(item: String) -> bool: return things.has(item))
+	for i in 12:
+		if i >= held.size():
+			var empty := Panel.new()
+			empty.custom_minimum_size = Vector2(88, 88)
+			empty.add_theme_stylebox_override("panel", _frame(Color(DIM, 0.18), Color(0, 0, 0, 0.25)))
+			grid.add_child(empty)
+			continue
+		var item: String = held[i]
+		var slot := _button(grid, "", action.bind(item))
+		slot.set_meta("item", item)
+		slot.custom_minimum_size = Vector2(88, 88)
+		slot.tooltip_text = ""
+		for state in ["normal", "hover", "pressed", "focus"]:
+			slot.add_theme_stylebox_override(state, _frame(Color(DIM, 0.45), Color(0, 0, 0, 0.45)) if state == "normal" else _frame(GOLD, Color(GOLD, 0.14)))
+		slot.focus_entered.connect(_show_item.bind(item))
+		_picture(slot, item)
+		if things[item] > 1:
+			var count := _label(slot, str(things[item]), 20, GOLD if things == Game.items and not Game.fits(item) else PAPER, figures)
+			count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 7)
+			count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			count.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+
+func _frame(edge: Color, inside: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = inside
+	box.border_color = edge
+	box.set_border_width_all(1)
+	return box
+
+
+func _details(width: float) -> void:
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = width
+	bag_body.add_child(column)
+	var frame := SubViewportContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(frame)
+	item_model = MeshInstance3D.new()
+	frame.add_child(_stage(item_model, 170))
+	item_name = _label(column, "", 24, GOLD, TITLE_FONT)
+	item_effect = _label(column, "", 19)
+	item_text = _label(column, "", 19, DIM)
+	for text: Label in [item_name, item_effect, item_text]:
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = width
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+# The place of an item, or the nearest thing that can be pointed at. Side: 0 the bag, 1 the chest.
+func _focus_slot(item := "", side := 0) -> void:
+	var slots := bag_body.find_children("*", "Button", true, false)
+	var own := slots.filter(func(slot: Button) -> bool: return slot.get_meta("item") == item)
+	# When it is on both sides, the first is that of the bag.
+	var target: Button = bag.find_child("Close", true, false) if slots.is_empty() else slots[0]
+	if not own.is_empty():
+		target = own[0] if side == 0 else own[-1]
+	target.grab_focus()
 
 
 func _usable(item: String) -> bool:
@@ -659,7 +792,9 @@ func _usable(item: String) -> bool:
 func _show_item(item: String) -> void:
 	var about: Dictionary = Game.ITEMS[item]
 	_fit(item_model, item)
-	item_text.text = "%s\n\n%s%s" % [about.text, Game.effect(item), "\nPulsa para usar" if _usable(item) else ""]
+	item_name.text = about.title
+	item_effect.text = Game.effect(item)
+	item_text.text = about.text
 
 
 func pause_menu() -> void:
@@ -714,7 +849,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar, abrir y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)
@@ -845,7 +980,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and not in_menu and not in_dialogue and not full_screen:
 		_point()
 	# Here, before the buttons: they would take Tab to move between them.
-	elif event.is_action_pressed("inventory") and in_menu and details.visible:
+	elif event.is_action_pressed("inventory") and in_menu and bag.visible:
 		close_menu()
 		get_viewport().set_input_as_handled()
 

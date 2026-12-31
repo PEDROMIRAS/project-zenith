@@ -38,6 +38,8 @@ const ITEMS := {
 	medallion = { title = "Medio sol de bronce", effect = "Un recuerdo", keepsake = true, text = "Partido por la mitad con un solo golpe. Encaja en tu palma como si la conociera.", size = 1.4 },
 	letter = { title = "Carta sin firma", effect = "Un recuerdo", keepsake = true, text = "«Si lees esto, es que has vuelto a olvidar. Empieza por Alba. No le digas que lo sabes.» La letra es tuya.", size = 2.0 },
 }
+# How many of each the bag holds; what is over goes to a chest.
+const STACK := 5
 # What has a key of its own, in the order of the screen, and its action.
 const QUICK := { flask = "drink", apple = "quick_1", stew = "quick_2", oil = "quick_3", amber = "quick_4" }
 const DREAMS := [
@@ -71,6 +73,8 @@ var dreams := 0
 # How many of each item the player carries, and what has already been found in the valley.
 var items := {}
 var taken := []
+# What is kept in the chests: all of them open onto the same things.
+var stored := {}
 
 var sensitivity := 1.0
 var volume := 0.8
@@ -119,8 +123,27 @@ func add_item(item: String) -> void:
 	items[item] = items.get(item, 0) + 1
 
 
+func fits(item: String) -> bool:
+	return items.get(item, 0) < STACK
+
+
+# Between the bag and the chest, as many as asked and as fit. How many were moved.
+func move_item(item: String, to_chest: bool, count := 1) -> int:
+	var from := items if to_chest else stored
+	var to := stored if to_chest else items
+	count = mini(count, from.get(item, 0))
+	if not to_chest:
+		count = clampi(count, 0, maxi(STACK - to.get(item, 0), 0))
+	if count > 0:
+		to[item] = to.get(item, 0) + count
+		from[item] -= count
+		if from[item] == 0:
+			from.erase(item)
+	return count
+
+
 func buy_item(item: String) -> bool:
-	if light < ITEMS[item].price:
+	if light < ITEMS[item].price or not fits(item):
 		return false
 	light -= ITEMS[item].price
 	add_item(item)
@@ -206,6 +229,7 @@ func new_game() -> void:
 	dreams = 0
 	items = {}
 	taken = []
+	stored = {}
 
 
 func has_save() -> bool:
@@ -216,7 +240,7 @@ func save() -> void:
 	var data := {
 		light = light, levels = levels, quest = quest, tree_restored = tree_restored, has_slash = has_slash, gorge_open = gorge_open,
 		lost_light = lost_light, lost_place = [lost_place.x, lost_place.y, lost_place.z],
-		at_inn = at_inn, comfort = comfort, dreams = dreams, items = items, taken = taken,
+		at_inn = at_inn, comfort = comfort, dreams = dreams, items = items, taken = taken, stored = stored,
 	}
 	# Written apart first, so that a cut in the middle never ruins the previous save.
 	var file := FileAccess.open(save_path + ".new", FileAccess.WRITE)
@@ -252,9 +276,10 @@ func load_save() -> bool:
 	comfort = bool(data.get("comfort", false))
 	dreams = maxi(0, int(data.get("dreams", 0)))
 	for item in ITEMS:
-		var count := int(data.get("items", {}).get(item, 0))
-		if count > 0:
-			items[item] = count
+		for kept in [[items, "items"], [stored, "stored"]]:
+			var count := int(data.get(kept[1], {}).get(item, 0))
+			if count > 0:
+				kept[0][item] = count
 	taken = Array(data.get("taken", []))
 	rested = true
 	return true

@@ -19,6 +19,12 @@ Detrás de la aldea, un sendero cruza el bosque hasta una cascada en la que se p
 
 ![El protagonista ante la poza de la cascada, al pie de un cortado](docs/images/cascada.jpg)
 
+El valle tiene vida propia: ciervos, conejos, gallinas, cuervos, peces y mariposas, que se apartan si te acercas:
+
+| | |
+|---|---|
+| ![Gallinas que picotean en el camino junto al campo](docs/images/gallinas.jpg) | ![Cuervos posados en la valla del trigo](docs/images/cuervos.jpg) |
+
 Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia que lo guarda, recupera el color:
 
 | Antes | Después |
@@ -61,7 +67,7 @@ Probado en Windows con una RTX 3070 Ti: unas 60 imágenes por segundo o más a 2
 | F | Beber del frasco |
 | 1 a 4 | Usar manzana, guiso, aceite o ámbar sin abrir el inventario |
 | I o Tab | Inventario |
-| E | Hablar, recoger, abrir puertas y continuar |
+| E | Hablar, recoger, abrir y cerrar puertas, abrir cofres y continuar |
 | Esc | Pausa, ajustes y controles |
 
 Los enemigos brillan en dorado justo antes de golpear: rueda, o golpéalos antes para interrumpirlos. Al caer dejan luz, que sirve para mejorar. Descansar junto a Alba te cura, rellena los frascos y guarda la partida, pero las criaturas vuelven. Al cerrar la ventana también se guarda. Si caes, despiertas junto a Alba y tu luz se queda donde caíste: si vuelves a caer antes de recogerla, la pierdes.
@@ -81,6 +87,10 @@ Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta 
 El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada.
 
 En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento, y puedes seguir corriendo mientras tanto: si te golpean antes, no se gasta, pero tampoco hace efecto.
+
+En la bolsa caben cinco de cada cosa. Lo demás se guarda en un cofre: hay uno en la plaza y otro en el cuarto de la taberna, y los dos dan a las mismas cosas.
+
+![Pantalla del cofre, con la bolsa a un lado y lo guardado al otro](docs/images/cofre.jpg)
 
 En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando o se salta. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
 
@@ -109,6 +119,7 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
   - [x] El tajo y su carga
   - [x] Tocar el árbol para conseguirlo, y el recuerdo que despierta
   - [x] El desfiladero y los grupos de enemigos
+- [x] Animales, puertas que se abren y se cierran, cofres e inventario nuevo
 - [ ] Segunda región: el Bosque Profundo, al otro lado del desfiladero
 - [ ] Segundo tipo de enemigo
 - [ ] Música
@@ -126,7 +137,9 @@ sh tools/test.sh
 - Código: [MIT](LICENSE)
 - Personas y criaturas (`models/`, hechas con `tools/people.py`): cuerpos, caras, pieles, pelo y ropa de [MakeHuman](https://static.makehumancommunity.org) (datos de MPFB y paquetes de la comunidad, solo los CC0); telas de Poly Haven, CC0
 - Animaciones, espada y traje del protagonista (Modular Character Outfits - Fantasy) (`models/`): [Quaternius](https://quaternius.com), CC0; corteza de [Poly Haven](https://polyhaven.com), CC0
+- Animales (`models/animals/`, preparados con `tools/animals.py`): ciervo, cierva, conejo, gallina, gallo, pez y mariposa de Čestmír Dammer para Kelgar, y [cuervo](https://opengameart.org/content/raven-0), en [OpenGameArt](https://opengameart.org), CC0
 - Escenario (`props/`, `terrain/`): casas y objetos de Quaternius (Medieval Village y Fantasy Props MegaKit), CC0; texturas de paredes, tejados, madera, metal y telas (`tools/scans.py`), árboles y plantas (`tools/bake_trees.py`), rocas y cielo (`assets/sky.hdr`) de Poly Haven, CC0
-- Sonidos (`sounds/`): grabaciones CC0 preparadas con `tools/sounds.py`, de [OpenGameArt](https://opengameart.org) (Park ambiences, Fire Crackling, Fireplace Sound loop, Fantozzi's Footsteps, Fantasy Weapons and Apparel SFX Library, Swishes Sound Pack, 37 hits/punches, 75 CC0 breaking / falling / hit sfx, Male Grunt/Yelling sounds, Monster snarls, 16 Monster Growls, Bear Growls, 80 CC0 creature SFX, Ghost Monster Voice, Blacksmith's Hammer, Hammer on Anvil, Bell dings/chimes) y [Kenney](https://kenney.nl) (RPG Audio)
+- Voces de las gallinas (alys) y del cuervo (NPS/David Restivo, Yellowstone) (`sounds/`): Wikimedia Commons, dominio público
+- Resto de sonidos (`sounds/`): grabaciones CC0 preparadas con `tools/sounds.py`, de [OpenGameArt](https://opengameart.org) (Park ambiences, Fire Crackling, Fireplace Sound loop, Fantozzi's Footsteps, Fantasy Weapons and Apparel SFX Library, Swishes Sound Pack, 37 hits/punches, 75 CC0 breaking / falling / hit sfx, Male Grunt/Yelling sounds, Monster snarls, 16 Monster Growls, Bear Growls, 80 CC0 creature SFX, Ghost Monster Voice, Blacksmith's Hammer, Hammer on Anvil, Bell dings/chimes) y [Kenney](https://kenney.nl) (RPG Audio)
 - Letras (`fonts/`): Cinzel y Alegreya Sans, SIL Open Font License 1.1
 - Resto de contenido propio: [CC BY 4.0](LICENSE-ASSETS)

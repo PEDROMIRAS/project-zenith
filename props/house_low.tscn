@@ -1,41 +1,41 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://fire.tscn" id="1_nyjal"]
-[ext_resource type="Script" path="res://fire.gd" id="2_ohy1c"]
-[ext_resource type="AudioStream" path="res://sounds/fire.ogg" id="3_d3gr0"]
-[ext_resource type="ArrayMesh" path="res://props/meshes/house_low.res" id="4_umde1"]
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_la7g1"]
-size = Vector3(8.5, 1, 6.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_v7n7r"]
-size = Vector3(8, 3, 0.35)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ded3v"]
-size = Vector3(0.35, 7.2, 6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_nrubg"]
-size = Vector3(0.35, 7.2, 6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_e3k25"]
-size = Vector3(9.6, 0.3, 6.929)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hem58"]
-size = Vector3(9.6, 0.3, 6.929)
+[ext_resource type="PackedScene" path="res://house_door.tscn" id="1_umde1"]
+[ext_resource type="Script" path="res://house_door.gd" id="2_la7g1"]
+[ext_resource type="PackedScene" path="res://fire.tscn" id="3_v7n7r"]
+[ext_resource type="Script" path="res://fire.gd" id="4_ded3v"]
+[ext_resource type="Shader" path="res://motes.gdshader" id="5_nrubg"]
+[ext_resource type="AudioStream" path="res://sounds/fire.ogg" id="6_e3k25"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/house_low.res" id="7_hem58"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_la0gy"]
-size = Vector3(2.44, 3, 0.35)
+size = Vector3(8.5, 1, 6.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_swgjl"]
-size = Vector3(4.44, 3, 0.35)
+size = Vector3(8, 3, 0.35)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1nsn8"]
-size = Vector3(1.2, 0.6, 0.35)
+size = Vector3(0.35, 7.2, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7l5h2"]
-size = Vector3(0.1, 2.3, 1)
+size = Vector3(0.35, 7.2, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_33ey8"]
+size = Vector3(9.6, 0.3, 6.929)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qwa4c"]
+size = Vector3(9.6, 0.3, 6.929)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nhvkf"]
+size = Vector3(2.44, 3, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iwgtu"]
+size = Vector3(4.44, 3, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d2byj"]
+size = Vector3(1.2, 0.6, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5khv0"]
 size = Vector3(2.1, 4.5, 0.8)
 
 [sub_resource type="Gradient" id="soft"]
@@ -67,54 +67,68 @@ point_count = 2
 offsets = PackedFloat32Array(0, 0.15, 0.5, 1)
 colors = PackedColorArray(1, 0.75, 0.3, 0, 1.6, 0.9, 0.35, 0.7, 1.3, 0.35, 0.08, 0.45, 0.4, 0.05, 0.02, 0)
 
-[node name="HouseLow" type="StaticBody3D" unique_id=394250090]
+[sub_resource type="ShaderMaterial" id="look"]
+render_priority = 0
+shader = ExtResource("5_nrubg")
+shader_parameter/own_light = 5.0
+shader_parameter/caught = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_y1ac4"]
+material = SubResource("look")
+size = Vector2(0.04, 0.04)
+
+[sub_resource type="Gradient" id="cool"]
+offsets = PackedFloat32Array(0, 0.1, 0.6, 1)
+colors = PackedColorArray(1, 0.7, 0.3, 0, 1, 0.62, 0.22, 1, 1, 0.3, 0.06, 1, 0.5, 0.06, 0.02, 0)
+
+[node name="HouseLow" type="StaticBody3D" unique_id=1607383582]
 collision_layer = 3
 
-[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=1944745747]
+[node name="CollisionShape3D0" type="CollisionShape3D" parent="." unique_id=673457452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
-shape = SubResource("BoxShape3D_la7g1")
-
-[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=1882467458]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.92)
-shape = SubResource("BoxShape3D_v7n7r")
-
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=140153887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 3.6, 0)
-shape = SubResource("BoxShape3D_ded3v")
-
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1342798750]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.92, 3.6, 0)
-shape = SubResource("BoxShape3D_nrubg")
-
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=312515821]
-transform = Transform3D(1, 0, 0, 0, 0.5920132, 0.8059283, 0, -0.8059283, 0.5920132, 0, 4.892, -2.05)
-shape = SubResource("BoxShape3D_e3k25")
-
-[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=2049183655]
-transform = Transform3D(1, 0, 0, 0, 0.5920132, -0.8059283, 0, 0.8059283, 0.5920132, 0, 4.892, 2.05)
-shape = SubResource("BoxShape3D_hem58")
-
-[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=1951581840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.78, 1.5, 2.92)
 shape = SubResource("BoxShape3D_la0gy")
 
-[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=1253141929]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.78, 1.5, 2.92)
+[node name="CollisionShape3D1" type="CollisionShape3D" parent="." unique_id=1080361764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.92)
 shape = SubResource("BoxShape3D_swgjl")
 
-[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=1299103551]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.7, 2.92)
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1366312137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 3.6, 0)
 shape = SubResource("BoxShape3D_1nsn8")
 
-[node name="CollisionShape3D9" type="CollisionShape3D" parent="." unique_id=453204341]
-transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -1.6, 1.2, 2.4)
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=204116890]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.92, 3.6, 0)
 shape = SubResource("BoxShape3D_7l5h2")
 
-[node name="CollisionShape3D10" type="CollisionShape3D" parent="." unique_id=2026326163]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.31, -2.3999999)
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=262519122]
+transform = Transform3D(1, 0, 0, 0, 0.5920132, 0.8059283, 0, -0.8059283, 0.5920132, 0, 4.892, -2.05)
 shape = SubResource("BoxShape3D_33ey8")
 
-[node name="Fire" parent="." unique_id=454672893 instance=ExtResource("1_nyjal")]
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1198923591]
+transform = Transform3D(1, 0, 0, 0, 0.5920132, -0.8059283, 0, 0.8059283, 0.5920132, 0, 4.892, 2.05)
+shape = SubResource("BoxShape3D_qwa4c")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=1773455697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.78, 1.5, 2.92)
+shape = SubResource("BoxShape3D_nhvkf")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=370166049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.78, 1.5, 2.92)
+shape = SubResource("BoxShape3D_iwgtu")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=2075604024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.7, 2.92)
+shape = SubResource("BoxShape3D_d2byj")
+
+[node name="Door" type="Node3D" parent="." unique_id=2099494151 groups=["talkers"] instance=ExtResource("1_umde1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 2.92)
+script = ExtResource("2_la7g1")
+
+[node name="CollisionShape3D10" type="CollisionShape3D" parent="." unique_id=408440864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.31, -2.3999999)
+shape = SubResource("BoxShape3D_5khv0")
+
+[node name="Fire" parent="." unique_id=1840832101 instance=ExtResource("3_v7n7r")]
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 2.4, 0.31, -2.3999999)
 cast_shadow = 0
 amount = 34
@@ -132,7 +146,7 @@ scale_amount_min = 0.7
 scale_amount_max = 1.2
 scale_amount_curve = SubResource("shrink")
 color_ramp = SubResource("flame")
-script = ExtResource("2_ohy1c")
+script = ExtResource("4_ded3v")
 
 [node name="Light" parent="Fire" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.45)
@@ -141,19 +155,38 @@ light_energy = 2.6
 shadow_enabled = true
 omni_range = 9.0
 
-[node name="Crackle" parent="Fire" index="1"]
-stream = ExtResource("3_d3gr0")
+[node name="Embers" parent="Fire" index="1"]
+cast_shadow = 0
+amount = 14
+lifetime = 1.9
+preprocess = 2.0
+lifetime_randomness = 0.6
+mesh = SubResource("QuadMesh_y1ac4")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0.1, 1, 0.05)
+spread = 16.0
+gravity = Vector3(0.25, 0.5, 0.1)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.5
+tangential_accel_min = -1.2
+tangential_accel_max = 1.2
+scale_amount_min = 0.4
+color_ramp = SubResource("cool")
+
+[node name="Crackle" parent="Fire" index="2"]
+stream = ExtResource("6_e3k25")
 unit_size = 4.0
 autoplay = true
 max_distance = 7.0
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1642855674]
-mesh = ExtResource("4_umde1")
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1289630678]
+mesh = ExtResource("7_hem58")
 
-[node name="Smoke" type="Marker3D" parent="." unique_id=1761763150]
+[node name="Smoke" type="Marker3D" parent="." unique_id=590574482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 6.8, -2.4)
 
-[node name="Doorstep" type="Marker3D" parent="." unique_id=1594080872]
+[node name="Doorstep" type="Marker3D" parent="." unique_id=1788666384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 4.1)
 
 [editable path="Fire"]

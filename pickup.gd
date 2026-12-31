@@ -23,6 +23,9 @@ func invitation() -> String:
 
 
 func interact() -> void:
+	if not Game.fits(item):
+		UI.toast("No te caben más. Deja alguna en un cofre.")
+		return
 	remove_from_group("talkers")
 	Game.add_item(item)
 	if id:

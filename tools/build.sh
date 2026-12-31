@@ -10,6 +10,8 @@ done
 # The people need the MPFB extension in Blender and the packs of MakeHuman in $PACKS/mh.
 export PEOPLE="${PEOPLE:-$PACKS/people}"
 "$BLENDER" -b --python-exit-code 1 -P tools/people.py -- "$PACKS" "$PWD" "$PEOPLE"
+# The animals: their packs, unzipped, are in $PACKS/oga.
+"$BLENDER" -b --disable-autoexec --python-exit-code 1 -P tools/animals.py -- "$PACKS/oga"
 "$BLENDER" -b --python-exit-code 1 -P tools/sounds.py -- "$SOUNDS" "$PWD/sounds"
 "$GODOT" --headless --path . --import
 # Textures seen in 3D: compressed on the GPU and with mipmaps.

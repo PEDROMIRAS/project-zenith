@@ -50,11 +50,32 @@ func _initialize() -> void:
 	await _frames(70)
 	var oiled: bool = player.oil > 50.0 and game.items.is_empty()
 
+	# The bag holds a few of each; the chest, all that is left in it, also after loading. A click takes one across.
+	game.items = { apple = 7 }
+	var stored: bool = not game.fits("apple") and game.move_item("apple", true, 999) == 7 and game.items.is_empty()
+	stored = stored and game.move_item("apple", false, 999) == game.STACK and game.stored == { "apple": 2 }
+	stored = stored and game.move_item("apple", false) == 0
+	game.save()
+	game.load_save()
+	stored = stored and game.stored == { "apple": 2 } and game.items == { "apple": 5 }
+	var chest: Node3D = current_scene.get_node("Chest1")
+	chest.interact()
+	await _frames(40)
+	var lid: Node3D = chest.get_node("Lid")
+	stored = stored and lid.rotation.x < -1.5
+	ui.bag_body.find_children("*", "Button", true, false)[0].pressed.emit()
+	await _frames(3)
+	stored = stored and game.stored == { "apple": 3 } and game.items == { "apple": 4 }
+	ui.close_menu()
+	await _frames(40)
+	stored = stored and absf(lid.rotation.x) < 0.01 and not paused
+	game.items = {}
+
 	# The bag tells about what it holds.
 	game.add_item("letter")
 	ui.inventory()
 	await _frames(3)
-	var listed: bool = ui.details.visible and "La letra es tuya" in ui.item_text.text and ui.item_model.mesh != null
+	var listed: bool = ui.bag.is_visible_in_tree() and "La letra es tuya" in ui.item_text.text and ui.item_model.mesh != null
 	ui.close_menu()
 
 	# In through the door, on a floor, and out again.
@@ -97,7 +118,7 @@ func _initialize() -> void:
 	var sheltered: bool = player.health == before
 
 	var checks := {
-		reachable = reachable, picked = picked, kept = kept, interrupted = interrupted, eaten = eaten, oiled = oiled, listed = listed,
+		reachable = reachable, picked = picked, kept = kept, interrupted = interrupted, eaten = eaten, oiled = oiled, stored = stored, listed = listed,
 		inside = inside, outside = outside, unpaid = unpaid, dreams = dreams, slept = slept, back = back, sheltered = sheltered,
 	}
 	print(checks)

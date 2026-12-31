@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://house_door.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/door.res" id="2"]
+
+[sub_resource type="BoxShape3D" id="panel"]
+size = Vector3(1.06, 2.3, 0.1)
+
+[node name="Door" type="Node3D" groups=["talkers"]]
+script = ExtResource("1")
+
+[node name="Leaf" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51, 0, 0)
+collision_layer = 3
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Leaf"]
+mesh = ExtResource("2")
+
+[node name="Shape" type="CollisionShape3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.19, 0)
+shape = SubResource("panel")

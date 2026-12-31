@@ -51,8 +51,8 @@ const PEOPLE := {
 	lia = {
 		name = "Lía", role = "la cazadora", mood = "stern", clip = "idle",
 		path = [Vector2(6, 9), Vector2(1.5, 24), Vector2(-4, 12), Vector2(-9, 1), Vector2(0.5, -12), Vector2(7, 2)],
-		lines = ["No quedan ciervos en el bosque. Quedan cosas que caminan como nosotros.", "Lucha en los claros. Entre los árboles no los ves venir."],
-		after = ["He encontrado huellas de ciervo junto al sendero. ¡Huellas de verdad!"],
+		lines = ["Los últimos ciervos se han ido al sur, junto a la cascada. En el bosque del norte quedan cosas que caminan como nosotros.", "Lucha en los claros. Entre los árboles no los ves venir."],
+		after = ["Los ciervos han vuelto al bosque del norte. ¡Los he visto junto al sendero!"],
 		barks = ["Huele a tierra seca.", "Hoy no salgo."], after_barks = ["¡Mañana salgo de caza!"],
 	},
 	mateo = {
@@ -234,9 +234,9 @@ func _attend() -> void:
 				blocked.append(0)
 		for item in person.get("goods", []):
 			var about: Dictionary = Game.ITEMS[item]
-			if Game.light < about.price:
+			if Game.light < about.price or not Game.fits(item):
 				blocked.append(offers.size())
-			offers.append("%s   ✦ %d   (%s)" % [about.title, about.price, Game.effect(item).to_lower()])
+			offers.append("%s   ✦ %d   (%s)" % [about.title, about.price, Game.effect(item).to_lower() if Game.fits(item) else "no te caben más"])
 			sales.append(_sell_item.bind(item))
 		var answer: int = await UI.choose(person.name, text, offers + ["Hablar", "Hasta luego"], blocked)
 		if answer > sales.size():

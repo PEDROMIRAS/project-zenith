@@ -132,6 +132,9 @@ snarls = events(read("monster-snarls-2_0.ogg")) + events(read("monster-snarls_0.
 many("growl", snarls[:4], -24, 70, 6000, 0.8, 1.8)
 many("lash", ["monster.2.ogg", "monster.3.ogg", "monster.5.ogg"], -21, 80, 7000, 0.75, 1.2)
 many("die", ["monster.6.ogg", "monster.9.ogg"], -21, 70, 6000, 0.65, 2.2)
+# Animals
+many("cluck", events(read("hens_demanding_food.ogg"), 0.12)[:3], -27, 200, 9000, 1.0, 1.6)
+many("caw", events(band(read("common_raven.mp3"), 300, 9000), 0.9, 0.08)[:3], -24, 200, 9000, 1.0, 1.8)
 # The beast: a bear and an animal at once, slowed down
 bear = trim(read("bear_02.ogg"))
 

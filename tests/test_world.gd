@@ -54,6 +54,17 @@ func _initialize() -> void:
 			print("no way to ", home.name)
 			continue
 		player.position = Vector3(way[0].x, 0.3, way[0].y)
+		# Closed, it lets nobody through.
+		var door: Node3D = home.get_node("Door")
+		var ahead := home.to_global(step.position + Vector3(0, 0, -2.0))
+		if home == homes[0]:
+			player.position = step.global_position + Vector3.UP * 0.2
+			if await _walk_to(Vector2(ahead.x, ahead.z)):
+				welcoming = false
+				print("a closed door lets through")
+			player.position = Vector3(way[0].x, 0.3, way[0].y)
+		door.interact()
+		await create_timer(0.9).timeout
 		var inside := []
 		var tall := "tall" in home.scene_file_path
 		for spot: Vector3 in [step.position + Vector3(0, 0, -2.0)] + ([Vector3(0.3, 0, 2.2), Vector3(1.85, 0, 2.2), Vector3(1.85, 0, -2.3), Vector3(0.4, 0, -1.8), Vector3(0.4, 0, -0.9)] if tall else [Vector3(-0.8, 0, -1.2)]):

@@ -1,6 +1,6 @@
 extends SceneTree
 # Builds props/ (trees, rocks, houses, temple, market) and the textures of the world from the downloaded packs.
-# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants.
+# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants and "homes" the houses, their doors, the chest and the inside of the tavern.
 var packs := OS.get_environment("PACKS") + "/"
 var cards := OS.get_environment("CARDS") + "/"
 var village := packs + "x_medieval-village-megakit/Medieval Village MegaKit[Standard]/glTF/"
@@ -21,6 +21,10 @@ func _initialize() -> void:
 		thick_roots()
 	elif "waterfall" in OS.get_cmdline_user_args():
 		waterfall()
+	elif "homes" in OS.get_cmdline_user_args():
+		materials()
+		houses()
+		tavern_inside()
 	else:
 		materials()
 		nature()
@@ -908,7 +912,9 @@ func house(n: String, span: int, fronts: Array, lower: String, upper: String, ch
 		for part in [[-half, door - 0.56], [door + 0.56, half]]:
 			shape(b, block(Vector3(part[1] - part[0], top, 0.35)), Vector3((part[0] + part[1]) / 2, top / 2, deep - 0.08))
 		shape(b, block(Vector3(1.2, top - 2.4, 0.35)), Vector3(door, top / 2 + 1.2, deep - 0.08))
-		shape(b, block(Vector3(0.1, 2.3, 1.0)), Vector3(door - 0.6, 1.2, deep - 0.6), Vector3(0, 10, 0))
+		var leaf: Node3D = load("res://house_door.tscn").instantiate()
+		leaf.position = Vector3(door, 0, deep - 0.08)
+		add(b, leaf, "Door")
 		for i in span * 3:
 			box(pile, "planks", Vector3(long - 0.2, 0.1, 0.331), Vector3(0, FLOOR - 0.05 - 0.004 * (i % 3), 0.17 - deep + i / 3.0))
 		hearth(b, pile, Vector3(flue.x, FLOOR, 0.2 - deep), flue.y + 0.8)
@@ -972,8 +978,9 @@ func wall(pile: Pile, style: String, kind: String, x: float, y: float, z: float,
 		"D", "O":
 			kit(pile, "Wall_%s_Door_Round" % style, x, y, z, turn)
 			kit(pile, "DoorFrame_Round_WoodDark", x, y, z, turn)
-			var door := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), Vector3(x, y, z)) * Transform3D(Basis(Vector3.UP, 1.75 if kind == "O" else 0.0), Vector3(-0.51, 0, -0.08))
-			put(pile, village + "Door_2_Round.gltf", door, KIT)
+			# The one that opens is a scene of its own: house_door.tscn.
+			if kind == "D":
+				put(pile, village + "Door_2_Round.gltf", Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), Vector3(x, y, z)) * Transform3D(Basis.IDENTITY, Vector3(-0.51, 0, -0.08)), KIT)
 		"W":
 			kit(pile, "Wall_%s_Window_Wide_Flat" % style, x, y, z, turn)
 			kit(pile, "Window_Wide_Flat1", x, y, z, turn)
@@ -985,9 +992,26 @@ func wall(pile: Pile, style: String, kind: String, x: float, y: float, z: float,
 			kit(pile, "Wall_%s_Straight" % style, x, y, z, turn)
 
 
-func buildings() -> void:
+# What opens and closes is seen from house_door.tscn and chest.tscn.
+func houses() -> void:
+	var pile := Pile.new()
+	put(pile, village + "Door_2_Round.gltf", Transform3D.IDENTITY, KIT)
+	lasting("door", pile)
+	var chest := [Pile.new(), Pile.new()]
+	var parts := scan(fantasy + "Chest_Wood.gltf")
+	for i in parts.size():
+		# The second half is the lid, which turns on its hinge.
+		var lid := i >= parts.size() / 2
+		var material: String = "trim_metal" if "Metal" in parts[i][2] else "trim_furniture"
+		chest[int(lid)].add(plain(parts[i][0], parts[i][1]), 0, material, Transform3D(Basis.IDENTITY, -Vector3(0, 0.4286, -0.3143) if lid else Vector3.ZERO) * parts[i][3])
+	commit("chest", chest[0])
+	commit("chest_lid", chest[1])
 	house("house_low", 6, ["WOW."], "Plaster", "Plaster", 0.6)
 	house("house_tall", 6, ["wOW", "W.W"], "UnevenBrick", "Plaster", -0.55)
+
+
+func buildings() -> void:
+	houses()
 	forge()
 	house("tavern", 8, ["WwDWW", "W.W.W"], "UnevenBrick", "Plaster", 0.7)
 	var well := Pile.new()
@@ -1112,7 +1136,7 @@ func market() -> void:
 	var files := {
 		stall = "Stall_Empty", stall_cart = "Stall_Cart_Empty", barrel = "Barrel", apples = "Barrel_Apples", crate = "Crate_Wooden", crate_apples = "FarmCrate_Apple", crate_carrots = "FarmCrate_Carrot",
 		bench = "Bench", table = "Table_Large", stool = "Stool", anvil = "Anvil_Log", workbench = "Workbench", weapons = "WeaponStand", dummy = "Dummy", cauldron = "Cauldron",
-		shelf = "Shelf_Small_Bottles", bucket = "Bucket_Wooden_1", banner = "Banner_1_Cloth", chest = "Chest_Wood", bag = "Bag", cabinet = "Cabinet",
+		shelf = "Shelf_Small_Bottles", bucket = "Bucket_Wooden_1", banner = "Banner_1_Cloth", bag = "Bag", cabinet = "Cabinet",
 	}
 	for n in files:
 		var pile := Pile.new()
@@ -1203,7 +1227,7 @@ func tavern_inside() -> void:
 		["Shelf_Small_Bottles", -1.2, 1.5, -3.75, 0], ["Shelf_Simple", -4.6, 1.5, -3.75, 0], ["Barrel_Holder", -4.6, 0, -3.5, 0], ["Barrel_Holder", 0.4, 0, -3.5, 0], ["Cauldron", 3.4, 0, -3.3, 20],
 		["Mug", -4.4, 1.1, -2.0, 40], ["Mug", -4.1, 1.1, -2.2, 160], ["Mug", -1.3, 1.1, -1.95, 220], ["Bottle_1", -1.0, 1.1, -2.2, 0], ["CandleStick_Triple", -2.0, 1.1, -2.2, 10],
 		["Table_Large", 3.4, 0, 1.9, 0], ["Table_Large", -3.4, 0, 1.6, 0], ["Bench", 3.4, 0, 0.85, 0], ["Bench", 3.4, 0, 2.95, 180], ["Bench", -3.4, 0, 0.55, 0], ["Bench", -3.4, 0, 2.65, 180], ["Bench", 3.6, 0, -1.2, 90],
-		["Chandelier", 0, 4.5, 0.4, 0], ["Bed_Twin1", -8.9, 0, -2.65, 0], ["Nightstand_Shelf", -7.55, 0, -3.7, 0], ["Chest_Wood", -8.9, 0, 3.4, 180], ["Bookcase_2", -9.72, 0, 1.3, 90], ["Peg_Rack", -7.2, 1.7, 3.86, 180], ["Shield_Wooden", 5.15, 2.3, -1, -90],
+		["Chandelier", 0, 4.5, 0.4, 0], ["Bed_Twin1", -8.9, 0, -2.65, 0], ["Nightstand_Shelf", -7.55, 0, -3.7, 0], ["Bookcase_2", -9.72, 0, 1.3, 90], ["Peg_Rack", -7.2, 1.7, 3.86, 180], ["Shield_Wooden", 5.15, 2.3, -1, -90],
 		["Barrel", 5.3, 0, 3.4, 0], ["Barrel", 4.6, 0, 3.6, 50], ["Bag", 5.4, 0, -3.4, 10],
 	]
 	var top := scan(fantasy + "Table_Large.gltf").map(func(part: Array) -> float: return (part[3] * part[0].get_aabb()).end.y).max() as float

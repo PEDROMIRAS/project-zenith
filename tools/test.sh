@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs every test: sh tools/test.sh (GODOT=path of godot, if it is not in the PATH). Takes about 20 seconds.
+# Runs every test: sh tools/test.sh (GODOT=path of godot, if it is not in the PATH). Takes about a minute.
 # Those that write the shared test save go one after another; the rest at once.
 cd "$(dirname "$0")/.." || exit 1
 GODOT="${GODOT:-$(command -v godot || ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/GodotEngine*/*console.exe | head -1)}"

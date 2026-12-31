@@ -5,7 +5,7 @@ extends Node
 const TAKES := {
 	step_stone = 6, step_earth = 6, step_wood = 4, swing = 4, heavy = 2, cut = 2, wood = 4, crack = 4, roll = 3, hurt = 3, drink = 1,
 	growl = 4, lash = 3, die = 2, beast_attack = 2, beast_hurt = 2, beast_die = 1, roar = 1, stones = 2, crash = 2, thump = 2,
-	hammer = 3, coins = 2, door = 2, pickup = 2, move = 1, accept = 1, light = 1, heal = 1, rest = 1, bell = 1, bloom = 1,
+	hammer = 3, coins = 2, door = 2, cluck = 3, caw = 2, pickup = 2, move = 1, accept = 1, light = 1, heal = 1, rest = 1, bell = 1, bloom = 1,
 }
 const VOICES := 16
 # Beyond this distance from the listener nothing is heard.

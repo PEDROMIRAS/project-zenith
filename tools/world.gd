@@ -26,6 +26,8 @@ const FALL := Vector2(-30, 83)
 const AHEAD := Vector2(0.811, -0.585)
 const POOL := Vector2(-24.7, 79.2)
 const POOL_LEVEL := 4.0
+# The surface of the lake, as in game.gd.
+const WATER := -0.7
 # The way from the street to the pool.
 const TRAIL: Array[Vector2] = [Vector2(0, 34), Vector2(-1, 41), Vector2(-8, 50), Vector2(-13, 60), Vector2(-17, 69), Vector2(-19, 73)]
 var rng := RandomNumberGenerator.new()
@@ -254,6 +256,7 @@ func tavern_rooms() -> void:
 	place("TavernInside", "tavern_inside", INSIDE)
 	place("Fire", "fire", INSIDE + Vector3(5.4, 0.3, -1))
 	place("Bed", "bed", INSIDE + Vector3(-7.9, 0, -2.2))
+	place("Chest", "chest", INSIDE + Vector3(-8.9, 0, 3.4), 180)
 	place("Door", "door", INSIDE + Vector3(1, 0, 3.6), 0, "text = \"Salir a la aldea\"\ntarget = Vector3(14.6, %.2f, -10.6)\nway = Vector3(-0.848, 0, 0.53)\n" % (data.get_height(Vector3(14.6, 0, -10.6)) + 0.1))
 	put("Door", "door", 16.1, -11.55, 0, 1, 0, 1.0, "text = \"Entrar en El Rescoldo\"\ntarget = Vector3(%.2f, %.2f, %.2f)\nway = Vector3(0, 0, -1)\n" % [INSIDE.x + 1, INSIDE.y + 0.1, INSIDE.z + 2.6])
 	var inside := { "bruna": [-2.6, -2.95, 0], "breixo": [3.6, -1.2, 90], "dora": [-3.4, 0.5, 0] }
@@ -330,6 +333,7 @@ func layout() -> void:
 				put("Stump", ["stump", "log"][rng.randi() % 2], x, z, rng.randf() * 360, 1.0, 0.05, 2.0)
 	way_out()
 	woods()
+	animals()
 	# Three creatures each, in the way of whoever comes back with the light of the tree.
 	for z in [-145, -186]: put("Pack", "pack", path_x(z), z, 0, 1, 0, 0)
 
@@ -358,6 +362,30 @@ func woods() -> void:
 		var at := POOL + Vector2.from_angle(angle) * dice.randf_range(7.0, 9.5)
 		if beyond(at.x, at.y) < 0.5 and trail(at.x, at.y) > 3.0:
 			put("Boulder", "rock%d" % (1 + dice.randi() % 6), at.x, at.y, dice.randf() * 360.0, dice.randf_range(0.7, 1.6), 0.3, 1.0)
+
+# Animals: kind, x, z, how far above the ground and what else. The deer stay by the waterfall until the tree is healed.
+func animals() -> void:
+	var healed := "after = true\n"
+	var sky := "aloft = true\n"
+	for a in [
+		["hen", 28, 14], ["hen", 29.5, 15.5], ["hen", 27, 12.5], ["hen", 25.5, 13.5], ["rooster", 28.5, 17], ["hen", -20, 1], ["hen", -18.5, 2], ["hen", -21, 3],
+		["stag", -20, 62], ["doe", -16.5, 57], ["doe", -23, 58], ["stag", -12, -150, 0, healed], ["doe", -9, -146, 0, healed], ["doe", -14, -144, 0, healed], ["doe", 4, -92, 0, healed], ["doe", 8, -95, 0, healed],
+		["rabbit", -5, 46], ["rabbit", -12, 57], ["rabbit", 3, -44], ["rabbit", 17, -57], ["rabbit", 15, -88], ["rabbit", 14, 34],
+		["raven", 15.5, 25, 1.0], ["raven", 17.2, 25, 1.0], ["raven", 26, 18.5, 1.0], ["raven", 3, -240], ["raven", 5.5, -243], ["raven", -4, -246],
+		["raven", 5, 0, 14, sky], ["raven", -15, 60, 12, sky], ["raven", 0, -262, 12, sky], ["raven", 8, -255, 9, sky],
+		["butterfly", 6, -46, 1.5], ["butterfly", -7, -44, 1.5], ["butterfly", 18, -61, 1.5], ["butterfly", -13, 15, 1.5], ["butterfly", 9, 27, 1.5], ["butterfly", -6, 48, 1.5], ["butterfly", -17, 69, 1.5],
+	]:
+		var at := Vector2(a[1], a[2])
+		# The nearest place without trees, for the large ones.
+		for ring in 60 if a[0] in ["stag", "doe"] else 0:
+			var near := at + Vector2.from_angle(ring * 2.4) * ring * 0.15
+			if free_at(near.x, near.y, 1.6):
+				at = near
+				break
+		put("Animal", "animal", at.x, at.y, 0, 1, 0, 0, "kind = \"%s\"\n%s" % [a[0], a[4] if a.size() > 4 else ""], a[3] if a.size() > 3 else 0.0)
+	for f in [[-19.5, -79], [-20.5, -74], [-20, -84], [-23, -78], [-24, -70], [-24.7, 77], [-22.5, 80]]:
+		var level: float = POOL_LEVEL if f[1] > 0 else WATER
+		place("Animal", "animal", Vector3(f[0], level - 0.25, f[1]), 0, "kind = \"fish\"\n")
 
 # Whether something tall may grow there without hiding the waterfall from the plaza and the street.
 func in_view(x: float, z: float) -> bool:
@@ -398,13 +426,14 @@ func village() -> void:
 		["stall", -15.6, -2.0, 90], ["cauldron", -14.4, -5.0, 30], ["shelf", -15.55, -2.0, 90], ["cabinet", -16.8, -4.2, 90], ["bag", -15.8, 0.2, 40],
 		["stall_cart", -13.0, 9.4, 125], ["apples", -11.0, 11.6, 0], ["crate_apples", -13.9, 11.4, 30], ["crate_carrots", -12.6, 12.6, -20], ["crate", -15.2, 7.6, 15], ["crate", -15.6, 8.7, 48], ["barrel", -14.6, 6.4, 0],
 		["table", 11.5, -11.0, 32], ["bench", 10.95, -11.9, 32], ["bench", 12.05, -10.1, 212], ["table", 9.0, -16.5, 80], ["bench", 8.0, -16.7, 80], ["bench", 10.0, -16.3, 260], ["barrel", 16.6, -8.2, 0], ["barrel", 17.2, -7.6, 40], ["barrel", 16.4, -7.3, 90],
-		["wagon", 10.2, 19.5, 70], ["bag", 12.4, 17.2, 10], ["bag", 12.7, 17.9, 80], ["bench", -8.0, 4.0, 118], ["log", -9.5, -72.0, 60], ["bucket", -12.2, -73.6, 0], ["crate", -9.8, -74.8, 20], ["chest", -7.4, -7.8, 60],
+		["wagon", 10.2, 19.5, 70], ["bag", 12.4, 17.2, 10], ["bag", 12.7, 17.9, 80], ["bench", -8.0, 4.0, 118], ["log", -9.5, -72.0, 60], ["bucket", -12.2, -73.6, 0], ["crate", -9.8, -74.8, 20],
 	]:
 		var lift := 0.0
 		if c[0] == "shelf":
 			lift = 0.9
 		put(c[0].to_pascal_case() if c[0] != "forge" else "Forge", "props/" + c[0], c[1], c[2], c[3], 1, 0, 1.2, "", lift)
 	put("Smoke", "smoke", 18.6, 4.5, 0, 0.8, 0, 0, "", 4.6)
+	put("Chest", "chest", -8.8, -8.9, 50, 1, 0, 1.2)
 	for i in 6:
 		for side in [[FIELD.position.x + 1 + i * 2, FIELD.position.y, 0], [FIELD.position.x + 1 + i * 2, FIELD.end.y, 0], [FIELD.end.x, FIELD.position.y + 1 + i * 2, 90], [FIELD.position.x, FIELD.position.y + 1 + i * 2, 90]]:
 			# The gate of the field.

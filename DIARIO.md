@@ -162,6 +162,20 @@ Hecho el 31 de diciembre de 2026, a petición de quien dirige el juego: «el pue
 - **Coste** a 2560x1440 (`south_cost.gd`, imagen típica / 99 % por debajo de, en ms), mirando al sur: plaza 9,3 / 11,2; calle 10,6 / 12,1; prado 11,5 / 13,0. Hacia el norte, la plaza da 8,9 / 10,9.
 - `test_world.gd` comprueba que desde la plaza siempre hay montaña antes que cielo. Las capturas se repiten con `south.gd`.
 
+### Animales, puertas, cofres e inventario
+
+Hecho el 31 de diciembre de 2026, a petición de quien dirige el juego: «Falta vida animal en el juego, puertas que se abran y se cierren, cofres para guardar objetos, un inventario con una interfaz depurada».
+
+- **Animales** (`animal.gd`, sitios en `animals()` de `tools/world.gd`): 46, cinco de ellos solo tras sanar el árbol. Pastan, picotean, miran alrededor y huyen si te acercas; los cuervos echan a volar y vuelven a su sitio. Nada les hace daño. Lejos de la cámara se paran y se dejan de ver.
+- **Ciervos:** al principio solo junto a la cascada; al sanar el árbol vuelven también al bosque del norte. La frase de Lía se cambió para que cuadre. No tienen animación de andar: pastan quietos o corren.
+- **Puertas** (`house_door.tscn`): las de las siete casas empiezan cerradas y se abren y cierran con la E. No empujan ni atrapan a nadie. No se guarda cómo quedaron. La de la taberna sigue siendo un paso a otra sala.
+- **Cofres** (`chest.tscn`): uno en la plaza y otro en el cuarto de la taberna, con lo mismo dentro (`Game.stored`). Los de las casas de los vecinos son decorado.
+- **Bolsa:** ahora caben cinco de cada cosa (`Game.STACK`); sin ese límite un cofre no serviría. Lo que no cabe ni se compra ni se recoge. Una partida anterior con más no pierde nada.
+- **Pantalla** (`ui.gd`): casillas con el dibujo de cada objeto, datos del protagonista a un lado y lo elegido al otro. La del cofre es la misma con dos bolsas.
+- **Coste** a 2560x1440 con los animales (típica / 99 %, en ms): plaza 8,7 / 11,0; gallinas 11,4 / 12,9; sendero del sur 10,4 / 12,4; ciervos 8,6 / 10,7. No ha subido.
+- El gallo no canta: las grabaciones libres encontradas no son CC0. Las voces de gallinas y cuervo están sin oír por nadie: se prepararon a ciegas.
+- Pruebas: `test_animals.gd`, y añadidos en `test_inn.gd` (cofre) y `test_world.gd` (puertas). Capturas: `fauna.gd`, `zoo.gd`, `doors.gd` y `bag.gd`.
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -243,13 +257,14 @@ Reglas que valen para todo lo que se haga:
 | `c988679` | El desfiladero, las raíces gruesas y los grupos de enemigos |
 | `3d6271e` | El bosque, la cascada y la montaña detrás de la aldea |
 | `eb7bf7e` | Fuera el muro del sur: sendero hasta la cascada y poza en la que se entra |
-| siguiente | Cuello visible y pecho lleno en el protagonista |
+| `fd76fa3` | Cuello visible y pecho lleno en el protagonista |
+| siguiente | Animales, puertas que se abren y se cierran, cofres e inventario nuevo |
 
 ## Cómo se trabaja
 
 **Jugar:** abrir `project.godot` con Godot 4.8 y pulsar F5.
 
-**Pruebas:** `sh tools/test.sh` (unos 20 segundos). Usan su propia partida (`prueba.json`) y nunca tocan la de verdad.
+**Pruebas:** `sh tools/test.sh` (cerca de un minuto). Usan su propia partida (`prueba.json`) y nunca tocan la de verdad.
 
 **Casi todo se genera.** `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` salen de los programas de `tools/`: lo que se cambie a mano en ellos se pierde.
 
@@ -265,6 +280,7 @@ Reglas que valen para todo lo que se haga:
 | Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
+| Animales | `tools/animals.py` (modelos), `animal.gd` (conducta), `animals()` en `tools/world.gd` (sitios) | `animals.py`; `world.gd` si cambian sitios |
 | Sonidos | `tools/sounds.py` | `sounds.py` |
 | Frases, precios, misión | `villager.gd`, `npc.gd`, `game.gd` | Nada |
 
@@ -313,7 +329,6 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 
 - Al llegar al lago hay un tirón de una sola imagen (30 ms). Parece la primera carga de esa zona; la causa no está comprobada.
 - Las casas están vacías de gente: sus dueños pasan el día fuera.
-- Las puertas de las casas están siempre abiertas; no se cierran.
 - Los libros de Aldara son todos del mismo color pálido.
 - La colisión de las raíces es aproximada: bajo algún arco no se puede pasar.
 - En guardia, el pantalón atraviesa un poco la rodillera y hay una mancha oscura en el faldón de la túnica.
