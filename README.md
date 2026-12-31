@@ -1,13 +1,41 @@
 # project-zenith
 
-RPG de acción en 3D hecho con Godot 4.8.
+RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mundo para devolver la vida a los árboles de luz que un dios olvidado está marchitando.
 
-**Estado:** prototipo jugable de la primera zona: un pueblo con vecinos y tiendas, un lago, un bosque y un templo en ruinas con su jefe.
+![Pantalla de título, con la aldea al atardecer](docs/images/titulo.jpg)
+
+**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. El primer poder, un tajo de luz, está a medio hacer.
+
+## El valle de Alba
+
+| | |
+|---|---|
+| ![Plaza de la aldea con vecinos y casas](docs/images/aldea.jpg) | ![Lago que refleja el bosque](docs/images/lago.jpg) |
+| **La aldea.** Vecinos con oficio y rutina, tiendas y casas en las que se entra. | **El lago.** El agua refleja el valle. |
+| ![Bosque con bruma y sol entre los árboles](docs/images/bosque.jpg) | ![Interior de la taberna](docs/images/taberna.jpg) |
+| **El bosque.** Árboles y plantas hechos a partir de escaneos reales. | **La taberna El Rescoldo.** Se come, se duerme y se sueña. |
+
+Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia que lo guarda, recupera el color:
+
+| Antes | Después |
+|---|---|
+| ![Templo marchito, morado y con niebla](docs/images/templo_marchito.jpg) | ![El mismo templo sanado, con el árbol dorado](docs/images/templo_sanado.jpg) |
+
+## Combate y conversaciones
+
+| | |
+|---|---|
+| ![Golpe de espada contra dos criaturas](docs/images/combate.jpg) | ![La bestia del templo, con cráneo de ciervo](docs/images/bestia.jpg) |
+| **Combate.** Tres golpes encadenados, voltereta y salto. | **La bestia del templo.** Tres ataques, y se enfurece con media vida. |
+| ![Arco de luz lanzado con la espada](docs/images/tajo.jpg) | ![Primer plano de Alba hablando](docs/images/alba.jpg) |
+| **El tajo de luz.** Se carga peleando. Todavía no se consigue jugando. | **Conversaciones.** Labios que siguen las palabras y expresión propia. |
 
 ## Cómo jugar
 
 1. Instala [Godot 4.8](https://godotengine.org/download).
 2. Importa `project.godot` desde Godot y pulsa F5.
+
+Probado en Windows con una RTX 3070 Ti: unas 60 imágenes por segundo o más a 2560x1440. Todavía no hay versión descargable ni web.
 
 | Tecla | Acción |
 |---|---|
@@ -15,7 +43,7 @@ RPG de acción en 3D hecho con Godot 4.8.
 | Ratón, Q y R | Girar la cámara |
 | Rueda del ratón | Acercar o alejar la cámara |
 | Clic izquierdo o J | Atacar; mantén o repite para encadenar tres golpes |
-| Clic derecho o K | Mantener y soltar: tajo de luz, cuando se tiene |
+| Clic derecho o K | Mantener y soltar: tajo de luz (aún no se consigue jugando) |
 | Espacio | Saltar |
 | Mayús | Rodar: mientras ruedas no te pueden herir |
 | F | Beber del frasco |
@@ -42,7 +70,7 @@ El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misi
 
 En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento, y puedes seguir corriendo mientras tanto: si te golpean antes, no se gasta, pero tampoco hace efecto.
 
-En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
+En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando o se salta. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
 
 `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` se generan con `tools/build.sh` a partir de los paquetes descargados. Lo que cambies a mano en `main.tscn` se pierde al regenerarlo: la distribución del valle está en `tools/world.gd`.
 
@@ -61,7 +89,15 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
 - [x] Escenario realista y aldea con vecinos, rutinas y tiendas
 - [x] Inventario, objetos, interior de la taberna y sueños
 - [x] Minimapa, uso rápido de objetos y vida en porcentaje
-- [ ] Primer poder del árbol y camino hacia la segunda región
+- [x] Bosque, luz y niebla nuevos; reflejos en el lago y color propio en cada zona
+- [x] Salto, zoom con la rueda y partículas
+- [ ] Primer poder del árbol, el [tajo de luz](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md):
+  - [x] El tajo y su carga
+  - [ ] Tocar el árbol para conseguirlo, y el recuerdo que despierta
+  - [ ] El desfiladero y los grupos de enemigos
+- [ ] Camino hacia la segunda región
+- [ ] Segundo tipo de enemigo
+- [ ] Música
 - [ ] Versión web
 
 ## Prueba

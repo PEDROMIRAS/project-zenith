@@ -202,7 +202,8 @@ Reglas que valen para todo lo que se haga:
 | `479437c` | Reflejo del lago, color por zonas, velas, vetas, bruma del templo, guijarros y sombras de contacto |
 | `e778db6` | Partículas en el aire y en las acciones, salto, zoom con la rueda y plantas pegadas a las laderas |
 | `148419f` | Muchas menos partículas |
-| `d7af6c3` y el siguiente | Diseño del primer poder; el tajo de luz y su carga |
+| `d7af6c3`, `f08004a` | Diseño del primer poder; el tajo de luz y su carga |
+| El siguiente a `6107d47` | README al día, con capturas en `docs/images` |
 
 ## Cómo se trabaja
 
@@ -238,6 +239,8 @@ Las órdenes exactas están en `tools/build.sh`.
 | `PEOPLE` | `project-zenith-recursos/people` |
 
 En `project-zenith-recursos/scripts` están los programas sueltos para hacer capturas y medir. Sin esa carpeta el juego funciona igual, pero no se puede regenerar.
+
+**Imágenes del README:** `docs/images`. Se repiten con `readme.gd`, en esa misma carpeta de programas; al principio pone cómo. `docs/.gdignore` evita que Godot las meta en el juego.
 
 ## Trampas ya conocidas
 
