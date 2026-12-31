@@ -317,6 +317,25 @@ for _side in ["_l", "_r"]:
         ("thigh", "calf", 0.35, 1.18), ("thigh", "calf", 0.7, 1.16), ("calf", "foot", 0.3, 1.15), ("calf", "foot", 0.75, 1.04)]]
 
 
+# The breast of the suit, sunken on this body: forward from the collar to the belt, and more in the furrow of the middle.
+# "places" are the joints, whose trunk gives the measure.
+def swell(points, n, places):
+    low, high = places[BONES.index("pelvis")], places[BONES.index("neck_01")]
+    long = high[1] - low[1]
+    x, y, z = points.T
+    tall = (y - low[1] - 0.74 * long) / (0.23 * long)
+    # Only the front, and not the arms.
+    ahead = np.clip((z - places[BONES.index("spine_03")][2]) / (0.12 * long), 0, 1)
+    broad, furrow = np.exp(-(x / (0.3 * long)) ** 4), np.exp(-(x / (0.06 * long)) ** 2)
+    rise = np.exp(-tall ** 2) * ahead
+    push = long * rise * (0.06 * broad + 0.03 * furrow)
+    # The slope of the push turns the normals.
+    dx = long * rise * (0.06 * broad * -4 * x ** 3 / (0.3 * long) ** 4 + 0.03 * furrow * -2 * x / (0.06 * long) ** 2)
+    dy = push * -2 * tall / (0.23 * long)
+    n = n - np.stack([dx, dy, np.zeros_like(x)], 1) * n[:, 2:]
+    return points + np.stack([np.zeros_like(x), np.zeros_like(x), push], 1), n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+
+
 # Carries it to another body: joints, neck and head go to theirs, trunk and limbs take the thickness of BRAWN, and the
 # space between bends smoothly, so that pieces worn one on top of another stay so.
 def suit(asset, body, places):
@@ -343,8 +362,8 @@ def suit(asset, body, places):
         neck = points[(np.abs(points[:, 1] - middle[1]) < 0.02 * np.ptp(skull[:, 1]) / 0.25) & (w[:, [head, BONES.index("neck_01")]].sum(1) > 0.5)]
         ring = lambda p, y: [[p[:, 0].min(), y, p[:, 2].mean()], [p[:, 0].max(), y, p[:, 2].mean()], [0, y, p[:, 2].min()], [0, y, p[:, 2].max()]]
         # With some air around.
-        air = lambda r: np.array(r) + (np.array(r) - np.mean(r, 0)) * 0.06 * (points is body)
-        return np.concatenate([places, air(ring(neck, middle[1])), air(ring(skull, skull[:, 1].max() * 0.4 + places[head][1] * 0.6)), [[0, skull[:, 1].max() + 0.06 * (points is body), skull[:, 2].mean()]]])
+        air = lambda r, more=0.06: np.array(r) + (np.array(r) - np.mean(r, 0)) * more * (points is body)
+        return np.concatenate([places, air(ring(neck, middle[1]), 0.16), air(ring(skull, skull[:, 1].max() * 0.4 + places[head][1] * 0.6)), [[0, skull[:, 1].max() + 0.06 * (points is body), skull[:, 2].mean()]]])
     was, now = marks(old, w, PLACE, skull), marks(body, WEIGHTS[:len(body)], places, other)
     rings = [girth(*brawn) for brawn in BRAWN]
     was, now = np.concatenate([was] + [r[0] for r in rings]), np.concatenate([now] + [r[1] for r in rings])
@@ -362,7 +381,16 @@ def suit(asset, body, places):
             # It stays over the shoulder when the arm hangs, instead of turning all the way with it.
             w = np.zeros_like(w)
             w[:, [BONES.index("clavicle_l"), BONES.index("upperarm_l")]] = 0.5
-        yield name[len(asset) - 6:].strip("_"), points * size + distances(points) @ bend, n, uv, faces, w
+        points, n = swell(points * size + distances(points) @ bend, n, places)
+        if name.endswith("_Body"):
+            # A low collar, that lets the neck be seen and does not touch the throat.
+            axis = places[BONES.index("neck_01")]
+            foot = axis[1]
+            long = foot - places[pelvis][1]
+            near = np.clip((points[:, 1] - foot) / (0.08 * long) + 1, 0, 1) * np.exp(-(points[:, 0] / (0.17 * long)) ** 4)
+            points[:, [0, 2]] += (points[:, [0, 2]] - axis[[0, 2]]) * near[:, None] * [0.08, 0.28]
+            points[:, 1] = np.minimum(points[:, 1], foot + (points[:, 1] - foot) * 0.4)
+        yield name[len(asset) - 6:].strip("_"), points, n, uv, faces, w
 
 
 # Neighbouring points share their bones, so that a skirt sways instead of splitting between the legs.
@@ -520,7 +548,7 @@ def build(name, person):
             return 0
         _, over, _, _, faces, _ = next(p for p in worn if p[0].endswith(part))
         a, b, c = over[faces].transpose(1, 0, 2)
-        middle = over[faces].mean(1) - (rig[2][BONES.index("Head")] + [0, 1, 0]) * ([1, 1, 1] if part == "Hood" else [1, 0, 1])
+        middle = over[faces].mean(1) - (rig[2][BONES.index("Head")] + [0, 1, 0] if part == "Hood" else rig[2][BONES.index("neck_01")] * [1, 0, 1])
         faces = faces[(np.cross(b - a, c - a) * middle * [1, part == "Hood", 1]).sum(1) > 0]
         posed = skin(at, w, rig)
         return tuck(posed, over, faces, 0.08, 1.0) - posed
@@ -537,6 +565,11 @@ def build(name, person):
     if "suit" in person:
         under = [i for i, bone in enumerate(BONES) if bone not in ["Head", "neck_01"]]
     body &= ~(WEIGHTS[:, sorted(set(under))].sum(1) > 0.5)[BASE_FACES].all(1)
+    if worn:
+        # Below its collar the suit is closed, except for the slit of the throat.
+        x, y, _ = (skin(figure, WEIGHTS, rig) + shift).T
+        foot, long = rig[2][BONES.index("neck_01")][1], rig[2][BONES.index("neck_01")][1] - rig[2][BONES.index("pelvis")][1]
+        body &= ~(y < foot - 0.13 * long * (np.abs(x) < 0.07 * long))[BASE_FACES].any(1)
     skin_name = person["skin"]
     folder = glob.glob(packs + "/mh/x_*/skins/%s" % skin_name)[0]
     assert not any("agpl" in open(f, errors="replace").read().lower() for f in glob.glob(folder + "/*.mhmat")), skin_name + " is not CC0"

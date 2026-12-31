@@ -204,7 +204,7 @@ godot --headless --fixed-fps 60 --path . --script ../project-zenith-recursos/scr
 Reglas que valen para todo lo que se haga:
 
 - 3D y realista; nada de aspecto infantil ni zonas pequeñas.
-- El protagonista lleva el **traje azul** (definitivo), es fuerte y va erguido.
+- El protagonista lleva el **traje azul** (definitivo), es fuerte y va erguido. Con cuello visible y sin el pecho hundido (31 de diciembre de 2026): lo dan las medidas del cuello en `tools/cast.py` y `swell()` en `tools/people.py`.
 - La aldea debe sentirse viva: gente, comercios, casas habitadas.
 - El pueblo no puede quedar con un vacío detrás: siempre montaña, cascada o bosque, y sin muro: se tiene que poder andar por ahí (31 de diciembre de 2026).
 - Lo que funcione se guarda en un commit. Subirlo a GitHub, solo si se pide.
@@ -242,7 +242,8 @@ Reglas que valen para todo lo que se haga:
 | `fd0056b` | Tocar el árbol, el recuerdo y la entrega del tajo |
 | `c988679` | El desfiladero, las raíces gruesas y los grupos de enemigos |
 | `3d6271e` | El bosque, la cascada y la montaña detrás de la aldea |
-| siguiente | Fuera el muro del sur: sendero hasta la cascada y poza en la que se entra |
+| `eb7bf7e` | Fuera el muro del sur: sendero hasta la cascada y poza en la que se entra |
+| siguiente | Cuello visible y pecho lleno en el protagonista |
 
 ## Cómo se trabaja
 
@@ -316,7 +317,7 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - Los libros de Aldara son todos del mismo color pálido.
 - La colisión de las raíces es aproximada: bajo algún arco no se puede pasar.
 - En guardia, el pantalón atraviesa un poco la rodillera y hay una mancha oscura en el faldón de la túnica.
-- El cuello de cuero roza la mandíbula del protagonista.
+- Sin capucha, al protagonista se le ve un trocito de cuero cabelludo en la coronilla.
 - Costura más clara en los pantalones de Tobar y Mateo.
 - Comer no tiene sonido propio.
 - `models/` pesa 77 MB.

@@ -52,7 +52,7 @@ MOUSTACHE = hair("rehmanpolanski_moustache_viking", "moustache")
 
 PEOPLE = {
     "hero": dict(gender=1.0, age=0.54, muscle=1.0, weight=0.6, proportions=1.0, tall=1.8, skin="young_caucasian_male", eyes="grey", hair_color="2c211b",
-        face={"measure-shoulder-dist-incr": 1.5, "torso-vshape-incr": 0.6, "nose-hump-incr": 0.4, "chin-prominent-incr": 0.4, "cheek-bones-incr": 0.5}, clothes=[], hair=[hair("short02")], suit="Male_Ranger", suit_texture="ranger_hero"),
+        face={"measure-shoulder-dist-incr": 1.5, "torso-vshape-incr": 0.6, "measure-neck-height-incr": 1.0, "neck-scale-vert-incr": 0.2, "measure-neck-circ-incr": 0.7, "nose-hump-incr": 0.4, "chin-prominent-incr": 0.4, "cheek-bones-incr": 0.5}, clothes=[], hair=[hair("short02")], suit="Male_Ranger", suit_texture="ranger_hero"),
     "alba": dict(gender=0.0, age=0.52, muscle=0.5, weight=0.42, proportions=0.8, tall=1.72, skin="young_caucasian_female", eyes="ice", hair_color="d9c08c", brows="eyebrow009",
         face={"cheek-bones-incr": 0.5, "head-oval": 0.4, "eye-scale-incr": 0.25, "mouth-lowerlip-volume-incr": 0.4}, clothes=[boots("8a7760"), tunic("c9c2b2", part="robe")], hair=[hair("long01")]),
     "tobar": dict(gender=1.0, age=0.66, muscle=0.95, weight=0.66, tall=1.83, skin="middleage_caucasian_male", tone="ecd5c2", eyes="brown", hair_color="211a16", brows="eyebrow006",
