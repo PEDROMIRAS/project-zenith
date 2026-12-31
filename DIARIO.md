@@ -8,7 +8,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (31 de diciembre de 2026) hasta `c10cc88`. Lo posterior está solo en este PC.
+**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (31 de diciembre de 2026) hasta la cascada y el desfiladero (`3d6271e`) y esta nota. Lo posterior está solo en este PC.
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
@@ -240,7 +240,7 @@ Reglas que valen para todo lo que se haga:
 | `acc9bad` | README al día, con capturas en `docs/images` |
 | `fd0056b` | Tocar el árbol, el recuerdo y la entrega del tajo |
 | `c988679` | El desfiladero, las raíces gruesas y los grupos de enemigos |
-| El siguiente a `c988679` | El bosque, la cascada y la montaña detrás de la aldea |
+| `3d6271e` | El bosque, la cascada y la montaña detrás de la aldea |
 
 ## Cómo se trabaja
 
