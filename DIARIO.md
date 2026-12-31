@@ -8,7 +8,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (31 de diciembre de 2026) hasta la cascada y el desfiladero (`3d6271e`) y esta nota. Lo posterior está solo en este PC.
+**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (1 de enero de 2027) hasta el ciervo marchito (`c5876ee`) y esta nota. Lo posterior está solo en este PC.
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
@@ -284,7 +284,7 @@ Reglas que valen para todo lo que se haga:
 | `fd76fa3` | Cuello visible y pecho lleno en el protagonista |
 | `1dee216` | Animales, puertas que se abren y se cierran, cofres e inventario nuevo |
 | `2675024` | El Bosque Profundo, parte 1: la tierra |
-| siguiente | El Bosque Profundo, parte 2: el ciervo marchito |
+| `c5876ee` | El Bosque Profundo, parte 2: el ciervo marchito |
 
 ## Cómo se trabaja
 
