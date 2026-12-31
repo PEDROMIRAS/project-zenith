@@ -26,6 +26,8 @@ const FALL := Vector2(-30, 83)
 const AHEAD := Vector2(0.811, -0.585)
 const POOL := Vector2(-24.7, 79.2)
 const POOL_LEVEL := 4.0
+# The way from the street to the pool.
+const TRAIL: Array[Vector2] = [Vector2(0, 34), Vector2(-1, 41), Vector2(-8, 50), Vector2(-13, 60), Vector2(-17, 69), Vector2(-19, 73)]
 var rng := RandomNumberGenerator.new()
 var n1 := FastNoiseLite.new()
 var n2 := FastNoiseLite.new()
@@ -50,6 +52,13 @@ func lane(x: float, z: float) -> float:
 		for way in lanes:
 			for i in way.size() - 1:
 				near = minf(near, here.distance_to(Geometry2D.get_closest_point_to_segment(here, way[i], way[i + 1])))
+	return near
+# Metres to the way that leads to the waterfall.
+func trail(x: float, z: float) -> float:
+	var near := INF
+	if z > 30.0 and z < 80.0:
+		for i in TRAIL.size() - 1:
+			near = minf(near, Vector2(x, z).distance_to(Geometry2D.get_closest_point_to_segment(Vector2(x, z), TRAIL[i], TRAIL[i + 1])))
 	return near
 # Metres to the middle of the nearest house.
 func home(x: float, z: float) -> float:
@@ -79,7 +88,7 @@ func beyond(x: float, z: float) -> float:
 	var t := clampf((-16.0 - x) / 28.0, 0.0, 1.0)
 	var away := smoothstep(6.0, 16.0, Vector2(x, z).distance_to(FALL))
 	return (z - 96.0 + 26.0 * t * t * (3.0 - 2.0 * t)) / sqrt(1.0 + pow(5.57 * t * (1.0 - t), 2.0)) + (n1.get_noise_2d(x * 2.0, 400.0) * 12.0 + n2.get_noise_2d(x * 1.5, z * 1.5) * 2.0) * away
-# Behind the wall of the village: a forest that climbs, a cliff with a waterfall, and the mountain.
+# Behind the village: a forest that climbs, a cliff with a waterfall, and the mountain.
 func south(x: float, z: float) -> float:
 	var here := Vector2(x, z)
 	var side := absf(x) - half_width(x, z)
@@ -102,7 +111,7 @@ func south(x: float, z: float) -> float:
 	var pool := here.distance_to(POOL) + n2.get_noise_2d(x * 2.0, z * 2.0) * 1.5
 	var foot := 1.0 - smoothstep(-1.5, 0.0, past)
 	h = lerpf(h, POOL_LEVEL + 0.5, (1.0 - smoothstep(9.0, 14.0, pool)) * foot)
-	return lerpf(h, POOL_LEVEL - 1.7, (1.0 - smoothstep(4.5, 8.5, pool)) * foot)
+	return lerpf(h, POOL_LEVEL - 1.2, (1.0 - smoothstep(4.5, 8.5, pool)) * foot)
 # The valley as it was before the gorge and the mountain of the south: what is sown at random depends on it.
 func uncut(x: float, z: float) -> float:
 	var wild := smoothstep(34.0, 60.0, Vector2(x, z).length()) * (1.0 - smoothstep(-225.0, -245.0, z))
@@ -187,6 +196,7 @@ func _initialize() -> void:
 			for spot in YARDS:
 				path = maxf(path, 0.9 * (1.0 - smoothstep(spot.z * 0.7, spot.z, Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) + j * 2.5)))
 			path = maxf(path, 1.0 - smoothstep(0.9, 1.9, lane(x, z) + j * 0.7))
+			path = maxf(path, 1.0 - smoothstep(1.0, 2.4, trail(x, z) + j))
 			var plaza := 1.0 - smoothstep(9.5, 12.5, Vector2(x, z + 1).length() + j * 2.0)
 			# The way from the wall to the plaza and out to the north is paved too.
 			plaza = maxf(plaza, (1.0 - smoothstep(1.5, 2.6, absf(x - path_x(z)) + j)) * smoothstep(-34.0, -28.0, z) * (1.0 - smoothstep(34.0, 39.0, z)))
@@ -282,7 +292,8 @@ func layout() -> void:
 	treasure()
 	put("Well", "well", 8, -6, 20, 1, 0, 3)
 	for l in [[-8, 7, 0], [11, 5, 180], [4.5, -22, 180], [-5, -36, 0], [7, 30, 180]]: put("Lamp", "lamp", l[0], l[1], l[2], 1, 0, 1.5)
-	for k in 24: put("VillageWall", "village_wall", -69 + k * 6, 40)
+	# Where the trees keep away from the end of the street, and once stood a wall: without it, all that is sown would change.
+	for k in 24: taken.append(Vector3(-69 + k * 6, 3.0, 40))
 	# Temple
 	var i := 0
 	for z in [-248, -256, -264, -272, -280]:
@@ -322,7 +333,7 @@ func layout() -> void:
 	# Three creatures each, in the way of whoever comes back with the light of the tree.
 	for z in [-145, -186]: put("Pack", "pack", path_x(z), z, 0, 1, 0, 0)
 
-# Behind the wall of the village nobody goes, but it is seen. With dice of its own, not to move the rest.
+# The forest between the village and the waterfall. With dice of its own, not to move the rest.
 func woods() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 91
@@ -335,7 +346,7 @@ func woods() -> void:
 			var kind := 1 + dice.randi() % 3
 			var turn := dice.randf() * 360.0
 			var s := dice.randf_range(0.8, 1.25)
-			if absf(x) - half_width(x, z) > -1.0 or beyond(x, z) > -2.5 or not in_view(x, z):
+			if absf(x) - half_width(x, z) > -1.0 or beyond(x, z) > -2.5 or trail(x, z) < 3.0 or not in_view(x, z):
 				continue
 			if roll < 0.62:
 				put("Pine" if pine else "Oak", ("pine%d" if pine else "oak%d") % kind, x, z, turn, s, 0.1, 1.5)
@@ -345,7 +356,7 @@ func woods() -> void:
 	for k in 16:
 		var angle := TAU * k / 16.0 + dice.randf_range(-0.15, 0.15)
 		var at := POOL + Vector2.from_angle(angle) * dice.randf_range(7.0, 9.5)
-		if beyond(at.x, at.y) < 0.5:
+		if beyond(at.x, at.y) < 0.5 and trail(at.x, at.y) > 3.0:
 			put("Boulder", "rock%d" % (1 + dice.randi() % 6), at.x, at.y, dice.randf() * 360.0, dice.randf_range(0.7, 1.6), 0.3, 1.0)
 
 # Whether something tall may grow there without hiding the waterfall from the plaza and the street.
@@ -520,7 +531,7 @@ func scatter(t: Node3D) -> void:
 		var id: int = [0, 0, 0, 0, 2, 2, 6, 9, 10][k % 9]
 		var s := dice.randf_range(0.7, 1.4)
 		var turn := dice.randf() * TAU
-		if maxf(absf(x) - half_width(x, z), beyond(x, z)) > 0.0 or slope(x, z).length() > 0.9 or Vector2(x, z).distance_to(POOL) < 9.0 or id >= 9 and (k % 27 > 9 or not in_view(x, z)):
+		if maxf(absf(x) - half_width(x, z), beyond(x, z)) > 0.0 or slope(x, z).length() > 0.9 or Vector2(x, z).distance_to(POOL) < 9.0 or trail(x, z) < 1.9 or id >= 9 and (k % 27 > 9 or not in_view(x, z)):
 			continue
 		lists[id].append(rooted(x, z, turn, s * (0.6 if id == 0 else 1.0)))
 	for id in lists.size():
@@ -583,7 +594,7 @@ func reach_check() -> void:
 		lo = lo.min(c); hi = hi.max(c)
 		for dir in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var n: Vector2i = c + dir
-			if seen.has(n) or n.y >= 40 or absi(n.x) > 180 or n.y < -400: continue
+			if seen.has(n) or n.y > 200 or absi(n.x) > 180 or n.y < -400: continue
 			if height(n.x, n.y) - height(c.x, c.y) > 1.0: continue
 			seen[n] = true; queue.append(n)
 	print("reachable ", seen.size(), " from ", lo, " to ", hi)

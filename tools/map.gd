@@ -5,7 +5,7 @@ const TILE := 105
 # Pixels per metre.
 const SCALE := 4
 # The same as LAND in minimap.gd: x and z of the corner, and size, in metres.
-const LAND := Rect2i(-105, -435, 210, 525)
+const LAND := Rect2i(-105, -435, 210, 630)
 
 func _initialize() -> void:
 	await process_frame
@@ -42,7 +42,11 @@ func _initialize() -> void:
 	var map := Image.create(LAND.size.x * SCALE, LAND.size.y * SCALE, false, Image.FORMAT_RGB8)
 	for x in LAND.size.x / TILE:
 		for z in LAND.size.y / TILE:
-			camera.position = Vector3(LAND.position.x + (x + 0.5) * TILE, 95.0, LAND.position.y + (z + 0.5) * TILE)
+			# The mountain of the south is higher than the rest.
+			var high := 190.0 if z == LAND.size.y / TILE - 1 else 95.0
+			camera.far = high + 105.0
+			current_scene.get_node("Sun").directional_shadow_max_distance = high
+			camera.position = Vector3(LAND.position.x + (x + 0.5) * TILE, high, LAND.position.y + (z + 0.5) * TILE)
 			for i in 40:
 				await process_frame
 			await RenderingServer.frame_post_draw
@@ -58,8 +62,9 @@ func _initialize() -> void:
 func _path(map: Image) -> void:
 	for y in map.get_height():
 		var z := LAND.position.y + (y + 0.5) / SCALE
-		if z < -245.0 or z > -35.0:
+		if z < -245.0 or z > -35.0 and z < 34.0 or z > 75.0:
 			continue
 		for x in map.get_width():
-			var side := absf(LAND.position.x + (x + 0.5) / SCALE - path_x(z))
+			var at := LAND.position.x + (x + 0.5) / SCALE
+			var side := trail(at, z) if z > 0.0 else absf(at - path_x(z))
 			map.set_pixel(x, y, map.get_pixel(x, y).lerp(Color("c9ab7c"), 0.8 * (1.0 - smoothstep(1.0, 1.8, side))))

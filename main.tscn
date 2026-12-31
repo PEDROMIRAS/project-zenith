@@ -51,7 +51,6 @@
 [ext_resource type="PackedScene" path="res://pickup.tscn" id="pickup"]
 [ext_resource type="PackedScene" path="res://props/well.tscn" id="well"]
 [ext_resource type="PackedScene" path="res://props/lamp.tscn" id="lamp"]
-[ext_resource type="PackedScene" path="res://props/village_wall.tscn" id="village_wall"]
 [ext_resource type="PackedScene" path="res://props/column.tscn" id="column"]
 [ext_resource type="PackedScene" path="res://props/column_broken.tscn" id="column_broken"]
 [ext_resource type="PackedScene" path="res://props/ruin_wall.tscn" id="ruin_wall"]
@@ -189,9 +188,6 @@ shader_parameter/caught = 0.4
 material = SubResource("midge_look")
 size = Vector2(0.03, 0.03)
 
-[sub_resource type="BoxShape3D" id="barrier"]
-size = Vector3(150, 12, 0.6)
-
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -277,12 +273,6 @@ tangential_accel_max = 1.5
 radial_accel_min = -0.5
 radial_accel_max = 0.5
 
-; The southern wall is low enough to jump over it, and there is no valley behind.
-[node name="Barrier" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 40)
-
-[node name="Shape" type="CollisionShape3D" parent="Barrier"]
-shape = SubResource("barrier")
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 14.0)
@@ -727,78 +717,6 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.0, 0.027
 
 [node name="Lamp5" parent="." instance=ExtResource("lamp")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 7.0, 0.0, 30.0)
-
-[node name="VillageWall1" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -69.0, 16.262, 40.0)
-
-[node name="VillageWall2" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -63.0, 13.863, 40.0)
-
-[node name="VillageWall3" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -57.0, 6.824, 40.0)
-
-[node name="VillageWall4" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -51.0, 7.156, 40.0)
-
-[node name="VillageWall5" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -45.0, 1.176, 40.0)
-
-[node name="VillageWall6" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -39.0, -2.22, 40.0)
-
-[node name="VillageWall7" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -33.0, -1.618, 40.0)
-
-[node name="VillageWall8" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -27.0, -1.181, 40.0)
-
-[node name="VillageWall9" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -21.0, -0.153, 40.0)
-
-[node name="VillageWall10" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -15.0, 0.003, 40.0)
-
-[node name="VillageWall11" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -9.0, 0.088, 40.0)
-
-[node name="VillageWall12" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.0, 0.155, 40.0)
-
-[node name="VillageWall13" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 3.0, 0.036, 40.0)
-
-[node name="VillageWall14" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 9.0, 0.0, 40.0)
-
-[node name="VillageWall15" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.0, -0.159, 40.0)
-
-[node name="VillageWall16" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 21.0, -0.475, 40.0)
-
-[node name="VillageWall17" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 27.0, -0.788, 40.0)
-
-[node name="VillageWall18" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 33.0, -0.212, 40.0)
-
-[node name="VillageWall19" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 39.0, -0.627, 40.0)
-
-[node name="VillageWall20" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 45.0, -0.449, 40.0)
-
-[node name="VillageWall21" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 51.0, 8.895, 40.0)
-
-[node name="VillageWall22" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 57.0, 7.128, 40.0)
-
-[node name="VillageWall23" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 63.0, 9.01, 40.0)
-
-[node name="VillageWall24" parent="." instance=ExtResource("village_wall")]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 69.0, 12.473, 40.0)
 
 [node name="Column1" parent="." instance=ExtResource("column")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -10.5, 11.0, -248.0)
@@ -2550,19 +2468,19 @@ transform = Transform3D(0.784, 0.0, 0.217, 0.0, 0.813, 0.0, -0.217, 0.0, 0.784, 
 transform = Transform3D(1.301, 0.0, 0.473, 0.0, 1.385, 0.0, -0.473, 0.0, 1.301, -15.849, 4.2, 78.565)
 
 [node name="Boulder2" parent="." instance=ExtResource("rock6")]
-transform = Transform3D(0.547, 0.0, 1.174, 0.0, 1.295, 0.0, -1.174, 0.0, 0.547, -16.639, 4.137, 83.909)
+transform = Transform3D(0.547, 0.0, 1.174, 0.0, 1.295, 0.0, -1.174, 0.0, 0.547, -16.639, 4.151, 83.909)
 
 [node name="Boulder3" parent="." instance=ExtResource("rock2")]
-transform = Transform3D(0.692, 0.0, -1.173, 0.0, 1.361, 0.0, 1.173, 0.0, 0.692, -18.163, 4.183, 85.452)
+transform = Transform3D(0.692, 0.0, -1.173, 0.0, 1.361, 0.0, 1.173, 0.0, 0.692, -18.163, 4.187, 85.452)
 
 [node name="Boulder4" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(0.473, 0.0, -0.538, 0.0, 0.717, 0.0, 0.538, 0.0, 0.473, -22.148, 4.192, 87.212)
+transform = Transform3D(0.473, 0.0, -0.538, 0.0, 0.717, 0.0, 0.538, 0.0, 0.473, -22.148, 4.194, 87.212)
 
 [node name="Boulder5" parent="." instance=ExtResource("rock1")]
-transform = Transform3D(0.345, 0.0, -0.853, 0.0, 0.92, 0.0, 0.853, 0.0, 0.345, -24.302, 4.163, 88.416)
+transform = Transform3D(0.345, 0.0, -0.853, 0.0, 0.92, 0.0, 0.853, 0.0, 0.345, -24.302, 4.165, 88.416)
 
 [node name="Boulder6" parent="." instance=ExtResource("rock6")]
-transform = Transform3D(1.065, 0.0, 0.282, 0.0, 1.101, 0.0, -0.282, 0.0, 1.065, -26.65, 3.847, 86.425)
+transform = Transform3D(1.065, 0.0, 0.282, 0.0, 1.101, 0.0, -0.282, 0.0, 1.065, -26.65, 3.962, 86.425)
 
 [node name="Boulder7" parent="." instance=ExtResource("rock1")]
 transform = Transform3D(0.834, 0.0, -0.567, 0.0, 1.008, 0.0, 0.567, 0.0, 0.834, -32.665, 8.15, 79.226)
@@ -2571,7 +2489,7 @@ transform = Transform3D(0.834, 0.0, -0.567, 0.0, 1.008, 0.0, 0.567, 0.0, 0.834, 
 transform = Transform3D(1.042, 0.0, -0.526, 0.0, 1.167, 0.0, 0.526, 0.0, 1.042, -33.62, 5.176, 75.978)
 
 [node name="Boulder9" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(0.59, 0.0, 1.313, 0.0, 1.439, 0.0, -1.313, 0.0, 0.59, -29.81, 4.034, 73.707)
+transform = Transform3D(0.59, 0.0, 1.313, 0.0, 1.439, 0.0, -1.313, 0.0, 0.59, -29.81, 4.072, 73.707)
 
 [node name="Boulder10" parent="." instance=ExtResource("rock5")]
 transform = Transform3D(1.421, 0.0, -0.447, 0.0, 1.49, 0.0, 0.447, 0.0, 1.421, -29.209, 4.198, 71.149)
@@ -2579,14 +2497,8 @@ transform = Transform3D(1.421, 0.0, -0.447, 0.0, 1.49, 0.0, 0.447, 0.0, 1.421, -
 [node name="Boulder11" parent="." instance=ExtResource("rock4")]
 transform = Transform3D(1.348, 0.0, 0.641, 0.0, 1.493, 0.0, -0.641, 0.0, 1.348, -25.242, 4.151, 69.802)
 
-[node name="Boulder12" parent="." instance=ExtResource("rock3")]
-transform = Transform3D(0.825, 0.0, 0.242, 0.0, 0.86, 0.0, -0.242, 0.0, 0.825, -20.449, 4.196, 70.786)
-
-[node name="Boulder13" parent="." instance=ExtResource("rock2")]
-transform = Transform3D(0.195, 0.0, 1.454, 0.0, 1.467, 0.0, -1.454, 0.0, 0.195, -19.287, 3.821, 73.779)
-
-[node name="Boulder14" parent="." instance=ExtResource("rock4")]
-transform = Transform3D(-0.95, 0.0, 0.876, 0.0, 1.292, 0.0, -0.876, 0.0, -0.95, -17.641, 3.986, 75.313)
+[node name="Boulder12" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(-0.393, 0.0, 0.844, 0.0, 0.931, 0.0, -0.844, 0.0, -0.393, -16.475, 4.196, 74.991)
 
 [node name="Pack1" parent="." instance=ExtResource("pack")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.82, 0.278, -145.0)

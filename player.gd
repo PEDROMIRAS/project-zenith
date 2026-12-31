@@ -476,13 +476,21 @@ func _animate(delta: float) -> void:
 
 
 func in_water() -> bool:
-	return global_position.y < Game.WATER and global_position.y > Game.UNDERGROUND and Vector2(global_position.x, global_position.z).distance_to(Game.LAKE) < Game.LAKE_RADIUS
+	return global_position.y < water() and global_position.y > Game.UNDERGROUND
+
+
+# The surface of the water where the player is, if there is any.
+func water() -> float:
+	var here := Vector2(global_position.x, global_position.z)
+	if here.distance_to(Game.POOL) < Game.POOL_RADIUS:
+		return Game.POOL_WATER
+	return Game.WATER if here.distance_to(Game.LAKE) < Game.LAKE_RADIUS else -INF
 
 
 # Dust under the feet, or drops in the lake; the boards of the inn are clean.
 func _raise(amount: int, size: float) -> void:
 	if in_water():
-		Game.sparks(Vector3(global_position.x, Game.WATER, global_position.z), Color(0.4, 0.5, 0.55), amount * 8, 3.5, 0.3)
+		Game.sparks(Vector3(global_position.x, water(), global_position.z), Color(0.4, 0.5, 0.55), amount * 8, 3.5, 0.3)
 	elif is_on_floor() and _ground() != "wood":
 		Game.puff(global_position - facing * 0.2, Game.EARTH if _ground() == "earth" else Game.STONE, amount, size)
 

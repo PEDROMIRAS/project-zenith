@@ -14,6 +14,10 @@ const UNDERGROUND := -30.0
 const WATER := -0.7
 const LAKE := Vector2(-34, -78)
 const LAKE_RADIUS := 30.0
+# The pool of the waterfall: x, z and surface as in tools/world.gd.
+const POOL := Vector2(-24.7, 79.2)
+const POOL_WATER := 4.0
+const POOL_RADIUS := 10.5
 # What rises from each kind of ground.
 const EARTH := Color(0.5, 0.4, 0.28)
 const STONE := Color(0.55, 0.52, 0.48)

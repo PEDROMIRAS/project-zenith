@@ -88,12 +88,12 @@ func _initialize() -> void:
 	await _frames(40)
 	var forgets: bool = player.beams == 2
 
-	# It follows the ground up the slope of the temple, goes through the villagers and stops at a wall.
+	# It follows the ground up the slope of the temple, goes through the villagers and stops at the wall of a house.
 	var data = current_scene.get_node("Terrain3D").data
 	var climbs: bool = await _travel(Vector3(0, 0, -224), Vector3.FORWARD, data) > 13.0
 	var npc: Node3D = current_scene.get_node("NPC")
 	var harmless: bool = await _travel(npc.position + Vector3(0, 0, 3), Vector3.FORWARD, data) > 5.0
-	var walled: bool = await _travel(Vector3(12, 0, 35), Vector3.BACK, data) < 6.0
+	var walled: bool = await _travel(Vector3(-34, 0, -3), Vector3.RIGHT, data) < 6.0
 
 	change_scene_to_file("res://main.tscn")
 	await scene_changed

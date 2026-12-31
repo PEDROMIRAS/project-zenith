@@ -42,7 +42,7 @@ Mirado el 29 de diciembre de 2026 en 24 capturas (`project-zenith-recursos/antes
 - [x] **Lago:** no reflejaba los árboles, solo el cielo, y al personaje le salía un borde blanco. Hecho.
 - [x] **Templo:** el filtro morado aplanaba todo, y las montañas del fondo se quedaban amarillas y verdes. Hecho.
 - [x] **Interiores:** la taberna estaba iluminada por igual, sin ambiente. Hecho; las casas solo han ganado velas encendidas.
-- [x] **Bordes del valle:** detrás del muro del sur no había nada. Hecho, ver [Detrás de la aldea](#detrás-de-la-aldea).
+- [x] **Bordes del valle:** detrás de la aldea no había nada. Hecho, ver [Detrás de la aldea](#detrás-de-la-aldea).
 
 Coste de la iluminación que Godot tiene y el juego no usa, en ms por imagen a 1920x1080 en una RTX 3070 Ti (`cost.gd`; el límite para 60 imágenes por segundo es 16,6):
 
@@ -113,7 +113,7 @@ Hecho el 30 de diciembre de 2026, tras probarlo quien dirige el juego: «faltan 
 - **Cantidad:** la primera versión era demasiado («te has pasado con las partículas») y se bajó a entre un cuarto y la mitad, más pequeñas y tenues; andar ya no levanta polvo. Lo que se añada tiene que notarse solo al fijarse. Se ajusta con `amount` y `size` en `air.tscn`, `spores.tscn` y `embers.tscn`.
 - **De las cosas:** pavesas en los fuegos y la fragua, chispas al martillear, esporas en las criaturas y el jefe (se apagan al morir), y polvo al correr, rodar, saltar, caer y con los golpes del jefe. En el lago, gotas.
 - **Salto:** Espacio; rodar queda solo en **Mayús**. Sube 1,2 m, perdona 0,13 s al salir de un borde o antes de caer, y no se puede rodar en el aire. La onda del jefe pasa por debajo de quien salta.
-- **Nadie sale del valle saltando:** el muro del sur mide 1,25 m y lleva encima una barrera invisible. Comprobado con un personaje que salta contra los bordes en 42 sitios, 25 s en cada uno (`climb.gd`).
+- **Nadie sale del valle saltando:** por todas partes lo cierra la roca. Comprobado con un personaje que salta contra los bordes en 42 sitios, 25 s en cada uno (`climb.gd`), y en otros 64 por el sur (`climb_south.gd`).
 - **Zoom:** la rueda, de 2,2 a 9,5 m. Se recuerda al descansar, no al cerrar el juego.
 - **Laderas:** la base de cada planta sigue la pendiente aunque crezca recta, y se hunde en los filos; rocas y tocones se tumban con el terreno y los troncos entran más. Los guijarros son más planos y del color de la tierra. Lo comprueba `test_world.gd`.
 - **Coste** a 2560x1440, como en la tabla anterior (media / 99 %, en ms): aldea 11,2 / 13,8; prado 12,2 / 15,8; bosque 11,6 / 15,9; templo 7,3 / 9,1. De 2.795 imágenes, siete pasaron de 16,6 (la peor, 27,6).
@@ -154,10 +154,11 @@ Hecho el 31 de diciembre de 2026. Lo comprueba `test_gorge.gd`.
 
 Hecho el 31 de diciembre de 2026, a petición de quien dirige el juego: «el pueblo no puede quedar con un vacío detrás». Pidió montaña, cascada o bosque, y están las tres. Todo sale de `south()` y `woods()` en `tools/world.gd`.
 
-- **Bosque:** sube desde el muro, más claro delante de la cascada para que se vea desde la plaza y la calle.
+- **Bosque:** sube desde el final de la calle, más claro delante de la cascada para que se vea desde la plaza y la calle.
 - **Cascada** (`waterfall.tscn`): cae 21 m desde un cortado a una poza con rocas. Está en la esquina suroeste porque es donde le da el sol. Suena con el agua del lago, más grave.
 - **Montaña:** cierra el valle con una cumbre de roca por encima de los árboles.
-- Es paisaje: el muro sigue siendo el límite y no se llega hasta allí.
+- **Se puede ir:** primero era paisaje tras un muro bajo, y quien dirige el juego pidió quitarlo: «el muro sobra, que se pueda mover el personaje por ahí». Un sendero (`TRAIL`) lleva de la calle a la poza, y en ella se entra como en el lago. El límite es la roca. `props/village_wall.tscn` ya no se usa; se queda porque quitarlo de `tools/props.gd` cambiaría la forma de las demás piezas.
+- **Coste dentro del bosque:** 10,4 / 11,8 en el sendero, 8,6 / 10,3 ante la poza y 11,5 / 12,8 mirando de vuelta a la aldea.
 - **Coste** a 2560x1440 (`south_cost.gd`, imagen típica / 99 % por debajo de, en ms), mirando al sur: plaza 9,3 / 11,2; calle 10,6 / 12,1; prado 11,5 / 13,0. Hacia el norte, la plaza da 8,9 / 10,9.
 - `test_world.gd` comprueba que desde la plaza siempre hay montaña antes que cielo. Las capturas se repiten con `south.gd`.
 
@@ -205,7 +206,7 @@ Reglas que valen para todo lo que se haga:
 - 3D y realista; nada de aspecto infantil ni zonas pequeñas.
 - El protagonista lleva el **traje azul** (definitivo), es fuerte y va erguido.
 - La aldea debe sentirse viva: gente, comercios, casas habitadas.
-- El pueblo no puede quedar con un vacío detrás: siempre montaña, cascada o bosque (31 de diciembre de 2026).
+- El pueblo no puede quedar con un vacío detrás: siempre montaña, cascada o bosque, y sin muro: se tiene que poder andar por ahí (31 de diciembre de 2026).
 - Lo que funcione se guarda en un commit. Subirlo a GitHub, solo si se pide.
 - Todo lo que se hace se anota en este diario.
 - Los archivos de `addons/` para otros sistemas que no son Windows no se borran.
@@ -241,6 +242,7 @@ Reglas que valen para todo lo que se haga:
 | `fd0056b` | Tocar el árbol, el recuerdo y la entrega del tajo |
 | `c988679` | El desfiladero, las raíces gruesas y los grupos de enemigos |
 | `3d6271e` | El bosque, la cascada y la montaña detrás de la aldea |
+| siguiente | Fuera el muro del sur: sendero hasta la cascada y poza en la que se entra |
 
 ## Cómo se trabaja
 

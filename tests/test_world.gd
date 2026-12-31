@@ -11,7 +11,8 @@ const ROUTE: Array[Vector2] = [
 const DIRECTIONS := {
 	move_left = Vector2.LEFT, move_right = Vector2.RIGHT, move_forward = Vector2.UP, move_back = Vector2.DOWN,
 }
-const SOUTH_WALL := 40
+# From the street to the pool of the waterfall, and into it.
+const TRAIL: Array[Vector2] = [Vector2(0, 41), Vector2(-8, 50), Vector2(-13, 60), Vector2(-17, 69), Vector2(-22, 77)]
 const JUMP := 1.3
 
 var player: CharacterBody3D
@@ -68,15 +69,13 @@ func _initialize() -> void:
 			welcoming = false
 			print(home.name, " ends at height ", floor_height)
 
-	# The southern wall must hold, also for someone who jumps.
-	player.position = Vector3(12, 1, 34)
-	Input.action_press("move_back")
-	for i in 240:
-		Input.action_press("jump") if i % 10 == 0 else Input.action_release("jump")
-		await physics_frame
-	Input.action_release("jump")
-	_release()
-	var walled := player.position.z < SOUTH_WALL
+	# From the village one walks to the waterfall, into its pool and back.
+	player.position = Vector3(0, 0.3, 30)
+	var bathes := true
+	for point in TRAIL:
+		bathes = bathes and await _walk_to(point)
+	bathes = bathes and player.in_water()
+	bathes = bathes and await _walk_to(TRAIL[3]) and not player.in_water()
 
 	var forest := main.get_children().filter(func(n: Node) -> bool: return "/oak" in n.scene_file_path or "/pine" in n.scene_file_path or "/young" in n.scene_file_path)
 	var whole := forest.size() > 200 and forest.all(_seen_from_everywhere)
@@ -88,8 +87,8 @@ func _initialize() -> void:
 
 	var rooted := _rooted(main.get_node("Terrain3D").data)
 
-	print({ rooted = rooted, reached = reached, enclosed = enclosed, backed = backed, walled = walled, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
-	quit(0 if rooted and reached and enclosed and backed and walled and welcoming and whole and branched and gradual else 1)
+	print({ rooted = rooted, reached = reached, enclosed = enclosed, backed = backed, bathes = bathes, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
+	quit(0 if rooted and reached and enclosed and backed and bathes and welcoming and whole and branched and gradual else 1)
 
 
 # The foot of every plant follows the ground, also on the slopes: away from its middle it does not hang either.
@@ -245,19 +244,19 @@ func _is_enclosed(data: Object) -> bool:
 	var queue: Array[Vector2i] = [start]
 	while not queue.is_empty():
 		var cell: Vector2i = queue.pop_back()
-		if absi(cell.x) > 100 or cell.y < -345:
+		if absi(cell.x) > 100 or cell.y < -345 or cell.y > 125:
 			print("escapes at ", cell)
 			return false
 		var height: float = data.get_height(Vector3(cell.x, 0, cell.y))
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := cell + step
-			if next.y < SOUTH_WALL and not seen.has(next) and data.get_height(Vector3(next.x, 0, next.y)) - height <= 1.0:
+			if not seen.has(next) and data.get_height(Vector3(next.x, 0, next.y)) - height <= 1.0:
 				seen[next] = true
 				queue.append(next)
 		for dx in range(-4, 5):
 			for dy in range(-4, 5):
 				var next := cell + Vector2i(dx, dy)
-				if next.y < SOUTH_WALL and not seen.has(next) and data.get_height(Vector3(next.x, 0, next.y)) - height <= JUMP and data.get_normal(Vector3(next.x, 0, next.y)).y > 0.7:
+				if not seen.has(next) and data.get_height(Vector3(next.x, 0, next.y)) - height <= JUMP and data.get_normal(Vector3(next.x, 0, next.y)).y > 0.7:
 					seen[next] = true
 					queue.append(next)
 	return true
