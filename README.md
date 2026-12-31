@@ -4,7 +4,7 @@ RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mu
 
 ![Pantalla de título, con la aldea al atardecer](docs/images/titulo.jpg)
 
-**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero hacia la segunda región, el Bosque Profundo. De ella está hecha la tierra: se puede recorrer entera, pero aún no tiene pueblo, árbol ni jefe.
+**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero hacia la segunda región, el Bosque Profundo. De ella están hechos la tierra, que se puede recorrer entera, y un enemigo propio; aún no tiene pueblo, árbol ni jefe.
 
 ## El valle de Alba
 
@@ -46,6 +46,10 @@ Al otro lado del desfiladero, sin cortes, empieza un bosque mucho más viejo y o
 | | |
 |---|---|
 | ![El camino entra en un bosque con bruma, al pie de una pared de roca](docs/images/bosque_profundo.jpg) | ![Columnas en ruinas en un claro lleno de helechos](docs/images/ruinas.jpg) |
+
+Allí vive el ciervo marchito, que embiste con la cornamenta por delante:
+
+![El protagonista ante un ciervo enorme con el cráneo al aire y raíces en el lomo](docs/images/ciervo.jpg)
 
 ## Combate y conversaciones
 
@@ -104,6 +108,8 @@ En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres a
 
 Con la bestia vencida, acércate al árbol y tócalo: te da el tajo de luz, que atraviesa a los enemigos hasta 15 m. Tres golpes acertados cargan uno, y se guardan dos. Descansar los rellena. También corta las raíces que cierran el desfiladero, detrás del templo. A la vuelta, el bosque estará más vigilado: hay dos grupos de tres criaturas en el camino.
 
+En el Bosque Profundo, el ciervo marchito embiste en línea recta y quita dos puntos de vida. Baja la cabeza y escarba antes de salir: un golpe en ese momento lo frena. Una vez lanzado, solo lo paran el tercer golpe de la serie o el tajo de luz. Lo mejor es ponerse delante de un árbol o una columna y apartarse en el último instante: si choca, queda aturdido más de dos segundos.
+
 `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` se generan con `tools/build.sh` a partir de los paquetes descargados. Lo que cambies a mano en `main.tscn` se pierde al regenerarlo: la distribución del valle está en `tools/world.gd`.
 
 El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pendiente y cómo retomar el trabajo, en [DIARIO.md](DIARIO.md).
@@ -129,8 +135,8 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
   - [x] El desfiladero y los grupos de enemigos
 - [x] Animales, puertas que se abren y se cierran, cofres e inventario nuevo
 - [x] Bosque Profundo, parte 1: la tierra, con criaturas, animales y cosas que encontrar
+- [x] Bosque Profundo, parte 2: el ciervo marchito, segundo tipo de enemigo
 - [ ] Bosque Profundo: pueblo con su guardiana, árbol de luz, jefe y poder
-- [ ] Segundo tipo de enemigo
 - [ ] Música
 - [ ] Versión web
 

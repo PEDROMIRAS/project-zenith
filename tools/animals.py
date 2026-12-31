@@ -10,7 +10,7 @@ PACKS = args[0]
 
 # File, metres per unit, turn to look at -Y, and its movements: name -> action. Those that end in -loop repeat in Godot.
 ANIMALS = {
-	"stag": ("stag/deer1.blend", 0.27, 0, {"stand-loop": "Idle.000", "look-loop": "LookAround.000", "eat-loop": "Eat.001", "run-loop": "Run"}),
+	"stag": ("stag/deer1.blend", 0.27, 0, {"stand-loop": "Idle.000", "look-loop": "LookAround.000", "eat-loop": "Eat.001", "run-loop": "Run", "die": "Die.000"}),
 	"doe": ("doe/doe.blend", 0.24, 0, {"stand-loop": "Idle.000", "look-loop": "LookAround.000", "eat-loop": "Eat.001", "run-loop": "Run"}),
 	"rabbit": ("rabbit/rabbit.blend", 0.026, 0, {"stand-loop": "Sitting.000", "look-loop": "Guarding", "run-loop": "Running"}),
 	"hen": ("hen/chickenV2.blend", 0.035, 0, {"stand-loop": "Idle1", "eat-loop": "Eating", "walk-loop": "Walk"}),

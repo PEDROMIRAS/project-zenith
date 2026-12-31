@@ -75,6 +75,7 @@
 [ext_resource type="PackedScene" path="res://props/rock5.tscn" id="rock5"]
 [ext_resource type="PackedScene" path="res://thick_roots.tscn" id="thick_roots"]
 [ext_resource type="PackedScene" path="res://animal.tscn" id="animal"]
+[ext_resource type="PackedScene" path="res://withered_stag.tscn" id="withered_stag"]
 [ext_resource type="PackedScene" path="res://pack.tscn" id="pack"]
 [ext_resource type="Terrain3DAssets" path="res://terrain/assets.tres" id="assets"]
 [ext_resource type="Texture2D" path="res://assets/sky.hdr" id="sky"]
@@ -2853,17 +2854,20 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.0, 10.444
 item = "amber"
 id = "amber_589"
 
-[node name="Creature8" parent="." instance=ExtResource("enemy")]
+[node name="Stag1" parent="." instance=ExtResource("withered_stag")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 31.0, 5.382, -398.0)
 
-[node name="Creature9" parent="." instance=ExtResource("enemy")]
+[node name="Stag2" parent="." instance=ExtResource("withered_stag")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -32.0, 4.937, -443.0)
 
-[node name="Creature10" parent="." instance=ExtResource("enemy")]
+[node name="Stag3" parent="." instance=ExtResource("withered_stag")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -14.0, 4.609, -474.0)
 
-[node name="Creature11" parent="." instance=ExtResource("enemy")]
+[node name="Stag4" parent="." instance=ExtResource("withered_stag")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 34.0, 6.233, -508.0)
+
+[node name="Stag5" parent="." instance=ExtResource("withered_stag")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.0, 10.583, -586.0)
 
 [node name="Lair1" parent="." instance=ExtResource("pack")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -23.887, 6.859, -456.0)

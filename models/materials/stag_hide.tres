@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/bark.webp" id="1_lfm1n"]
+[ext_resource type="Texture2D" path="res://models/textures/veins.webp" id="2_e1lir"]
+[ext_resource type="Texture2D" path="res://models/textures/bark_normal.webp" id="3_wbapy"]
+
+[resource]
+albedo_color = Color(0.46666667, 0.4509804, 0.41960785, 1)
+albedo_texture = ExtResource("1_lfm1n")
+emission_enabled = true
+emission = Color(0.627451, 0.2509804, 0.8784314, 1)
+emission_energy_multiplier = 0.3
+emission_operator = 1
+emission_texture = ExtResource("2_e1lir")
+normal_enabled = true
+normal_scale = 1.6
+normal_texture = ExtResource("3_wbapy")
+uv1_scale = Vector3(3.5, 3.5, 3.5)

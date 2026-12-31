@@ -426,7 +426,7 @@ func deep_forest() -> void:
 		put("RuinWall", "ruin_wall", ruins.x + c[0], ruins.y + c[1], c[2], 1, 0.4, 3.5)
 	for t in [["apple", 24, -391], ["oil", -34, -407], ["amber", 38, -446], ["apple", -44, -462], ["amber", -19, -493], ["oil", 33, -520], ["apple", -30, -548], ["amber", 4, -589]]:
 		put("Pickup", "pickup", t[1], t[2], 0, 1, 0, 1.5, "item = \"%s\"\nid = \"%s_%d\"\n" % [t[0], t[0], int(-t[2])])
-	for e in [[31, -398], [-32, -443], [-14, -474], [34, -508]]: put("Creature", "enemy", e[0], e[1])
+	for e in [[31, -398], [-32, -443], [-14, -474], [34, -508], [12, -586]]: put("Stag", "withered_stag", e[0], e[1])
 	for z in [-456, -526, -570]: put("Lair", "pack", deep_x(z), z, 0, 1, 0, 0)
 	# The giants, first: the rest grows where they leave room.
 	for k in 420:

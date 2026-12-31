@@ -45,6 +45,12 @@ func creature() -> void:
 	bark.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	bark.emission_energy_multiplier = 2.5
 	save(bark, "bark_skin")
+	# The stag: its skin is cut in larger pieces and most of it is in the shade of the deep forest.
+	var hide: StandardMaterial3D = bark.duplicate()
+	hide.albedo_color = Color("77736b")
+	hide.uv1_scale = Vector3(3.5, 3.5, 3.5)
+	hide.emission_energy_multiplier = 0.3
+	save(hide, "stag_hide")
 	var root := base("bark", "bark_normal")
 	root.albedo_color = Color("6b6470")
 	root.uv1_scale = Vector3(1, 0.7, 1)
@@ -54,6 +60,12 @@ func creature() -> void:
 	bone.roughness = 0.75
 	bone.cull_mode = BaseMaterial3D.CULL_DISABLED
 	save(bone, "bone")
+	var old: StandardMaterial3D = bone.duplicate()
+	old.albedo_color = Color("a39680")
+	save(old, "old_bone")
+	var antler: StandardMaterial3D = bone.duplicate()
+	antler.albedo_color = Color("6f5f4c")
+	save(antler, "antler")
 	var ember := StandardMaterial3D.new()
 	ember.albedo_color = Color("2a0b3a")
 	ember.emission_enabled = true

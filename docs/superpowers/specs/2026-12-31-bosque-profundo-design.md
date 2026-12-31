@@ -11,7 +11,7 @@ Un bosque mucho más viejo que el del Susurro: abetos enormes, poca luz, helecho
 Cada una se puede jugar y se guarda aparte.
 
 1. **La tierra** *(hecho)*. El desfiladero se abre al bosque. Un camino de unos 300 m baja hasta un claro con un campamento encendido y sin nadie, cruza un barranco y termina en un claro grande con ruinas. Hay criaturas, animales, cosas que encontrar y un cofre.
-2. **Otro tipo de enemigo**, propio de este bosque.
+2. **Otro tipo de enemigo** *(hecho)*: el ciervo marchito. Embiste en línea recta y los árboles son la defensa: quien se aparta a tiempo delante de uno lo deja aturdido contra él. Hay cinco, sueltos; el último, en las ruinas.
 3. **El pueblo y su guardiana**, en el claro del campamento.
 4. **El árbol de luz, el jefe y el poder**, en el claro de las ruinas. La tierra marchita rodea solo a ese árbol, como en el prado.
 

@@ -112,18 +112,22 @@ func _die() -> void:
 	model.act("death", 1.5)
 	Sound.play("die", global_position)
 	Sound.play("crack", global_position)
-	Game.sparks(global_position + Vector3.UP, Color("b060ff"), 30, 5.0)
+	remains(self, model, LIGHT)
+
+
+# What any creature leaves when it falls: its light, perhaps something else, and the body until the earth takes it back.
+static func remains(body: Node3D, shape: Node3D, light: int) -> void:
+	Game.sparks(body.global_position + Vector3.UP, Color("b060ff"), 30, 5.0)
 	var orb: Node3D = preload("res://light_orb.tscn").instantiate()
-	orb.amount = LIGHT
-	get_parent().add_child(orb)
-	orb.global_position = global_position + Vector3.UP
+	orb.amount = light
+	body.get_parent().add_child(orb)
+	orb.global_position = body.global_position + Vector3.UP
 	if randf() < DROP:
 		var thing: Node3D = preload("res://pickup.tscn").instantiate()
 		thing.item = ["apple", "oil"].pick_random()
-		get_parent().add_child(thing)
-		thing.global_position = global_position
-	# The earth takes it back.
-	var tween := create_tween()
-	tween.tween_callback(func() -> void: Game.puff(global_position, Game.EARTH, 8, 1.0)).set_delay(2.2)
-	tween.tween_property(model, "position:y", -0.7, 1.6)
-	tween.tween_callback(queue_free)
+		body.get_parent().add_child(thing)
+		thing.global_position = body.global_position
+	var tween := body.create_tween()
+	tween.tween_callback(func() -> void: Game.puff(body.global_position, Game.EARTH, 8, 1.0)).set_delay(2.2)
+	tween.tween_property(shape, "position:y", -0.7, 1.6)
+	tween.tween_callback(body.queue_free)

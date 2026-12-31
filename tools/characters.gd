@@ -1,6 +1,6 @@
 extends SceneTree
 # Builds models/ from the people made by people.py, in the folder PEOPLE, and the animations and sword of Quaternius (CC0), unpacked in PACKS.
-# godot --headless --path . --script tools/characters.gd
+# godot --headless --path . --script tools/characters.gd (with "-- stag", only the withered stag)
 var packs := OS.get_environment("PACKS") + "/"
 var people := OS.get_environment("PEOPLE") + "/"
 var rng := RandomNumberGenerator.new()
@@ -26,6 +26,10 @@ const TALLER := {
 
 
 func _initialize() -> void:
+	if "stag" in OS.get_cmdline_user_args():
+		stag()
+		quit()
+		return
 	rng.seed = 7
 	animations()
 	var sword: MeshInstance3D = read(packs + "x_fantasy-props-megakit/Exports/glTF/Sword_Bronze.gltf").find_children("*", "MeshInstance3D")[0]
@@ -34,6 +38,7 @@ func _initialize() -> void:
 	for file in DirAccess.get_files_at(people):
 		if file.ends_with(".glb"):
 			person(file.get_basename())
+	stag()
 	quit()
 
 
@@ -355,9 +360,153 @@ func blend(a: float, b: float, k: float) -> float:
 	return lerpf(b, a, h) - k * h * (1.0 - h)
 
 
+# --- the withered stag: the one of animals.py, larger, with bark for skin, a bare skull and roots on its back
+
+# What it does besides the movements of the living one, over its run or over the way it stands: seconds, and for each
+# moment how many degrees the neck and the head bow, turn and lean.
+const STAG_MOVES := {
+	charge = { over = "run", neck = [[0.0, Vector3(52, 0, 0)]], head = [[0.0, Vector3(14, 0, 0)]] },
+	ready = { over = "stand", long = 0.9, neck = [[0.0, Vector3.ZERO], [0.3, Vector3(62, 0, 0)], [0.9, Vector3(66, 0, 0)]], head = [[0.0, Vector3.ZERO], [0.3, Vector3(16, 0, 0)]],
+		paw = [[0.25, 0.0], [0.4, -48.0], [0.52, 12.0], [0.62, -48.0], [0.74, 12.0], [0.85, 0.0]] },
+	gore = { over = "stand", long = 1.1, neck = [[0.0, Vector3.ZERO], [0.42, Vector3(74, 0, 0)], [0.5, Vector3(70, 0, 0)], [0.64, Vector3(-16, 0, 14)], [1.1, Vector3.ZERO]], head = [[0.0, Vector3.ZERO], [0.42, Vector3(18, 0, 0)], [0.64, Vector3(-24, 0, 0)], [1.1, Vector3.ZERO]] },
+	hit = { over = "stand", long = 0.5, neck = [[0.0, Vector3.ZERO], [0.08, Vector3(-14, 24, 10)], [0.5, Vector3.ZERO]], head = [[0.0, Vector3.ZERO], [0.1, Vector3(-10, 16, 0)], [0.5, Vector3.ZERO]] },
+	daze = { over = "stand", long = 1.6, neck = [[0.0, Vector3(58, -14, 0)], [0.4, Vector3(66, 0, 10)], [0.8, Vector3(58, 14, 0)], [1.2, Vector3(66, 0, -10)], [1.6, Vector3(58, -14, 0)]], head = [[0.0, Vector3(6, -10, 0)], [0.8, Vector3(6, 10, 0)], [1.6, Vector3(6, -10, 0)]] },
+	death = { over = "die", neck = [[0.0, Vector3.ZERO], [0.3, Vector3(20, 0, 0)], [0.67, Vector3(68, 12, 0)]], head = [[0.0, Vector3.ZERO], [0.67, Vector3(-30, 0, 14)]] },
+}
+const STAG_SIZE := 1.5
+
+
+func stag() -> void:
+	rng.seed = 11
+	var model := Node3D.new()
+	model.name = "WitheredStag"
+	var source: Node = load("res://models/animals/stag.glb").instantiate()
+	var skeleton: Skeleton3D = source.find_children("*", "Skeleton3D", true, false)[0]
+	var frame: Transform3D = skeleton.get_parent().transform * skeleton.transform
+	skeleton.get_parent().remove_child(skeleton)
+	own(model, model, skeleton)
+	skeleton.transform = frame.scaled(Vector3.ONE * STAG_SIZE)
+	var skin: Skin
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		skin = mesh.skin
+		if mesh.name in ["Body", "Horns"]:
+			keep("withered_stag", mesh, "stag_hide" if mesh.name == "Body" else "antler")
+		else:
+			mesh.free()
+
+	var skull := Growth.new(skeleton, frame)
+	var face := Vector3(0, 1.245, 0.61)
+	skull.surface(skull_shape, AABB(Vector3(-0.2, -0.2, -0.22), Vector3(0.4, 0.45, 0.72)), 0.0125, face, "Head_2")
+	attach(model, skeleton, skin, "withered_stag", "Skull", skull, "old_bone")
+	var eyes := Growth.new(skeleton, frame)
+	for side in [-1.0, 1.0]:
+		eyes.tube([face + Vector3(side * 0.07, 0.04, 0.07), face + Vector3(side * 0.088, 0.042, 0.095), face + Vector3(side * 0.09, 0.042, 0.097)], [0.024, 0.012, 0.001], "Head_2", 7)
+	attach(model, skeleton, skin, "withered_stag", "Eyes", eyes, "ember")
+
+	var roots := Growth.new(skeleton, frame)
+	# Dead branches out of the back, taller over the shoulders.
+	for i in 24:
+		var z := rng.randf_range(-0.5, 0.26)
+		var x := rng.randf_range(-0.11, 0.11)
+		branch(roots, Vector3(x, 0.98, z), Vector3(x * 4.0, 1, -0.7).normalized(), rng.randf_range(0.14, 0.24) + maxf(z, 0.0) * 0.4, 0.016, "Hip" if z < -0.4 else "Backbone" if z < 0.05 else "Backbone.001", 2)
+	# Roots hanging from the belly and, as a mane, from the neck.
+	for i in 22:
+		var z := rng.randf_range(-0.4, 0.3)
+		var from := Vector3(rng.randf_range(-0.1, 0.1), 0.68, z)
+		var long := rng.randf_range(0.12, 0.3)
+		roots.tube([from, from + Vector3(from.x * 0.3, -long * 0.5, 0.02), from + Vector3(0, -long, -0.03)], [0.012, 0.009, 0.001], "Backbone" if z < 0.05 else "Backbone.001", 5)
+	for i in 34:
+		var up := rng.randf()
+		var a := rng.randf() * TAU
+		var from := Vector3(cos(a) * lerpf(0.1, 0.06, up), lerpf(0.86, 1.16, up), lerpf(0.33, 0.56, up) + sin(a) * 0.07)
+		var out := Vector3(cos(a) * 0.5, -1, sin(a) * 0.5)
+		roots.tube([from, from + out * 0.09, from + Vector3(cos(a) * 0.05, -rng.randf_range(0.16, 0.3), sin(a) * 0.05)], [0.013, 0.009, 0.001], "Backbone.002", 5)
+	for side in ["_L", "_R"]:
+		for limb in [["Frontleg", ".001", 0.055], ["Frontleg%s.001", ".002", 0.034], ["Backleg", ".001", 0.07], ["Backleg%s.001", ".002", 0.036]]:
+			var bone: String = limb[0] % side if "%s" in limb[0] else limb[0] + side
+			for turn in 2:
+				wind(roots, bone, roots.place(limb[0].get_slice("%", 0) + side + limb[1]), limb[2], rng.randf() * TAU)
+	attach(model, skeleton, skin, "withered_stag", "Roots", roots, "root")
+
+	var library := AnimationLibrary.new()
+	var living: AnimationPlayer = source.find_children("*", "AnimationPlayer", true, false)[0]
+	for clip: String in ["stand", "look", "run", "die"]:
+		var moves: Animation = living.get_animation(clip).duplicate(true)
+		for i in range(moves.get_track_count() - 1, -1, -1):
+			moves.track_set_path(i, NodePath("Skeleton3D:" + moves.track_get_path(i).get_concatenated_subnames()))
+			if moves.track_get_type(i) == Animation.TYPE_SCALE_3D:
+				moves.remove_track(i)
+		library.add_animation(clip, moves)
+	for clip: String in STAG_MOVES:
+		var about: Dictionary = STAG_MOVES[clip]
+		var moves: Animation = library.get_animation(about.over).duplicate(true)
+		if about.has("long"):
+			moves = still(moves, about.long)
+		moves.loop_mode = Animation.LOOP_LINEAR if clip in ["charge", "daze"] else Animation.LOOP_NONE
+		bow(moves, skeleton, "Backbone.002", about.neck)
+		bow(moves, skeleton, "Head_2", about.head)
+		if about.has("paw"):
+			bow(moves, skeleton, "Frontleg_R", about.paw.map(func(k: Array) -> Array: return [k[0], Vector3(k[1], 0, 0)]))
+			bow(moves, skeleton, "Frontleg_R.001", about.paw.map(func(k: Array) -> Array: return [k[0], Vector3(maxf(-k[1], 0.0) * 1.5, 0, 0)]))
+		library.add_animation(clip, moves)
+	library.remove_animation("die")
+	ResourceSaver.save(library, "res://models/stag_moves.res", ResourceSaver.FLAG_COMPRESS)
+	source.free()
+
+	model.set_script(load("res://puppet.gd"))
+	var player := AnimationPlayer.new()
+	own(model, model, player)
+	player.name = "AnimationPlayer"
+	player.add_animation_library("", load("res://models/stag_moves.res"))
+	var scene := PackedScene.new()
+	scene.pack(model)
+	ResourceSaver.save(scene, "res://models/withered_stag.tscn")
+	print("withered_stag ", skeleton.get_children().map(func(c): return c.name))
+
+
+# The first moment of a clip, held for some seconds.
+func still(clip: Animation, seconds: float) -> Animation:
+	var held := Animation.new()
+	held.length = seconds
+	for i in clip.get_track_count():
+		var track := held.add_track(clip.track_get_type(i))
+		held.track_set_path(track, clip.track_get_path(i))
+		held.track_insert_key(track, 0.0, clip.track_get_key_value(i, 0))
+	return held
+
+
+# Bows, turns and leans a bone on top of what the clip already does with it. Keys: [second, degrees].
+func bow(clip: Animation, skeleton: Skeleton3D, bone: String, keys: Array) -> void:
+	var id := skeleton.find_bone(bone)
+	var parent := skeleton.get_bone_global_rest(skeleton.get_bone_parent(id)).basis.orthonormalized()
+	var track := clip.find_track(NodePath("Skeleton3D:" + bone), Animation.TYPE_ROTATION_3D)
+	if track < 0:
+		track = clip.add_track(Animation.TYPE_ROTATION_3D)
+		clip.track_set_path(track, NodePath("Skeleton3D:" + bone))
+		clip.rotation_track_insert_key(track, 0.0, skeleton.get_bone_rest(id).basis.get_rotation_quaternion())
+	var frames := ceili(clip.length * 24.0)
+	var turned := []
+	for i in frames + 1:
+		var t := clip.length * i / frames
+		var k := 0
+		while k < keys.size() - 1 and keys[k + 1][0] <= t:
+			k += 1
+		var degrees: Vector3 = keys[k][1]
+		if k < keys.size() - 1:
+			degrees = degrees.lerp(keys[k + 1][1], smoothstep(keys[k][0], keys[k + 1][0], t))
+		var turn := Basis.from_euler(degrees * PI / 180.0)
+		turned.append([t, (parent.inverse() * turn * parent).get_rotation_quaternion() * clip.rotation_track_interpolate(track, t)])
+	for i in range(clip.track_get_key_count(track) - 1, -1, -1):
+		clip.track_remove_key(track, i)
+	for key: Array in turned:
+		clip.rotation_track_insert_key(track, key[0], key[1])
+
+
 # Collects geometry that follows the bones of a skeleton.
 class Growth:
 	var skeleton: Skeleton3D
+	# From the measures of the bones to those of the meshes.
+	var frame: Transform3D
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -365,11 +514,12 @@ class Growth:
 	var weights := PackedFloat32Array()
 	var index := PackedInt32Array()
 
-	func _init(owner: Skeleton3D) -> void:
+	func _init(owner: Skeleton3D, to_mesh := Transform3D.IDENTITY) -> void:
 		skeleton = owner
+		frame = to_mesh
 
 	func place(bone: String) -> Vector3:
-		return skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin
+		return frame * skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin
 
 	func vertex(p: Vector3, n: Vector3, uv: Vector2, bone: int, other: int, share: float) -> void:
 		points.append(p)

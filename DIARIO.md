@@ -20,7 +20,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Siguiente, propuesto y sin empezar:**
 
-- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **la 1, la tierra, está hecha**, ver [El Bosque Profundo, parte 1](#el-bosque-profundo-parte-1-la-tierra). La 2 es otro tipo de enemigo. Las partes 3 (pueblo y guardiana) y 4 (árbol, jefe y poder) necesitan decisiones de quien dirige el juego
+- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **hechas la 1, la tierra, y la 2, el ciervo marchito**, ver [parte 1](#el-bosque-profundo-parte-1-la-tierra) y [parte 2](#el-bosque-profundo-parte-2-el-ciervo-marchito). Las partes 3 (pueblo y guardiana) y 4 (árbol, jefe y poder) necesitan decisiones de quien dirige el juego
 - Música
 - Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
 - Versión web. Probado el 27 de diciembre de 2026 en el PC con el motor gráfico de los navegadores (`--rendering-method gl_compatibility`), todavía no en un navegador:
@@ -180,13 +180,25 @@ Hecho el 31 de diciembre de 2026, a petición de quien dirige el juego: «Falta 
 Hecho el 31 de diciembre de 2026, a falta de que lo pruebe quien dirige el juego.
 
 - **Dónde:** el desfiladero ya no termina en la niebla; sale a un bosque de unos 150 m de ancho y 260 de largo, sin cortes ni pantalla de carga. Se llega tras sanar el árbol y abrir las raíces.
-- **Qué hay:** un camino de unos 300 m; un claro con un campamento encendido y sin nadie, con cofre; un barranco que solo es suave donde lo cruza el camino, y un claro final con ruinas. 77 abetos gigantes (hasta tres veces los del Susurro), 13 criaturas (cuatro sueltas y tres grupos de tres), 11 animales y 8 objetos.
+- **Qué hay:** un camino de unos 300 m; un claro con un campamento encendido y sin nadie, con cofre; un barranco que solo es suave donde lo cruza el camino, y un claro final con ruinas. 77 abetos gigantes (hasta tres veces los del Susurro), 13 criaturas (cuatro sueltas, que desde la parte 2 son ciervos marchitos, y tres grupos de tres), 11 animales y 8 objetos.
 - **Límites:** montañas con bosque por todos lados, sin muros invisibles. `test_world.gd` comprueba que no se sale, y `climb_deep.gd` lo intenta saltando. La primera versión se podía escalar por un sitio: por eso el pie de las paredes mide 14 m.
 - **Cómo se genera:** `deep_land()`, `deep_floor()` y `deep_forest()` en `tools/world.gd`, con sus propios números al azar: en el primer valle no se ha movido nada. El mapa cubre las dos regiones.
 - **Color:** `DEEP` en `grading.gd`, más frío y con menos luz de relleno.
 - **Coste** a 2560x1440 (`deep_cost.gd`, imagen típica / 99 % por debajo de, en ms): camino 10,2 / 13,5; campamento 10,1 / 13,4; ruinas 9,9 / 11,9. El Bosque del Susurro da 13,0 / 15,4 en la misma medida. Al mirar desde las ruinas hacia el sur salió una sola imagen de 65 ms.
 - **De paso:** los ciervos asustados podían subir por la pared de la cascada y quedarse allí clavados, o meterse en un tronco. Corregido en `animal.gd`.
-- **Falta:** es solo la tierra. Las criaturas son las mismas del valle, nadie menciona todavía este bosque y, si se muere aquí, se vuelve donde se descansó, en la aldea.
+- **Falta:** nadie menciona todavía este bosque y, si se muere aquí, se vuelve donde se descansó, en la aldea.
+
+### El Bosque Profundo, parte 2: el ciervo marchito
+
+Hecho el 31 de diciembre de 2026, a falta de que lo pruebe quien dirige el juego. Que sea un ciervo y cómo pelea es propuesta mía: quien dirige el juego pidió solo «el enemigo propio».
+
+- **Cómo pelea** (`withered_stag.gd`, medidas al principio): ve a 17 m, se acerca, avisa 0,85 s y embiste recto a 13 m/s. La embestida quita 2; la cornada, de cerca, 1. Tras la cornada se aleja para volver a embestir. Aguanta 9 y deja 40 de luz.
+- **Cómo se le gana:** si choca con un árbol, una roca o una columna queda aturdido 2,6 s. Un golpe durante el aviso lo frena; ya lanzado, solo un golpe fuerte (el tercero de la serie o el tajo de luz).
+- **Dónde:** cinco, en `deep_floor()` de `tools/world.gd`. Cuatro ocupan el sitio de las criaturas sueltas y el quinto está en las ruinas.
+- **Cuerpo:** `stag()` en `tools/characters.gd` lo saca del mismo ciervo de los animales, vez y media más grande, con piel de corteza, cráneo y raíces. Los movimientos nuevos (`STAG_MOVES`) son los del ciervo vivo con el cuello y la cabeza doblados. Se rehace solo con `characters.gd -- stag`.
+- **Sonidos:** reutiliza los de la bestia y las criaturas en otro tono. Nadie los ha oído todavía.
+- **Coste** a 2560x1440 en las ruinas (`stag_cost.gd`, típica / 99 %, en ms): 9,3 / 12,0 sin él y 9,0 / 11,8 atacando, con una sola imagen de 33 ms.
+- Lo comprueba `test_stag.gd`. Capturas: `stag.gd`.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -271,7 +283,8 @@ Reglas que valen para todo lo que se haga:
 | `eb7bf7e` | Fuera el muro del sur: sendero hasta la cascada y poza en la que se entra |
 | `fd76fa3` | Cuello visible y pecho lleno en el protagonista |
 | `1dee216` | Animales, puertas que se abren y se cierran, cofres e inventario nuevo |
-| siguiente | El Bosque Profundo, parte 1: la tierra |
+| `2675024` | El Bosque Profundo, parte 1: la tierra |
+| siguiente | El Bosque Profundo, parte 2: el ciervo marchito |
 
 ## Cómo se trabaja
 
@@ -293,6 +306,7 @@ Reglas que valen para todo lo que se haga:
 | Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
 | Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
+| El ciervo marchito | `stag()` y `STAG_MOVES` en `tools/characters.gd` (cuerpo), `withered_stag.gd` (conducta) | `characters.gd -- stag` |
 | Animales | `tools/animals.py` (modelos), `animal.gd` (conducta), `animals()` en `tools/world.gd` (sitios) | `animals.py`; `world.gd` si cambian sitios |
 | Sonidos | `tools/sounds.py` | `sounds.py` |
 | Frases, precios, misión | `villager.gd`, `npc.gd`, `game.gd` | Nada |
