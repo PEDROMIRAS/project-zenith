@@ -20,8 +20,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Siguiente, propuesto y sin empezar:**
 
-- El Bosque Profundo (segunda región), al otro lado de la niebla del desfiladero
-- Segundo tipo de enemigo
+- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **la 1, la tierra, está hecha**, ver [El Bosque Profundo, parte 1](#el-bosque-profundo-parte-1-la-tierra). La 2 es otro tipo de enemigo. Las partes 3 (pueblo y guardiana) y 4 (árbol, jefe y poder) necesitan decisiones de quien dirige el juego
 - Música
 - Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
 - Versión web. Probado el 27 de diciembre de 2026 en el PC con el motor gráfico de los navegadores (`--rendering-method gl_compatibility`), todavía no en un navegador:
@@ -144,7 +143,7 @@ Hecho el 31 de diciembre de 2026 ([plan](docs/superpowers/plans/2026-12-31-tajo-
 
 Hecho el 31 de diciembre de 2026. Lo comprueba `test_gorge.gd`.
 
-- **El desfiladero:** sale por detrás del templo, unos 35 m en curva entre paredes de roca, y termina en niebla espesa con el nombre «Bosque Profundo». No se sale de él ni saltando (`climb_gorge.gd`).
+- **El desfiladero:** sale por detrás del templo, unos 35 m en curva entre paredes de roca, y sale por una niebla al Bosque Profundo. No se trepa por sus paredes ni saltando (`climb_gorge.gd`).
 - **Las raíces gruesas** (`thick_roots.gd`) no mueren con la luz del árbol. La espada rebota y un aviso lo dice; el tajo las corta: lo de arriba cae y todo se hunde en segundo y medio. Queda guardado en la partida (`gorge_open`).
 - **Los grupos** (`pack.gd`): con el árbol sano, dos grupos de tres criaturas en el camino del bosque.
 - **Minimapa** 65 m más al norte.
@@ -175,6 +174,19 @@ Hecho el 31 de diciembre de 2026, a petición de quien dirige el juego: «Falta 
 - **Coste** a 2560x1440 con los animales (típica / 99 %, en ms): plaza 8,7 / 11,0; gallinas 11,4 / 12,9; sendero del sur 10,4 / 12,4; ciervos 8,6 / 10,7. No ha subido.
 - El gallo no canta: las grabaciones libres encontradas no son CC0. Las voces de gallinas y cuervo están sin oír por nadie: se prepararon a ciegas.
 - Pruebas: `test_animals.gd`, y añadidos en `test_inn.gd` (cofre) y `test_world.gd` (puertas). Capturas: `fauna.gd`, `zoo.gd`, `doors.gd` y `bag.gd`.
+
+### El Bosque Profundo, parte 1: la tierra
+
+Hecho el 31 de diciembre de 2026, a falta de que lo pruebe quien dirige el juego.
+
+- **Dónde:** el desfiladero ya no termina en la niebla; sale a un bosque de unos 150 m de ancho y 260 de largo, sin cortes ni pantalla de carga. Se llega tras sanar el árbol y abrir las raíces.
+- **Qué hay:** un camino de unos 300 m; un claro con un campamento encendido y sin nadie, con cofre; un barranco que solo es suave donde lo cruza el camino, y un claro final con ruinas. 77 abetos gigantes (hasta tres veces los del Susurro), 13 criaturas (cuatro sueltas y tres grupos de tres), 11 animales y 8 objetos.
+- **Límites:** montañas con bosque por todos lados, sin muros invisibles. `test_world.gd` comprueba que no se sale, y `climb_deep.gd` lo intenta saltando. La primera versión se podía escalar por un sitio: por eso el pie de las paredes mide 14 m.
+- **Cómo se genera:** `deep_land()`, `deep_floor()` y `deep_forest()` en `tools/world.gd`, con sus propios números al azar: en el primer valle no se ha movido nada. El mapa cubre las dos regiones.
+- **Color:** `DEEP` en `grading.gd`, más frío y con menos luz de relleno.
+- **Coste** a 2560x1440 (`deep_cost.gd`, imagen típica / 99 % por debajo de, en ms): camino 10,2 / 13,5; campamento 10,1 / 13,4; ruinas 9,9 / 11,9. El Bosque del Susurro da 13,0 / 15,4 en la misma medida. Al mirar desde las ruinas hacia el sur salió una sola imagen de 65 ms.
+- **De paso:** los ciervos asustados podían subir por la pared de la cascada y quedarse allí clavados, o meterse en un tronco. Corregido en `animal.gd`.
+- **Falta:** es solo la tierra. Las criaturas son las mismas del valle, nadie menciona todavía este bosque y, si se muere aquí, se vuelve donde se descansó, en la aldea.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -258,7 +270,8 @@ Reglas que valen para todo lo que se haga:
 | `3d6271e` | El bosque, la cascada y la montaña detrás de la aldea |
 | `eb7bf7e` | Fuera el muro del sur: sendero hasta la cascada y poza en la que se entra |
 | `fd76fa3` | Cuello visible y pecho lleno en el protagonista |
-| siguiente | Animales, puertas que se abren y se cierran, cofres e inventario nuevo |
+| `1dee216` | Animales, puertas que se abren y se cierran, cofres e inventario nuevo |
+| siguiente | El Bosque Profundo, parte 1: la tierra |
 
 ## Cómo se trabaja
 
@@ -327,6 +340,7 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 
 ## Defectos conocidos
 
+- Un ciervo perseguido hasta un rincón de las rocas titubea y deja acercarse. En campo abierto se queda a más de 11 m.
 - Al llegar al lago hay un tirón de una sola imagen (30 ms). Parece la primera carga de esa zona; la causa no está comprobada.
 - Las casas están vacías de gente: sus dueños pasan el día fuera.
 - Los libros de Aldara son todos del mismo color pálido.

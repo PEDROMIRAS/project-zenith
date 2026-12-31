@@ -5,7 +5,7 @@ const TILE := 105
 # Pixels per metre.
 const SCALE := 4
 # The same as LAND in minimap.gd: x and z of the corner, and size, in metres.
-const LAND := Rect2i(-105, -435, 210, 630)
+const LAND := Rect2i(-105, -645, 210, 840)
 
 func _initialize() -> void:
 	await process_frame
@@ -62,9 +62,9 @@ func _initialize() -> void:
 func _path(map: Image) -> void:
 	for y in map.get_height():
 		var z := LAND.position.y + (y + 0.5) / SCALE
-		if z < -245.0 or z > -35.0 and z < 34.0 or z > 75.0:
+		if z < GLADES[1].y or z > -355.0 and z < -245.0 or z > -35.0 and z < 34.0 or z > 75.0:
 			continue
 		for x in map.get_width():
 			var at := LAND.position.x + (x + 0.5) / SCALE
-			var side := trail(at, z) if z > 0.0 else absf(at - path_x(z))
+			var side := trail(at, z) if z > 0.0 else deep_path(at, z) if z < -300.0 else absf(at - path_x(z))
 			map.set_pixel(x, y, map.get_pixel(x, y).lerp(Color("c9ab7c"), 0.8 * (1.0 - smoothstep(1.0, 1.8, side))))

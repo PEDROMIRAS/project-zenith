@@ -255,7 +255,7 @@ func _is_enclosed(data: Object) -> bool:
 	var queue: Array[Vector2i] = [start]
 	while not queue.is_empty():
 		var cell: Vector2i = queue.pop_back()
-		if absi(cell.x) > 100 or cell.y < -345 or cell.y > 125:
+		if absi(cell.x) > 100 or cell.y < -640 or cell.y > 125:
 			print("escapes at ", cell)
 			return false
 		var height: float = data.get_height(Vector3(cell.x, 0, cell.y))

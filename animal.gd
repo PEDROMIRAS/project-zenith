@@ -30,6 +30,8 @@ var steering := 0.0
 var turn := randf() * TAU
 var moves: AnimationPlayer
 var data: Object
+# The body of the ground: its slopes are told by the heights, and at the foot of a wall it would hide every way.
+var soil: RID
 var player: Node3D
 
 
@@ -58,6 +60,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if data == null:
 		data = get_parent().get_node("Terrain3D").data
+		soil = get_parent().get_node("Terrain3D").collision.get_rid()
 		player = get_tree().get_first_node_in_group("player")
 	var from_eye := global_position.distance_to(get_viewport().get_camera_3d().global_position)
 	# Out of sight it waits, and those that fled come home.
@@ -123,6 +126,10 @@ func _walk(delta: float) -> void:
 	_play(step, speed / about.walk if step == "walk" else 1.0)
 	rotation.y = rotate_toward(rotation.y, turn, 9.0 * delta)
 	velocity = velocity.lerp(Vector3(sin(rotation.y), 0, cos(rotation.y)) * speed, 1.0 - exp(-6.0 * delta))
+	# While it turns, its haste must not carry it up a wall nor into a tree.
+	if _steep(velocity.normalized()) or _solid(velocity.normalized() * 0.5):
+		velocity = Vector3.ZERO
+		steering = 0.0
 	position += velocity * delta
 	_settle(delta)
 
@@ -133,12 +140,24 @@ func _open_way(wished: float) -> float:
 	for off in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3, PI]:
 		var ahead := Vector3(sin(wished + off), 0, cos(wished + off)) * reach
 		var ground: float = data.get_height(position + ahead)
-		if is_nan(ground) or absf(ground - position.y) > reach * 0.4 or _wet(position + ahead, ground) or _strays(position + ahead):
+		if is_nan(ground) or absf(ground - position.y) > reach * 0.4 or _steep(ahead / reach) or _wet(position + ahead, ground) or _strays(position + ahead):
 			continue
-		var ray := PhysicsRayQueryParameters3D.create(position + Vector3.UP * about.tall, Vector3(position.x + ahead.x, ground + about.tall, position.z + ahead.z), 1)
-		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		if not _solid(ahead):
 			return wished + off
 	return NAN
+
+
+# Whether the ground rises or falls too much half a metre that way.
+func _steep(way: Vector3) -> bool:
+	return absf(data.get_height(position + way * 0.5) - position.y) > 0.35
+
+
+# Whether a trunk, a rock or a wall stands between it and there.
+func _solid(ahead: Vector3) -> bool:
+	var there := position + ahead
+	there.y = data.get_height(there)
+	var ray := PhysicsRayQueryParameters3D.create(position + Vector3.UP * about.tall, there + Vector3.UP * about.tall, 1, [soil])
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 # Even in fright it stays in its part of the valley.

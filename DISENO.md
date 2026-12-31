@@ -41,7 +41,7 @@ Orden y poderes *(propuesta)*:
 | Región | Árbol y pueblo | Poder | Qué abre |
 |---|---|---|---|
 | Prado (inicio) | Alba | Destello: golpe de luz | Quema raíces oscuras que cortan el paso |
-| Bosque profundo | Por definir | Impulso: esquiva más larga | Cruza huecos |
+| Bosque profundo (la tierra, hecha) | Por definir | Impulso: esquiva más larga | Cruza huecos |
 | Costa y pantano | Por definir | Raíz: gancho de luz | Alcanza sitios elevados |
 | Desierto con ruinas | Por definir | Escudo de luz | Atraviesa tormentas de arena |
 | Montaña nevada | Por definir | Llama: luz permanente | Resiste el frío y la oscuridad |

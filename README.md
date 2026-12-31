@@ -4,7 +4,7 @@ RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mu
 
 ![Pantalla de título, con la aldea al atardecer](docs/images/titulo.jpg)
 
-**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero por el que se saldrá hacia la segunda región.
+**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero hacia la segunda región, el Bosque Profundo. De ella está hecha la tierra: se puede recorrer entera, pero aún no tiene pueblo, árbol ni jefe.
 
 ## El valle de Alba
 
@@ -38,6 +38,14 @@ Al tocar el árbol sanado vuelve un recuerdo de quién era el protagonista, y co
 Detrás del templo, unas raíces que el acero no corta cierran la salida del valle. El tajo de luz las abre:
 
 ![Raíces negras que cierran el paso entre dos paredes de roca](docs/images/desfiladero.jpg)
+
+## El Bosque Profundo
+
+Al otro lado del desfiladero, sin cortes, empieza un bosque mucho más viejo y oscuro. El camino pasa junto a un campamento encendido y sin nadie, cruza un barranco y termina en unas ruinas:
+
+| | |
+|---|---|
+| ![El camino entra en un bosque con bruma, al pie de una pared de roca](docs/images/bosque_profundo.jpg) | ![Columnas en ruinas en un claro lleno de helechos](docs/images/ruinas.jpg) |
 
 ## Combate y conversaciones
 
@@ -120,7 +128,8 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
   - [x] Tocar el árbol para conseguirlo, y el recuerdo que despierta
   - [x] El desfiladero y los grupos de enemigos
 - [x] Animales, puertas que se abren y se cierran, cofres e inventario nuevo
-- [ ] Segunda región: el Bosque Profundo, al otro lado del desfiladero
+- [x] Bosque Profundo, parte 1: la tierra, con criaturas, animales y cosas que encontrar
+- [ ] Bosque Profundo: pueblo con su guardiana, árbol de luz, jefe y poder
 - [ ] Segundo tipo de enemigo
 - [ ] Música
 - [ ] Versión web

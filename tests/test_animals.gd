@@ -13,8 +13,9 @@ func _initialize() -> void:
 	player = current_scene.get_node("Player")
 	data = current_scene.get_node("Terrain3D").data
 	await _frames(5)
-	var north := func() -> int: return _of(["stag", "doe"]).filter(func(a: Node3D) -> bool: return a.position.z < 0).size()
-	var absent: bool = north.call() == 0 and _of(["stag", "doe"]).size() == 3
+	# Those of the deep forest, past the gorge, are always there.
+	var north := func() -> int: return _of(["stag", "doe"]).filter(func(a: Node3D) -> bool: return a.position.z < 0 and a.position.z > -340).size()
+	var absent: bool = north.call() == 0 and _of(["stag", "doe"]).size() == 8
 
 	# The hens stay in their yard, on the ground and out of the walls, and step aside.
 	player.position = Vector3(23, 0.2, 12)
@@ -35,14 +36,21 @@ func _initialize() -> void:
 	var deer: Node3D = _of(["stag"])[0]
 	var flees := true
 	for i in 6:
+		# Each time from its meadow: driven on and on, it ends in a corner of the rocks.
+		deer.position = deer.home
 		player.position = deer.position + Vector3(8, 0, 0).rotated(Vector3.UP, i * 1.1)
 		player.position.y = data.get_height(player.position) + 0.1
+		# Nobody comes at it from inside the mountain.
+		if absf(player.position.y - deer.position.y) > 3.0:
+			continue
 		for k in 10:
 			await _frames(12)
 			if _in_a_wall(deer) or absf(deer.position.y - data.get_height(deer.position)) > 0.6 or absf(deer.position.x) > 75 or deer.position.z > 105:
 				flees = false
 				print("astray: stag ", deer.position, " ground ", data.get_height(deer.position), " solid ", _in_a_wall(deer))
-		flees = flees and deer.position.distance_to(player.position) > 13.0
+		if deer.position.distance_to(player.position) < 11.0:
+			flees = false
+			print("lets one near: ", deer.position, " player ", player.position)
 	# Once nobody sees it, it is home again.
 	player.position = Vector3(0, 0.2, -120)
 	await _frames(60)

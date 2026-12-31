@@ -4,6 +4,7 @@ extends WorldEnvironment
 # Shadows, middle and lights (grey is untouched), contrast, saturation, exposure and fill light.
 const VALLEY := [Color(0.0, 0.008, 0.03), Color(0.505, 0.495, 0.475), Color(1.0, 0.985, 0.94), 1.12, 1.12, 1.1, 1.0]
 const FOREST := [Color(0.0, 0.014, 0.022), Color(0.475, 0.5, 0.475), Color(1.0, 0.98, 0.88), 1.14, 1.08, 1.18, 1.05]
+const DEEP := [Color(0.0, 0.012, 0.03), Color(0.44, 0.49, 0.485), Color(0.97, 1.0, 0.93), 1.16, 0.95, 1.05, 0.85]
 const WITHERED := [Color(0.004, 0.0, 0.03), Color(0.47, 0.475, 0.53), Color(0.96, 0.97, 1.0), 1.16, 1.0, 1.1, 0.8]
 const HEALED := [Color(0.018, 0.008, 0.0), Color(0.53, 0.5, 0.43), Color(1.0, 0.97, 0.85), 1.1, 1.15, 1.15, 1.15]
 const MEMORY := [Color(0.03, 0.014, 0.0), Color(0.57, 0.5, 0.37), Color(1.0, 0.95, 0.76), 1.05, 0.85, 1.25, 1.35]
@@ -40,7 +41,7 @@ func _process(_delta: float) -> void:
 static func look_at_place(place: Vector3, near: float, gloom: float) -> Array:
 	if place.y < Game.UNDERGROUND:
 		return INDOORS
-	var look := blend(VALLEY, FOREST, forest(place))
+	var look := blend(blend(VALLEY, FOREST, forest(place)), DEEP, smoothstep(-340.0, -375.0, place.z))
 	return blend(look, blend(HEALED, WITHERED, gloom / maxf(near, 0.001)), near)
 
 
