@@ -292,6 +292,8 @@ Reglas que valen para todo lo que se haga:
 
 **Pruebas:** `sh tools/test.sh` (cerca de un minuto). Usan su propia partida (`prueba.json`) y nunca tocan la de verdad.
 
+**Texturas del suelo:** todas deben tener el mismo formato o el terreno falla. Sus `*_normal.webp.import` llevan `compress/normal_map=2` (sin detección): con `0`, el editor cambia el formato por su cuenta al abrir el proyecto.
+
 **Casi todo se genera.** `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` salen de los programas de `tools/`: lo que se cambie a mano en ellos se pierde.
 
 | Para cambiar… | Se edita | Y se ejecuta |
