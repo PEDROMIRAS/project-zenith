@@ -45,7 +45,12 @@ func _initialize() -> void:
 	var still_withered: bool = not tree.restored
 
 	await _kill_beast()
-	var return_hint := objective.text == "Vuelve con Alba"
+	# First the tree gives its power (test_memory.gd); then, back to her.
+	var tree_hint := objective.text == "Toca el árbol de luz"
+	game.has_slash = true
+	for i in 2:
+		await process_frame
+	var return_hint := tree_hint and objective.text == "Vuelve con Alba"
 
 	await _interact()
 	await _finish_dialogue()

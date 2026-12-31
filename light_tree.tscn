@@ -4,11 +4,12 @@
 [ext_resource type="ArrayMesh" path="res://props/meshes/light_tree.res" id="3"]
 [ext_resource type="ArrayMesh" path="res://props/meshes/light_canopy.res" id="4"]
 [ext_resource type="Shader" path="res://withering.gdshader" id="2"]
+[ext_resource type="Shader" path="res://motes.gdshader" id="5"]
 
-[sub_resource type="StandardMaterial3D" id="mote"]
-shading_mode = 0
-albedo_color = Color(1, 0.88, 0.5, 1)
-billboard_mode = 1
+[sub_resource type="ShaderMaterial" id="mote"]
+shader = ExtResource("5")
+shader_parameter/own_light = 0.7
+shader_parameter/caught = 0.0
 
 [sub_resource type="CylinderShape3D" id="shape"]
 radius = 1.8
@@ -58,6 +59,7 @@ direction = Vector3(0, -1, 0)
 gravity = Vector3(0, -0.15, 0)
 initial_velocity_min = 0.2
 initial_velocity_max = 0.6
+color = Color(1, 0.88, 0.5, 1)
 
 
 [node name="Trunk" type="MeshInstance3D" parent="."]

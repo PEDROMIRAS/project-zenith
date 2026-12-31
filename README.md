@@ -4,7 +4,7 @@ RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mu
 
 ![Pantalla de título, con la aldea al atardecer](docs/images/titulo.jpg)
 
-**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. El primer poder, un tajo de luz, está a medio hacer.
+**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz; falta el camino que abre.
 
 ## El valle de Alba
 
@@ -21,6 +21,10 @@ Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia q
 |---|---|
 | ![Templo marchito, morado y con niebla](docs/images/templo_marchito.jpg) | ![El mismo templo sanado, con el árbol dorado](docs/images/templo_sanado.jpg) |
 
+Al tocar el árbol sanado vuelve un recuerdo de quién era el protagonista, y con él su primer poder:
+
+![El protagonista, de guardián, alza la espada encendida ante el árbol](docs/images/recuerdo.jpg)
+
 ## Combate y conversaciones
 
 | | |
@@ -28,7 +32,7 @@ Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia q
 | ![Golpe de espada contra dos criaturas](docs/images/combate.jpg) | ![La bestia del templo, con cráneo de ciervo](docs/images/bestia.jpg) |
 | **Combate.** Tres golpes encadenados, voltereta y salto. | **La bestia del templo.** Tres ataques, y se enfurece con media vida. |
 | ![Arco de luz lanzado con la espada](docs/images/tajo.jpg) | ![Primer plano de Alba hablando](docs/images/alba.jpg) |
-| **El tajo de luz.** Se carga peleando. Todavía no se consigue jugando. | **Conversaciones.** Labios que siguen las palabras y expresión propia. |
+| **El tajo de luz.** Lo da el árbol y se carga peleando. | **Conversaciones.** Labios que siguen las palabras y expresión propia. |
 
 ## Cómo jugar
 
@@ -43,7 +47,7 @@ Probado en Windows con una RTX 3070 Ti: unas 60 imágenes por segundo o más a 2
 | Ratón, Q y R | Girar la cámara |
 | Rueda del ratón | Acercar o alejar la cámara |
 | Clic izquierdo o J | Atacar; mantén o repite para encadenar tres golpes |
-| Clic derecho o K | Mantener y soltar: tajo de luz (aún no se consigue jugando) |
+| Clic derecho o K | Mantener y soltar: tajo de luz, cuando se tiene |
 | Espacio | Saltar |
 | Mayús | Rodar: mientras ruedas no te pueden herir |
 | F | Beber del frasco |
@@ -72,6 +76,8 @@ En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar
 
 En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando o se salta. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
 
+Con la bestia vencida, acércate al árbol y tócalo: te da el tajo de luz, que atraviesa a los enemigos hasta 15 m. Tres golpes acertados cargan uno, y se guardan dos. Descansar los rellena.
+
 `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` se generan con `tools/build.sh` a partir de los paquetes descargados. Lo que cambies a mano en `main.tscn` se pierde al regenerarlo: la distribución del valle está en `tools/world.gd`.
 
 El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pendiente y cómo retomar el trabajo, en [DIARIO.md](DIARIO.md).
@@ -93,7 +99,7 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
 - [x] Salto, zoom con la rueda y partículas
 - [ ] Primer poder del árbol, el [tajo de luz](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md):
   - [x] El tajo y su carga
-  - [ ] Tocar el árbol para conseguirlo, y el recuerdo que despierta
+  - [x] Tocar el árbol para conseguirlo, y el recuerdo que despierta
   - [ ] El desfiladero y los grupos de enemigos
 - [ ] Camino hacia la segunda región
 - [ ] Segundo tipo de enemigo

@@ -17,6 +17,7 @@ const COMBO := [
 const SLASH := { clip = "swing_b", from = 0.05, hit = 0.22, end = 0.45, speed = 1.1, recovery = "swing_b_end", extra = 1, reach = 0.0, lunge = 0.0, beam = true }
 const SLASH_DAMAGE := 2
 const CHARGE_TIME := 0.6
+const GLEAM_TIME := 4.0
 const CHARGE_PACE := 0.3
 # Slashes that can be kept, and blows that must land to earn one.
 const MAX_BEAMS := 2
@@ -78,11 +79,11 @@ var beams := MAX_BEAMS
 var blows := 0
 var aiming := false
 var charge := 0.0
+# Seconds that the blade still shines after the tree has woken it.
+var gleam := 0.0
 
-var sword := MeshInstance3D.new()
+var sword := preload("res://blade.gd").new()
 var sheathed := MeshInstance3D.new()
-var blaze := OmniLight3D.new()
-var heat := ShaderMaterial.new()
 
 @onready var model: Puppet = $Model
 @onready var camera_rig: Node3D = $CameraRig
@@ -92,17 +93,10 @@ func _ready() -> void:
 	health = Game.max_health()
 	flasks = Game.max_flasks()
 	UI.player = self
-	sword.mesh = preload("res://models/meshes/hero_sword.res")
 	sheathed.mesh = sword.mesh
 	model.hold(sword, "hand_r", IN_HAND)
 	model.hold(sheathed, "spine_03", on_back())
 	$Trail.sword = sword
-	heat.shader = preload("res://glow.gdshader")
-	blaze.position.y = 0.6
-	blaze.omni_range = 4.0
-	blaze.light_color = Color(1, 0.82, 0.55)
-	sword.add_child(blaze)
-	_ignite(0.0)
 	if Game.rested:
 		position = Game.BED_PLACE if Game.at_inn else Game.REST_PLACE
 		facing = Vector3.BACK if Game.at_inn else Vector3(-0.6, 0, -1).normalized()
@@ -311,7 +305,7 @@ func _charge(delta: float) -> void:
 func _drop_charge() -> void:
 	charge = 0.0
 	aiming = false
-	_ignite(0.0)
+	sword.ignite(0.0)
 
 
 func _launch() -> void:
@@ -324,12 +318,11 @@ func _launch() -> void:
 	camera_rig.shake(0.2)
 
 
-# The blade shines and lights what is near, from 0 to 1.
-func _ignite(amount: float) -> void:
-	sword.material_overlay = heat if amount > 0.0 else null
-	heat.set_shader_parameter("glow", Color(2.2, 1.7, 1.0, amount))
-	blaze.light_energy = 2.0 * amount
-	blaze.visible = amount > 0.0
+# The tree gives the slash: the sword comes to the hand, shining.
+func wake_blade() -> void:
+	beams = MAX_BEAMS
+	armed = ARMED_TIME
+	gleam = GLEAM_TIME
 
 
 func _touching() -> bool:
@@ -449,7 +442,8 @@ func _animate(delta: float) -> void:
 	sword.visible = armed > 0.0
 	sheathed.visible = not sword.visible
 	# Dim until it is ready, so that one sees when to let go.
-	_ignite(1.0 if charge >= CHARGE_TIME or swing.has("beam") and not struck else 0.3 * charge / CHARGE_TIME)
+	gleam = maxf(0.0, gleam - delta)
+	sword.ignite(1.0 if charge >= CHARGE_TIME or swing.has("beam") and not struck else maxf(0.3 * charge / CHARGE_TIME, minf(gleam, 1.0)))
 	$Trail.cutting = not swing.is_empty() and swing_time < swing.hit + 0.16
 	model.glow(Color(1, 0.3, 0.25, 0.55 * clampf(stagger / STAGGER_TIME, 0.0, 1.0)))
 	if drink > 0.0:

@@ -8,7 +8,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (31 de diciembre de 2026).
+**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (31 de diciembre de 2026) hasta `c10cc88`. Lo posterior está solo en este PC.
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
@@ -16,11 +16,11 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
-**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está aprobado (30 de diciembre de 2026). Va en tres partes: **1, el tajo y su carga, hecha** y pendiente de que la pruebe quien dirige el juego; 2, tocar el árbol y el recuerdo; 3, el desfiladero y los grupos.
+**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está aprobado (30 de diciembre de 2026). Va en tres partes: **1, el tajo y su carga, y 2, tocar el árbol y el recuerdo, hechas** (31 de diciembre de 2026) y pendientes de que las pruebe quien dirige el juego; 3, el desfiladero y los grupos.
 
 **Siguiente, propuesto y sin empezar:**
 
-- Primer poder del árbol y salida hacia el bosque profundo (segunda región)
+- Salida hacia el bosque profundo (segunda región)
 - Segundo tipo de enemigo
 - Música
 - Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
@@ -124,9 +124,21 @@ Hecho el 30 de diciembre de 2026 ([plan](docs/superpowers/plans/2026-12-30-tajo-
 
 - **Cómo va:** se mantiene el botón derecho o la K; la espada se enciende del todo a los 0,6 s y al soltar sale `light_slash.tscn`. Un golpe, rodar, saltar o abrir un menú lo cancelan sin gastarlo.
 - **Carga:** tres golpes acertados dan uno, dos como mucho; las marcas están bajo la vida.
-- **Todavía no se consigue jugando:** `Game.has_slash` solo lo activará el árbol, en la parte 2. Para probarlo: `godot --path . --script ../project-zenith-recursos/scripts/try_slash.gd`, que usa la partida de las pruebas. No va a la vez que `tools/test.sh`.
-- **Coste** en el bosque a 2560x1440: menos de 1 ms. La primera vez que se lanza hay un tirón de una imagen (37 ms); se puede quitar en la parte 2, preparándolo durante el recuerdo.
+- **Para probarlo** sin tener que conseguirlo: `godot --path . --script ../project-zenith-recursos/scripts/try_slash.gd`, que usa la partida de las pruebas. No va a la vez que `tools/test.sh`.
+- **Coste** en el bosque a 2560x1440: menos de 1 ms. La primera vez que se lanzaba había un tirón de una imagen (37 ms): ver la parte 2.
 - Lo comprueba `test_slash.gd`. Captura: `despues/tajo.jpg`.
+
+### El tajo de luz, parte 2: el recuerdo
+
+Hecho el 31 de diciembre de 2026 ([plan](docs/superpowers/plans/2026-12-31-tajo-de-luz-2.md)).
+
+- **Cómo va:** con el árbol sano, el objetivo y el minimapa llevan hasta él y sale «Tocar el árbol». El protagonista apoya la mano, llega un destello dorado y se ve a sí mismo, de guardián y sin capucha, alzar la espada, que se enciende. Dos frases, y vuelve con la hoja brillando y el aviso del botón. Unos 12 segundos, según lo que se tarde en leer.
+- **Dónde está:** `memory.gd` (frases, planos y tiempos, arriba del todo), color `MEMORY` en `grading.gd`, `blade.gd` (la hoja que brilla) y `lift()` en `puppet.gd` (alzar la mano; no hay animación para eso).
+- **Propuesto, sin que lo pidiera quien dirige el juego:** las dos frases, el objetivo «Toca el árbol de luz» y que el guardián vaya sin capucha.
+- **Partidas anteriores** con el árbol ya salvado: basta con volver y tocarlo. Si se cierra el juego a mitad del recuerdo, se repite.
+- **De paso:** las motas del árbol eran cuadrados y ahora son redondas; los avisos llevan borde oscuro para leerse sobre suelo claro.
+- **El tirón del primer tajo:** el recuerdo dibuja uno detrás del destello. Con la caché de sombreadores vacía, la peor imagen baja de 11,0 a 8,6 ms (`first_slash.gd`); los 37 ms de la parte 1 no se han vuelto a ver, ni con recuerdo ni sin él.
+- **Para probarlo** sin vencer a la bestia: `godot --path . --script ../project-zenith-recursos/scripts/try_memory.gd`. Capturas: `memory.gd`, en la misma carpeta. Lo comprueba `test_memory.gd`.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -203,7 +215,8 @@ Reglas que valen para todo lo que se haga:
 | `e778db6` | Partículas en el aire y en las acciones, salto, zoom con la rueda y plantas pegadas a las laderas |
 | `148419f` | Muchas menos partículas |
 | `d7af6c3`, `f08004a` | Diseño del primer poder; el tajo de luz y su carga |
-| El siguiente a `6107d47` | README al día, con capturas en `docs/images` |
+| `acc9bad` | README al día, con capturas en `docs/images` |
+| El siguiente a `c10cc88` | Tocar el árbol, el recuerdo y la entrega del tajo |
 
 ## Cómo se trabaja
 
@@ -240,7 +253,7 @@ Las órdenes exactas están en `tools/build.sh`.
 
 En `project-zenith-recursos/scripts` están los programas sueltos para hacer capturas y medir. Sin esa carpeta el juego funciona igual, pero no se puede regenerar.
 
-**Imágenes del README:** `docs/images`. Se repiten con `readme.gd`, en esa misma carpeta de programas; al principio pone cómo. `docs/.gdignore` evita que Godot las meta en el juego.
+**Imágenes del README:** `docs/images`. Se repiten con `readme.gd` (y `recuerdo.jpg`, con `memory.gd`), en esa misma carpeta de programas; al principio pone cómo. `docs/.gdignore` evita que Godot las meta en el juego.
 
 ## Trampas ya conocidas
 

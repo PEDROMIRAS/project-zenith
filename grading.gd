@@ -6,6 +6,7 @@ const VALLEY := [Color(0.0, 0.008, 0.03), Color(0.505, 0.495, 0.475), Color(1.0,
 const FOREST := [Color(0.0, 0.014, 0.022), Color(0.475, 0.5, 0.475), Color(1.0, 0.98, 0.88), 1.14, 1.08, 1.18, 1.05]
 const WITHERED := [Color(0.004, 0.0, 0.03), Color(0.47, 0.475, 0.53), Color(0.96, 0.97, 1.0), 1.16, 1.0, 1.1, 0.8]
 const HEALED := [Color(0.018, 0.008, 0.0), Color(0.53, 0.5, 0.43), Color(1.0, 0.97, 0.85), 1.1, 1.15, 1.15, 1.15]
+const MEMORY := [Color(0.03, 0.014, 0.0), Color(0.57, 0.5, 0.37), Color(1.0, 0.95, 0.76), 1.05, 0.85, 1.25, 1.35]
 const INDOORS := [Color(0.012, 0.004, 0.0), Color(0.5, 0.47, 0.42), Color(1.0, 0.96, 0.86), 1.15, 1.1, 1.05, 1.0]
 
 var ramp := Gradient.new()
@@ -14,6 +15,8 @@ var ramp := Gradient.new()
 
 
 func _ready() -> void:
+	# Conversations and memories stop the world, not its colours.
+	process_mode = PROCESS_MODE_ALWAYS
 	ramp.offsets = [0.0, 0.5, 1.0]
 	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
 	var curve := GradientTexture1D.new()
@@ -22,7 +25,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var look := look_at_place(get_viewport().get_camera_3d().global_position, tree.near, tree.gloom)
+	var look := blend(look_at_place(get_viewport().get_camera_3d().global_position, tree.near, tree.gloom), MEMORY, tree.memory)
 	# Changing the ramp draws its texture again: only when it can be told.
 	for i in 3:
 		if not ramp.get_color(i).is_equal_approx(look[i]):

@@ -12,12 +12,15 @@ const DEAD_MIST := Color(0.2, 0.12, 0.32)
 const THICK := 0.035
 const THIN := 0.006
 const LIVE_MIST := Color(0.5, 0.6, 0.72)
+const OLD_MIST := Color(1.0, 0.72, 0.36)
 
 var restored := false
 var radius := -EDGE
-# How close the camera is to the tree, and how withered the land looks from there; grading.gd reads both.
+# How close the camera is to the tree, how withered the land looks from there and whether it is seen as it was,
+# in a memory; grading.gd reads the three.
 var near := 0.0
 var gloom := 0.0
+var memory := 0.0
 
 @onready var withering: ShaderMaterial = $Withering.material_override
 @onready var mist: FogMaterial = $"../TempleMist".material
@@ -34,7 +37,7 @@ func _ready() -> void:
 		$Canopy.show()
 		$Motes.emitting = true
 		$Light.light_energy = 3.0
-		$Withering.hide()
+		_offer()
 		get_tree().call_group.call_deferred("dark_roots", "queue_free")
 
 
@@ -46,7 +49,7 @@ func _process(delta: float) -> void:
 	near = 1.0 - smoothstep(BLIGHT - 25.0, BLIGHT + 10.0, Vector2(offset.x, offset.z).length())
 	gloom = near * clampf(1.0 - radius / RADIUS, 0.0, 1.0)
 	mist.density = lerpf(THICK, THIN, clampf(radius / RADIUS, 0.0, 1.0))
-	environment.fog_light_color = LIVE_MIST.lerp(DEAD_MIST, gloom)
+	environment.fog_light_color = LIVE_MIST.lerp(DEAD_MIST, gloom).lerp(OLD_MIST, memory)
 	withering.set_shader_parameter("gloom", gloom)
 	Sound.ambience(gloom, delta)
 	withering.set_shader_parameter("radius", radius)
@@ -73,4 +76,20 @@ func _restore() -> void:
 		var delay := RESTORE_TIME * sqrt(minf(global_position.distance_to(root.global_position) / RADIUS, 1.0))
 		tween.tween_property(root, "scale", Vector3.ONE * 0.01, 0.6).set_delay(delay)
 		tween.tween_callback(root.queue_free).set_delay(delay + 0.6)
-	tween.chain().tween_callback($Withering.hide)
+	tween.chain().tween_callback(_offer)
+
+
+# Healed, it can be touched until it has given what it keeps.
+func _offer() -> void:
+	$Withering.hide()
+	if not Game.has_slash:
+		add_to_group("talkers")
+
+
+func invitation() -> String:
+	return "Tocar el árbol"
+
+
+func interact() -> void:
+	remove_from_group("talkers")
+	add_child(preload("res://memory.gd").new())

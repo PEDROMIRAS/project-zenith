@@ -11,6 +11,8 @@ const LETTERS_PER_SECOND := 15.0
 const TO_MOUTH := Vector3(0.08, -0.09, 0.2)
 const TO_CHEST := Vector3(0.1, -0.36, 0.34)
 const TO_ELBOW := Vector3(0.7, -0.5, 0.35)
+# Where the right hand goes when it lifts something, from the feet.
+const ALOFT := Vector3(-0.33, 1.83, 0.17)
 const IN_FIST := Transform3D(Vector3(-0.876, -0.375, 0.303), Vector3(-0.009, 0.64, 0.768), Vector3(-0.482, 0.67, -0.564), Vector3(0, 0.08, 0.03))
 
 var overlay := ShaderMaterial.new()
@@ -25,6 +27,8 @@ var said := 0.0
 var arm: TwoBoneIK3D
 var wrist: Node3D
 var used: MeshInstance3D
+# The right arm when it lifts something, made the first time.
+var lifting: TwoBoneIK3D
 
 @onready var animation: AnimationPlayer = $AnimationPlayer
 @onready var skeleton: Skeleton3D = $Skeleton3D
@@ -130,22 +134,39 @@ func use(thing: Mesh, delta: float, to_mouth := true) -> void:
 
 
 func _make_arm() -> void:
-	arm = TwoBoneIK3D.new()
-	arm.influence = 0.0
-	skeleton.add_child(arm)
-	arm.setting_count = 1
-	arm.set_root_bone_name(0, "upperarm_l")
-	arm.set_middle_bone_name(0, "lowerarm_l")
-	arm.set_end_bone_name(0, "hand_l")
 	wrist = Node3D.new()
 	used = MeshInstance3D.new()
+	hold(wrist, "Head")
+	arm = _bend("l", wrist, TO_ELBOW)
+	hold(used, "hand_l", IN_FIST)
+
+
+# Raises the right hand over the head, from 0 to 1.
+func lift(amount: float) -> void:
+	if lifting == null:
+		var target := Node3D.new()
+		skeleton.add_child(target)
+		target.position = ALOFT
+		lifting = _bend("r", target, TO_ELBOW * Vector3(-1, 1, 1))
+	lifting.influence = amount
+	lifting.active = amount > 0.0
+
+
+# An arm that takes its hand to a place, with the elbow towards a point measured from the chest.
+func _bend(side: String, target: Node3D, to_elbow: Vector3) -> TwoBoneIK3D:
+	var limb := TwoBoneIK3D.new()
+	limb.influence = 0.0
+	skeleton.add_child(limb)
+	limb.setting_count = 1
+	limb.set_root_bone_name(0, "upperarm_" + side)
+	limb.set_middle_bone_name(0, "lowerarm_" + side)
+	limb.set_end_bone_name(0, "hand_" + side)
 	var elbow := Node3D.new()
 	var chest := skeleton.get_bone_global_rest(skeleton.find_bone("spine_03"))
-	hold(elbow, "spine_03", chest.affine_inverse() * Transform3D(Basis.IDENTITY, chest.origin + TO_ELBOW))
-	hold(wrist, "Head")
-	arm.set_target_node(0, arm.get_path_to(wrist))
-	arm.set_pole_node(0, arm.get_path_to(elbow))
-	hold(used, "hand_l", IN_FIST)
+	hold(elbow, "spine_03", chest.affine_inverse() * Transform3D(Basis.IDENTITY, chest.origin + to_elbow))
+	limb.set_target_node(0, limb.get_path_to(target))
+	limb.set_pole_node(0, limb.get_path_to(elbow))
+	return limb
 
 
 func hold(thing: Node3D, bone: String, where := Transform3D.IDENTITY) -> void:

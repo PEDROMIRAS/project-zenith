@@ -351,6 +351,9 @@ func _process(delta: float) -> void:
 		Game.Quest.COMPLETED:
 			objective.text = ""
 			minimap.goal = null
+	if Game.tree_restored and not Game.has_slash:
+		objective.text = "Toca el árbol de luz"
+		minimap.goal = player.get_node_or_null("../LightTree")
 
 	talker = null if in_dialogue else _nearest_talker()
 	prompt.visible = talker != null
@@ -391,11 +394,13 @@ func hurt() -> void:
 	wound.modulate.a = 1.0
 
 
-func toast(text: String) -> void:
+func toast(text: String, seconds := 2.4) -> void:
 	var label := _label(toasts, text, 22, GOLD)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	var tween := label.create_tween()
-	tween.tween_interval(2.4)
+	tween.tween_interval(seconds)
 	tween.tween_property(label, "modulate:a", 0.0, 0.6)
 	tween.tween_callback(label.queue_free)
 
