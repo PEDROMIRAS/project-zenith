@@ -15,6 +15,10 @@ RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mu
 | ![Bosque con bruma y sol entre los árboles](docs/images/bosque.jpg) | ![Interior de la taberna](docs/images/taberna.jpg) |
 | **El bosque.** Árboles y plantas hechos a partir de escaneos reales. | **La taberna El Rescoldo.** Se come, se duerme y se sueña. |
 
+Detrás de la aldea, el valle se cierra con un bosque, una cascada y la montaña:
+
+![Calle empedrada que mira al bosque, con una cascada que cae de un cortado](docs/images/cascada.jpg)
+
 Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia que lo guarda, recupera el color:
 
 | Antes | Después |

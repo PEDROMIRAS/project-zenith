@@ -19,6 +19,8 @@ func _initialize() -> void:
 	elif "thick_roots" in OS.get_cmdline_user_args():
 		materials()
 		thick_roots()
+	elif "waterfall" in OS.get_cmdline_user_args():
+		waterfall()
 	else:
 		materials()
 		nature()
@@ -512,6 +514,7 @@ func nature() -> void:
 	roots()
 	light_tree()
 	thick_roots()
+	waterfall()
 
 
 # A tree of bake_trees.py up close, a lighter one behind it and its photographs from afar; the slopes use the same three. A version that is
@@ -681,6 +684,36 @@ func thick_roots() -> void:
 		halves(low, high, points, radii, 12 if k < 16 else 7)
 	commit("thick_roots_low", low)
 	commit("thick_roots_high", high)
+
+
+# Three sheets of water, one before another: along the stream, over the edge at y = 21 and down to the pool at y = 0.
+func waterfall() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var last := sqrt(2.0 * 21.0 / 9.8)
+	for sheet: Array in [[0.0, 1.9, 1.9, 0.0], [0.55, 1.2, 2.5, 0.5], [1.0, 2.2, 1.4, -0.7]]:
+		var rows := []
+		for i in 41:
+			var t := lerpf(-3.5, last, i / 40.0)
+			var fallen := maxf(t, 0.0)
+			var row := []
+			for k in 9:
+				var u := k / 8.0
+				var wide: float = lerpf(1.5, sheet[1], minf(fallen, 1.0)) * (1.0 + 0.16 * fallen)
+				# Rounded: the middle goes ahead of the sides.
+				var place := Vector3((u - 0.5) * 2.0 * wide + sheet[3] * fallen * 0.5, 21.15 - 4.9 * fallen * fallen - minf(t, 0.0) * 0.35, -2.4 + sheet[2] * t + 0.7 * fallen * (1.0 - pow(u * 2.0 - 1.0, 2.0)))
+				row.append([place, Vector2(u, t), Vector2(sheet[0], maxf(t, 0.0) / last)])
+			rows.append(row)
+		for i in 40:
+			for k in 8:
+				for v in [rows[i][k], rows[i][k + 1], rows[i + 1][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k]]:
+					tool.set_smooth_group(0)
+					tool.set_uv(v[1])
+					tool.set_uv2(v[2])
+					tool.add_vertex(v[0])
+	tool.index()
+	tool.generate_normals()
+	ResourceSaver.save(tool.commit(), "res://props/meshes/waterfall.res", ResourceSaver.FLAG_COMPRESS)
 
 
 # A tube cut where the slash goes through, each part in its pile and with its ends closed.

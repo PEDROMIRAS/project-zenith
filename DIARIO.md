@@ -42,7 +42,7 @@ Mirado el 29 de diciembre de 2026 en 24 capturas (`project-zenith-recursos/antes
 - [x] **Lago:** no reflejaba los árboles, solo el cielo, y al personaje le salía un borde blanco. Hecho.
 - [x] **Templo:** el filtro morado aplanaba todo, y las montañas del fondo se quedaban amarillas y verdes. Hecho.
 - [x] **Interiores:** la taberna estaba iluminada por igual, sin ambiente. Hecho; las casas solo han ganado velas encendidas.
-- **Bordes del valle:** detrás del muro del sur no hay nada.
+- [x] **Bordes del valle:** detrás del muro del sur no había nada. Hecho, ver [Detrás de la aldea](#detrás-de-la-aldea).
 
 Coste de la iluminación que Godot tiene y el juego no usa, en ms por imagen a 1920x1080 en una RTX 3070 Ti (`cost.gd`; el límite para 60 imágenes por segundo es 16,6):
 
@@ -150,6 +150,17 @@ Hecho el 31 de diciembre de 2026. Lo comprueba `test_gorge.gd`.
 - **Minimapa** 65 m más al norte.
 - **Coste** a 2560x1440 (`packs_cost.gd`, imagen típica / 99 % por debajo de, en ms): bosque con un grupo delante 11,7 / 15,1; desfiladero 6,4 / 9,4; niebla del final 6,9 / 11,6, con una sola imagen de 44 ms al llegar.
 
+### Detrás de la aldea
+
+Hecho el 31 de diciembre de 2026, a petición de quien dirige el juego: «el pueblo no puede quedar con un vacío detrás». Pidió montaña, cascada o bosque, y están las tres. Todo sale de `south()` y `woods()` en `tools/world.gd`.
+
+- **Bosque:** sube desde el muro, más claro delante de la cascada para que se vea desde la plaza y la calle.
+- **Cascada** (`waterfall.tscn`): cae 21 m desde un cortado a una poza con rocas. Está en la esquina suroeste porque es donde le da el sol. Suena con el agua del lago, más grave.
+- **Montaña:** cierra el valle con una cumbre de roca por encima de los árboles.
+- Es paisaje: el muro sigue siendo el límite y no se llega hasta allí.
+- **Coste** a 2560x1440 (`south_cost.gd`, imagen típica / 99 % por debajo de, en ms), mirando al sur: plaza 9,3 / 11,2; calle 10,6 / 12,1; prado 11,5 / 13,0. Hacia el norte, la plaza da 8,9 / 10,9.
+- `test_world.gd` comprueba que desde la plaza siempre hay montaña antes que cielo. Las capturas se repiten con `south.gd`.
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -194,6 +205,7 @@ Reglas que valen para todo lo que se haga:
 - 3D y realista; nada de aspecto infantil ni zonas pequeñas.
 - El protagonista lleva el **traje azul** (definitivo), es fuerte y va erguido.
 - La aldea debe sentirse viva: gente, comercios, casas habitadas.
+- El pueblo no puede quedar con un vacío detrás: siempre montaña, cascada o bosque (31 de diciembre de 2026).
 - Lo que funcione se guarda en un commit. Subirlo a GitHub, solo si se pide.
 - Todo lo que se hace se anota en este diario.
 - Los archivos de `addons/` para otros sistemas que no son Windows no se borran.
@@ -227,7 +239,8 @@ Reglas que valen para todo lo que se haga:
 | `d7af6c3`, `f08004a` | Diseño del primer poder; el tajo de luz y su carga |
 | `acc9bad` | README al día, con capturas en `docs/images` |
 | `fd0056b` | Tocar el árbol, el recuerdo y la entrega del tajo |
-| El siguiente a `fd0056b` | El desfiladero, las raíces gruesas y los grupos de enemigos |
+| `c988679` | El desfiladero, las raíces gruesas y los grupos de enemigos |
+| El siguiente a `c988679` | El bosque, la cascada y la montaña detrás de la aldea |
 
 ## Cómo se trabaja
 
@@ -275,6 +288,7 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - `region_size` de Terrain3D no se pone nunca en la escena: rompe el terreno.
 - MSAA apagado; se usa SMAA.
 - Los interiores de la taberna están 60 m bajo el valle (`Game.UNDERGROUND`).
+- Borrar al jefe en una prueba sana el árbol: se guarda la partida y llegan los grupos del bosque, que matan al jugador una de cada diez veces. `test_world.gd` lo deja quieto.
 - Las pruebas que guardan partida no pueden ir a la vez: comparten archivo. `tools/test.sh` ya las pone en fila.
 - Un error de programa en Godot no cambia el código de salida: hay que buscar `SCRIPT ERROR` en el registro.
 - Se mide la fluidez con el juego cerrado; con otra ventana abierta el dato no vale. Referencia: aldea 4,6 ms, dentro de una casa 3,9 ms y taberna 3,5 ms por imagen.

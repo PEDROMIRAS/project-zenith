@@ -21,6 +21,11 @@ const FIELD := Rect2(14, 13, 12, 12)
 const GORGE := -302.0
 const GATE := -309.0
 const GORGE_END := -338.0
+# The waterfall behind the village: the foot of its cliff, where it looks (into the morning sun), its pool and the height of the water.
+const FALL := Vector2(-30, 83)
+const AHEAD := Vector2(0.811, -0.585)
+const POOL := Vector2(-24.7, 79.2)
+const POOL_LEVEL := 4.0
 var rng := RandomNumberGenerator.new()
 var n1 := FastNoiseLite.new()
 var n2 := FastNoiseLite.new()
@@ -66,8 +71,39 @@ func gorge(x: float, z: float) -> float:
 	return absf(x - gorge_x(z)) + n2.get_noise_2d(x * 1.5 + 40.0, z * 1.5) * 1.6 if z < GORGE + 6.0 and z > GORGE_END - 6.0 else INF
 func height(x: float, z: float) -> float:
 	var open := (1.0 - smoothstep(2.8, 6.6, gorge(x, z))) * smoothstep(GORGE_END - 5.0, GORGE_END, z)
+	if z > 41.0:
+		return lerpf(uncut(x, z), south(x, z), smoothstep(41.0, 49.0, z))
 	return lerpf(uncut(x, z), lerpf(11.0, 9.4, smoothstep(GORGE - 4.0, -332.0, z)) + n2.get_noise_2d(x * 2.0, z * 2.0) * 0.25, open)
-# The valley without its way out.
+# Metres past the foot of the mountain that closes the valley behind the village. To the west it comes closer, in a corner with the waterfall.
+func beyond(x: float, z: float) -> float:
+	var t := clampf((-16.0 - x) / 28.0, 0.0, 1.0)
+	var away := smoothstep(6.0, 16.0, Vector2(x, z).distance_to(FALL))
+	return (z - 96.0 + 26.0 * t * t * (3.0 - 2.0 * t)) / sqrt(1.0 + pow(5.57 * t * (1.0 - t), 2.0)) + (n1.get_noise_2d(x * 2.0, 400.0) * 12.0 + n2.get_noise_2d(x * 1.5, z * 1.5) * 2.0) * away
+# Behind the wall of the village: a forest that climbs, a cliff with a waterfall, and the mountain.
+func south(x: float, z: float) -> float:
+	var here := Vector2(x, z)
+	var side := absf(x) - half_width(x, z)
+	var past := beyond(x, z)
+	var calm := smoothstep(9.0, 20.0, here.distance_to(POOL)) * smoothstep(4.0, 12.0, here.distance_to(FALL))
+	var fine := n2.get_noise_2d(x * 1.2, z * 1.2) * 5.0
+	var crest := absf(ridge.get_noise_2d(x, z))
+	var ground := 4.4 * smoothstep(47.0, 72.0, z) + (n1.get_noise_2d(x, z) * 4.0 + n2.get_noise_2d(x, z) * 0.8) * smoothstep(44.0, 58.0, z) * calm
+	var flank := ground + 9.0 * smoothstep(0.0, 5.0, side + n2.get_noise_2d(x * 1.5, z * 1.5)) + smoothstep(5.0, 90.0, side) * (34.0 + 40.0 * crest) + smoothstep(4.0, 14.0, side) * fine
+	# A bare cliff to the west; to the east it is lower, and the forest goes up.
+	var back := ground + lerpf(23.0, 8.0, smoothstep(-10.0, 24.0, x)) * smoothstep(-1.0, 3.0, past) + smoothstep(3.0, 115.0, past) * (52.0 + 50.0 * crest) + smoothstep(4.0, 14.0, past) * fine * calm
+	# Its summit, of bare rock above the trees.
+	var summit := smoothstep(70.0, 150.0, past) * exp(-pow((x + 12.0) / 62.0, 2.0))
+	back += summit * (62.0 + 45.0 * absf(ridge.get_noise_2d(x * 2.6 + 90.0, z * 2.6)) + fine * 2.0)
+	var h := maxf(flank, back)
+	# The bed of the stream above the cliff.
+	var across := absf((here - FALL).dot(AHEAD.orthogonal()))
+	h = lerpf(h, minf(h, POOL_LEVEL + 20.7 + maxf(past - 3.0, 0.0) * 0.3), (1.0 - smoothstep(1.8, 4.5, across)) * smoothstep(-2.0, 0.0, past) * (1.0 - smoothstep(25.0, 45.0, past)))
+	# The pool, with a rim that holds the water.
+	var pool := here.distance_to(POOL) + n2.get_noise_2d(x * 2.0, z * 2.0) * 1.5
+	var foot := 1.0 - smoothstep(-1.5, 0.0, past)
+	h = lerpf(h, POOL_LEVEL + 0.5, (1.0 - smoothstep(9.0, 14.0, pool)) * foot)
+	return lerpf(h, POOL_LEVEL - 1.7, (1.0 - smoothstep(4.5, 8.5, pool)) * foot)
+# The valley as it was before the gorge and the mountain of the south: what is sown at random depends on it.
 func uncut(x: float, z: float) -> float:
 	var wild := smoothstep(34.0, 60.0, Vector2(x, z).length()) * (1.0 - smoothstep(-225.0, -245.0, z))
 	var lake := smoothstep(27.0, 13.0, Vector2(x, z).distance_to(LAKE) + n2.get_noise_2d(x, z) * 5.0)
@@ -138,7 +174,7 @@ func _initialize() -> void:
 				for x in 256:
 					hm.set_pixel(x, y, Color(height(rx * 256 + x, rz * 256 + y), 0, 0))
 			reg.height_map = hm
-	for z in range(-370, 100):
+	for z in range(-370, 250):
 		for x in range(-150, 150):
 			var p := Vector3(x, 0, z)
 			var slope := Vector2(data.get_height(p + Vector3.RIGHT) - data.get_height(p + Vector3.LEFT), data.get_height(p + Vector3.BACK) - data.get_height(p + Vector3.FORWARD)).length() / 2.0
@@ -157,7 +193,7 @@ func _initialize() -> void:
 			var temple := 0.85 * smoothstep(12.0, 6.0, absf(x) + j * 5.0) * smoothstep(-240.0, -247.0, z) * smoothstep(-297.0, -291.0, z)
 			var rock := smoothstep(0.65, 1.1, slope + j * 0.3)
 			# Under the trees the meadow gives way to fallen leaves.
-			var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z))
+			var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z)) + smoothstep(44.0, 52.0, z) * 0.8
 			var over := [[2, rock], [4, maxf(plaza, temple)], [1, path]].filter(func(o): return o[1] > 0.12)
 			data.set_control_auto(p, false)
 			data.set_control_base_id(p, 3 if forest + j * 0.5 > 0.5 or cleft < 7.0 and z < GORGE - 3.0 + j * 4.0 else 0)
@@ -227,6 +263,7 @@ func free_at(x: float, z: float, r: float) -> bool:
 func layout() -> void:
 	put("Player", "player", 0, 14)
 	put("NPC", "npc", -5, -6, 35, 1, 0, 6)
+	place("Waterfall", "waterfall", Vector3(FALL.x, POOL_LEVEL, FALL.y), rad_to_deg(atan2(AHEAD.x, AHEAD.y)))
 	put("LightTree", "light_tree", 0, -289, 0, 1.0, 0, 9)
 	put("Oak", "oak2", -11, -18, 40, 1.35, 0.1, 6)
 	put("Boss", "boss", 0, -272)
@@ -281,8 +318,41 @@ func layout() -> void:
 			elif roll > 0.955 and z < -60.0 and free_at(x, z, 2.0):
 				put("Stump", ["stump", "log"][rng.randi() % 2], x, z, rng.randf() * 360, 1.0, 0.05, 2.0)
 	way_out()
+	woods()
 	# Three creatures each, in the way of whoever comes back with the light of the tree.
 	for z in [-145, -186]: put("Pack", "pack", path_x(z), z, 0, 1, 0, 0)
+
+# Behind the wall of the village nobody goes, but it is seen. With dice of its own, not to move the rest.
+func woods() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 91
+	for gz in range(45, 100, 5):
+		for gx in range(-60, 61, 5):
+			var x := gx + dice.randf_range(-2.0, 2.0)
+			var z := gz + dice.randf_range(-2.0, 2.0)
+			var roll := dice.randf()
+			var pine := dice.randf() < 0.65
+			var kind := 1 + dice.randi() % 3
+			var turn := dice.randf() * 360.0
+			var s := dice.randf_range(0.8, 1.25)
+			if absf(x) - half_width(x, z) > -1.0 or beyond(x, z) > -2.5 or not in_view(x, z):
+				continue
+			if roll < 0.62:
+				put("Pine" if pine else "Oak", ("pine%d" if pine else "oak%d") % kind, x, z, turn, s, 0.1, 1.5)
+			elif roll < 0.85:
+				put("Young", "young%d" % kind, x, z, turn, s * 0.7, 0.05, 1.0)
+	# Boulders that fell around the pool.
+	for k in 16:
+		var angle := TAU * k / 16.0 + dice.randf_range(-0.15, 0.15)
+		var at := POOL + Vector2.from_angle(angle) * dice.randf_range(7.0, 9.5)
+		if beyond(at.x, at.y) < 0.5:
+			put("Boulder", "rock%d" % (1 + dice.randi() % 6), at.x, at.y, dice.randf() * 360.0, dice.randf_range(0.7, 1.6), 0.3, 1.0)
+
+# Whether something tall may grow there without hiding the waterfall from the plaza and the street.
+func in_view(x: float, z: float) -> bool:
+	var here := Vector2(x, z)
+	return here.distance_to(POOL) > 12.0 and [Vector2(0, 0), Vector2(0, 30)].all(func(eye: Vector2) -> bool:
+		return here.distance_to(Geometry2D.get_closest_point_to_segment(here, eye, FALL)) > 6.0)
 
 # The gorge behind the tree, closed by the thick roots. With dice of its own, not to move the rest.
 func way_out() -> void:
@@ -401,7 +471,7 @@ func scatter(t: Node3D) -> void:
 		var kind: int = 3 + [0, 0, 1, 1, 2][rng.randi() % 5]
 		var size := rng.randf_range(0.8, 1.4)
 		var turn := rng.randf() * TAU
-		if gorge(x, z) < 8.5:
+		if gorge(x, z) < 8.5 or z > 41.0:
 			continue
 		lists[kind].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(x, data.get_height(p) - slope * 0.45 * size, z)))
 	# Stones washed up along the shore, and loose ones on the paths and among the ruins. With dice of their own, not to move the rest.
@@ -431,15 +501,37 @@ func scatter(t: Node3D) -> void:
 		if away < (0.4 if id == 11 else 1.5) or away > 4.0 or absf(z - GATE) < 1.5 or dice.randf() > away / 3.4 or slope(x, z).length() > 0.7:
 			continue
 		lists[id].append(rooted(x, z, spin, s * (0.5 if id == 0 else 1.0)))
+	# The forest and the mountain behind the village.
+	dice.seed = 73
+	for k in 9000:
+		var x := dice.randf_range(-170, 170)
+		var z := dice.randf_range(42, 235)
+		var past := maxf(absf(x) - half_width(x, z), beyond(x, z))
+		var kind: int = 3 + [0, 0, 1, 1, 2][k % 5]
+		var size := dice.randf_range(0.8, 1.4)
+		var turn := dice.randf() * TAU
+		var steep := slope(x, z)
+		if past < 5.0 or dice.randf() < past / 150.0 or absf(steep.x) + absf(steep.y) > 1.15 or Vector2(x, z).distance_to(FALL) < 9.0 or data.get_height(Vector3(x, 0, z)) > dice.randf_range(66.0, 84.0):
+			continue
+		lists[kind].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(x, data.get_height(Vector3(x, 0, z)) - (absf(steep.x) + absf(steep.y)) * 0.45 * size, z)))
+	for k in 16000:
+		var x := dice.randf_range(-60, 60)
+		var z := dice.randf_range(41.5, 98)
+		var id: int = [0, 0, 0, 0, 2, 2, 6, 9, 10][k % 9]
+		var s := dice.randf_range(0.7, 1.4)
+		var turn := dice.randf() * TAU
+		if maxf(absf(x) - half_width(x, z), beyond(x, z)) > 0.0 or slope(x, z).length() > 0.9 or Vector2(x, z).distance_to(POOL) < 9.0 or id >= 9 and (k % 27 > 9 or not in_view(x, z)):
+			continue
+		lists[id].append(rooted(x, z, turn, s * (0.6 if id == 0 else 1.0)))
 	for id in lists.size():
 		var typed: Array[Transform3D] = []
 		typed.assign(lists[id])
 		t.instancer.add_transforms(id, typed)
 		counts["inst%d" % id] = typed.size()
 
-# The height without the gorge: what grows on the slopes was sown before it was dug.
+# The height without the gorge nor the mountain of the south: what grows on the slopes was sown before them.
 func before(p: Vector3) -> float:
-	if gorge(p.x, p.z) > 12.0:
+	if gorge(p.x, p.z) > 12.0 and p.z < 40.0:
 		return data.get_height(p)
 	var x := floorf(p.x)
 	var z := floorf(p.z)

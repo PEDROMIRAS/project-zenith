@@ -4,6 +4,8 @@ extends SceneTree
 const ROUTE: Array[Vector2] = [
 	Vector2(0, -35), Vector2(14, -51), Vector2(20, -68), Vector2(14, -85), Vector2(0, -101), Vector2(-14, -118),
 	Vector2(-20, -135), Vector2(-14, -152), Vector2(0, -168), Vector2(14, -185), Vector2(20, -201), Vector2(14, -218),
+	# A root reaches the path there.
+	Vector2(10, -224), Vector2(10, -228), Vector2(4.6, -231),
 	Vector2(0, -235), Vector2(0, -268),
 ]
 const DIRECTIONS := {
@@ -24,13 +26,18 @@ func _initialize() -> void:
 	player = main.get_node("Player")
 	# Groups are only filled once the scene has entered the tree.
 	await physics_frame
+	# The beast stays, asleep: without it the tree would heal and call the groups of the forest.
 	for enemy in get_nodes_in_group("enemies"):
-		enemy.free()
+		if enemy.name == "Boss":
+			enemy.process_mode = Node.PROCESS_MODE_DISABLED
+		else:
+			enemy.free()
 
 	var reached := true
 	for point in ROUTE:
 		reached = reached and await _walk_to(point)
 	var enclosed := _is_enclosed(main.get_node("Terrain3D").data)
+	var backed := _is_backed(main.get_node("Terrain3D").data)
 
 	# From the plaza to the hearth of every house: on a way without grass, through the door and up to the loft.
 	for walker in get_nodes_in_group("talkers"):
@@ -81,8 +88,8 @@ func _initialize() -> void:
 
 	var rooted := _rooted(main.get_node("Terrain3D").data)
 
-	print({ rooted = rooted, reached = reached, enclosed = enclosed, walled = walled, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
-	quit(0 if rooted and reached and enclosed and walled and welcoming and whole and branched and gradual else 1)
+	print({ rooted = rooted, reached = reached, enclosed = enclosed, backed = backed, walled = walled, welcoming = welcoming, whole = whole, branched = branched, gradual = gradual })
+	quit(0 if rooted and reached and enclosed and backed and walled and welcoming and whole and branched and gradual else 1)
 
 
 # The foot of every plant follows the ground, also on the slopes: away from its middle it does not hang either.
@@ -219,6 +226,19 @@ func _way(data: Object, door: Vector3) -> Array:
 
 
 # Flood fill over every slope the player can climb (45 degrees), and over every place to stand that a jump reaches.
+# Behind the village there is always a mountain before the sky: seen from the plaza, at least 12 degrees high.
+func _is_backed(data: Object) -> bool:
+	for degrees in range(-40, 41, 2):
+		var way := Vector2.DOWN.rotated(deg_to_rad(degrees))
+		var highest := 0.0
+		for far in range(45, 250, 3):
+			highest = maxf(highest, atan2(data.get_height(Vector3(way.x * far, 0, way.y * far)) - 2.0, far))
+		if highest < deg_to_rad(12):
+			print("nothing behind the village at ", degrees, " degrees")
+			return false
+	return true
+
+
 func _is_enclosed(data: Object) -> bool:
 	var start := Vector2i(0, 14)
 	var seen := { start: true }
