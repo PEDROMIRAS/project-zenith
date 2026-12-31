@@ -42,8 +42,8 @@ const DREAMS := [
 	["Un árbol arde hacia dentro. Alguien lo sostiene para que no caiga, y se duerme sosteniéndolo.", "Se parece a ti. Se parece demasiado."],
 ]
 const NO_DREAM := ["Duermes sin soñar. No sabías cuánto lo necesitabas."]
-# From the village to the temple, by how far north they begin.
-const AREAS := [[-34.0, "Aldea de Alba"], [-225.0, "Bosque del Susurro"], [-INF, "Templo Marchito"]]
+# From the village to the way out behind the temple, by how far north they end.
+const AREAS := [[-34.0, "Aldea de Alba"], [-225.0, "Bosque del Susurro"], [-318.0, "Templo Marchito"], [-INF, "Bosque Profundo"]]
 
 var save_path := "user://partida.json"
 var settings_path := "user://ajustes.cfg"
@@ -53,6 +53,8 @@ var quest := Quest.NOT_STARTED
 var tree_restored := false
 # The first power: the slash of light.
 var has_slash := false
+# Whether the roots that close the way out of the valley have been cut.
+var gorge_open := false
 var lost_light := 0
 var lost_place := Vector3.ZERO
 # Whether the player appears by the brazier instead of at the entrance of the village.
@@ -192,6 +194,7 @@ func new_game() -> void:
 	quest = Quest.NOT_STARTED
 	tree_restored = false
 	has_slash = false
+	gorge_open = false
 	lost_light = 0
 	rested = false
 	at_inn = false
@@ -207,7 +210,7 @@ func has_save() -> bool:
 
 func save() -> void:
 	var data := {
-		light = light, levels = levels, quest = quest, tree_restored = tree_restored, has_slash = has_slash,
+		light = light, levels = levels, quest = quest, tree_restored = tree_restored, has_slash = has_slash, gorge_open = gorge_open,
 		lost_light = lost_light, lost_place = [lost_place.x, lost_place.y, lost_place.z],
 		at_inn = at_inn, comfort = comfort, dreams = dreams, items = items, taken = taken,
 	}
@@ -236,6 +239,7 @@ func load_save() -> bool:
 	quest = clampi(int(data.get("quest", 0)), 0, Quest.COMPLETED) as Quest
 	tree_restored = bool(data.get("tree_restored", false))
 	has_slash = bool(data.get("has_slash", false))
+	gorge_open = bool(data.get("gorge_open", false))
 	lost_light = maxi(0, int(data.get("lost_light", 0)))
 	var place: Array = data.get("lost_place", [])
 	if place.size() == 3:

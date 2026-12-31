@@ -10,7 +10,7 @@ const OFFER := [
 ]
 const REMINDER := ["Sigue el sendero hacia el norte. Cuando un cuerpo arda en oro, va a golpear: rueda."]
 const THANKS := ["Lo he sentido en las manos. El árbol ha despertado.", "Tú ya habías hecho esto antes, viajero. Aunque no lo recuerdes, él sí te recuerda."]
-const AFTER := ["El valle respira. Pero hay otros árboles, y otras guardianas que ya no contestan."]
+const AFTER := ["El valle respira. Pero hay otros árboles, y otras guardianas que ya no contestan.", "Detrás del templo, la roca se abre hacia el bosque profundo. Las raíces que cierran ese paso no son de aquí, y el acero no les hace nada."]
 
 @onready var player: CharacterBody3D = get_tree().get_first_node_in_group("player")
 @onready var model: Puppet = $Model

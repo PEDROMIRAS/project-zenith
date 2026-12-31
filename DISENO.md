@@ -99,7 +99,7 @@ El objetivo es superar las 10 horas. Es mucho contenido para un mundo abierto, a
 4. ~~Jefe del templo.~~ Hecho. Las criaturas ya están animadas; falta un segundo tipo de enemigo.
 5. ~~Alba como guardiana: descanso, guardado y reaparición.~~ Hecho.
 6. ~~Aldea viva: vecinos, rutinas y tiendas.~~ Hecho.
-7. ~~Primer poder y primer recuerdo.~~ Hecho. Falta la salida hacia el bosque.
+7. ~~Primer poder y primer recuerdo.~~ Hecho, con la salida hacia el Bosque Profundo.
 
 ## Por decidir
 

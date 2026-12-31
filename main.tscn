@@ -73,6 +73,8 @@
 [ext_resource type="PackedScene" path="res://props/rock2.tscn" id="rock2"]
 [ext_resource type="PackedScene" path="res://props/rock6.tscn" id="rock6"]
 [ext_resource type="PackedScene" path="res://props/rock5.tscn" id="rock5"]
+[ext_resource type="PackedScene" path="res://thick_roots.tscn" id="thick_roots"]
+[ext_resource type="PackedScene" path="res://pack.tscn" id="pack"]
 [ext_resource type="Terrain3DAssets" path="res://terrain/assets.tres" id="assets"]
 [ext_resource type="Texture2D" path="res://assets/sky.hdr" id="sky"]
 [ext_resource type="Shader" path="res://water.gdshader" id="water"]
@@ -136,6 +138,13 @@ density = 0.02
 albedo = Color(0.95, 0.97, 1, 1)
 height_falloff = 0.6
 edge_fade = 0.5
+
+[sub_resource type="FogMaterial" id="gorge_mist"]
+density = 0.45
+albedo = Color(0.86, 0.92, 0.95, 1)
+emission = Color(0.2, 0.23, 0.24, 1)
+height_falloff = 0.08
+edge_fade = 1.0
 
 [sub_resource type="FogMaterial" id="temple_mist"]
 density = 0.035
@@ -213,6 +222,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, -270)
 size = Vector3(70, 5, 70)
 shape = 0
 material = SubResource("temple_mist")
+
+[node name="GorgeMist" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 14, -337)
+size = Vector3(30, 18, 22)
+material = SubResource("gorge_mist")
 
 [node name="Terrain3D" type="Terrain3D" parent="."]
 data_directory = "res://terrain"
@@ -903,7 +917,7 @@ transform = Transform3D(-0.4, 0.0, -1.45, 0.0, 1.504, 0.0, 1.45, 0.0, -0.4, -14.
 transform = Transform3D(-0.516, 0.0, -0.713, 0.0, 0.88, 0.0, 0.713, 0.0, -0.516, 17.0, 5.565, -231.0)
 
 [node name="Root19" parent="." instance=ExtResource("root1")]
-transform = Transform3D(-0.142, 0.0, -1.556, 0.0, 1.562, 0.0, 1.556, 0.0, -0.142, 2.0, 11.0, -298.0)
+transform = Transform3D(-0.142, 0.0, -1.556, 0.0, 1.562, 0.0, 1.556, 0.0, -0.142, 2.0, 10.941, -298.0)
 
 [node name="Root20" parent="." instance=ExtResource("root2")]
 transform = Transform3D(1.121, 0.0, -0.478, 0.0, 1.219, 0.0, 0.478, 0.0, 1.121, -12.0, 11.0, -296.0)
@@ -2149,3 +2163,81 @@ transform = Transform3D(-0.203, 0.028, -1.028, -0.051, 1.046, 0.039, 1.027, 0.05
 
 [node name="Rock30" parent="." instance=ExtResource("rock5")]
 transform = Transform3D(0.541, -0.132, 0.406, 0.095, 0.677, 0.093, -0.416, -0.017, 0.549, 43.667, -1.109, 33.019)
+
+[node name="ThickRoots1" parent="." instance=ExtResource("thick_roots")]
+transform = Transform3D(0.944, 0.0, -0.33, 0.0, 1.0, 0.0, 0.33, 0.0, 0.944, 7.011, 10.792, -309.0)
+
+[node name="Crag1" parent="." instance=ExtResource("rock1")]
+transform = Transform3D(-0.838, 0.0, -0.059, 0.0, 0.84, 0.0, 0.059, 0.0, -0.838, -1.03, 10.609, -303.0)
+
+[node name="Crag2" parent="." instance=ExtResource("rock3")]
+transform = Transform3D(0.207, 0.0, -0.548, 0.0, 0.585, 0.0, 0.548, 0.0, 0.207, 11.096, 10.654, -304.35)
+
+[node name="Crag3" parent="." instance=ExtResource("rock5")]
+transform = Transform3D(-0.589, 0.0, 0.608, 0.0, 0.847, 0.0, -0.608, 0.0, -0.589, 1.9, 10.598, -305.7)
+
+[node name="Crag4" parent="." instance=ExtResource("rock3")]
+transform = Transform3D(-0.863, 0.0, 0.249, 0.0, 0.898, 0.0, -0.249, 0.0, -0.863, 5.468, 10.337, -311.1)
+
+[node name="Crag5" parent="." instance=ExtResource("rock6")]
+transform = Transform3D(0.332, 0.0, 0.282, 0.0, 0.435, 0.0, -0.282, 0.0, 0.332, 12.099, 10.436, -312.45)
+
+[node name="Crag6" parent="." instance=ExtResource("rock1")]
+transform = Transform3D(0.604, 0.0, 0.043, 0.0, 0.606, 0.0, -0.043, 0.0, 0.604, 4.95, 10.315, -313.8)
+
+[node name="Crag7" parent="." instance=ExtResource("rock1")]
+transform = Transform3D(-0.628, 0.0, 0.127, 0.0, 0.641, 0.0, -0.127, 0.0, -0.628, 12.016, 10.196, -315.15)
+
+[node name="Crag8" parent="." instance=ExtResource("rock4")]
+transform = Transform3D(0.679, 0.0, -0.316, 0.0, 0.749, 0.0, 0.316, 0.0, 0.679, 4.994, 10.107, -316.5)
+
+[node name="Crag9" parent="." instance=ExtResource("rock4")]
+transform = Transform3D(0.675, 0.0, -0.536, 0.0, 0.862, 0.0, 0.536, 0.0, 0.675, 12.082, 10.02, -317.85)
+
+[node name="Crag10" parent="." instance=ExtResource("rock3")]
+transform = Transform3D(0.655, 0.0, 0.235, 0.0, 0.696, 0.0, -0.235, 0.0, 0.655, 4.981, 9.864, -319.2)
+
+[node name="Crag11" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(0.66, 0.0, -0.259, 0.0, 0.709, 0.0, 0.259, 0.0, 0.66, 12.093, 9.673, -320.55)
+
+[node name="Crag12" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(-0.319, 0.0, -0.505, 0.0, 0.597, 0.0, 0.505, 0.0, -0.319, 4.92, 9.58, -321.9)
+
+[node name="Crag13" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(0.667, 0.0, 0.176, 0.0, 0.69, 0.0, -0.176, 0.0, 0.667, 11.07, 9.45, -323.25)
+
+[node name="Crag14" parent="." instance=ExtResource("rock6")]
+transform = Transform3D(0.109, 0.0, 0.847, 0.0, 0.854, 0.0, -0.847, 0.0, 0.109, 3.948, 9.358, -324.6)
+
+[node name="Crag15" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(0.595, 0.0, 0.26, 0.0, 0.65, 0.0, -0.26, 0.0, 0.595, 10.064, 9.333, -325.95)
+
+[node name="Crag16" parent="." instance=ExtResource("rock5")]
+transform = Transform3D(0.572, 0.0, 0.088, 0.0, 0.579, 0.0, -0.088, 0.0, 0.572, 3.926, 9.216, -327.3)
+
+[node name="Crag17" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(-0.256, 0.0, 0.249, 0.0, 0.357, 0.0, -0.249, 0.0, -0.256, 9.046, 9.271, -328.65)
+
+[node name="Crag18" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(0.392, 0.0, 0.183, 0.0, 0.433, 0.0, -0.183, 0.0, 0.392, 2.736, 9.146, -330.0)
+
+[node name="Crag19" parent="." instance=ExtResource("rock6")]
+transform = Transform3D(0.802, 0.0, 0.031, 0.0, 0.803, 0.0, -0.031, 0.0, 0.802, 7.006, 9.038, -331.35)
+
+[node name="Crag20" parent="." instance=ExtResource("rock1")]
+transform = Transform3D(-0.836, 0.0, -0.014, 0.0, 0.836, 0.0, 0.014, 0.0, -0.836, 0.97, 9.072, -332.7)
+
+[node name="Crag21" parent="." instance=ExtResource("rock2")]
+transform = Transform3D(0.74, 0.0, 0.085, 0.0, 0.744, 0.0, -0.085, 0.0, 0.74, 7.041, 9.05, -334.05)
+
+[node name="Crag22" parent="." instance=ExtResource("rock3")]
+transform = Transform3D(-0.702, 0.0, 0.425, 0.0, 0.821, 0.0, -0.425, 0.0, -0.702, -1.069, 9.063, -335.4)
+
+[node name="Crag23" parent="." instance=ExtResource("rock5")]
+transform = Transform3D(0.334, 0.0, 0.281, 0.0, 0.437, 0.0, -0.281, 0.0, 0.334, 6.053, 9.231, -336.75)
+
+[node name="Pack1" parent="." instance=ExtResource("pack")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.82, 0.278, -145.0)
+
+[node name="Pack2" parent="." instance=ExtResource("pack")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 14.793, -1.772, -186.0)

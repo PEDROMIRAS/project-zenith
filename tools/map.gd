@@ -5,7 +5,7 @@ const TILE := 105
 # Pixels per metre.
 const SCALE := 4
 # The same as LAND in minimap.gd: x and z of the corner, and size, in metres.
-const LAND := Rect2i(-105, -330, 210, 420)
+const LAND := Rect2i(-105, -435, 210, 525)
 
 func _initialize() -> void:
 	await process_frame

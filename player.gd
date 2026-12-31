@@ -261,7 +261,9 @@ func _strike() -> void:
 		var way := offset.normalized()
 		Game.sparks(enemy.global_position - way * enemy.BODY_RADIUS + Vector3.UP * 1.2, Color("ffd9a0"), 26 if swing.extra else 16, 8.0)
 		enemy.take_damage(Game.damage() + swing.extra + int(oil > 0.0), way * (1.7 if swing.extra else 1.0))
-	if landed:
+	if not landed:
+		get_tree().call_group("thick_roots", "resist", self)
+	else:
 		_earn()
 		Sound.play("cut", global_position)
 		Sound.play("wood", global_position, 0.8 if swing.extra else 1.0)

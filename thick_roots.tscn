@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://thick_roots.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/thick_roots_low.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://props/meshes/thick_roots_high.res" id="3"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(14, 9, 1.2)
+
+[node name="ThickRoots" type="StaticBody3D" groups=["thick_roots"]]
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("shape")
+
+[node name="Low" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="High" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")

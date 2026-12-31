@@ -33,7 +33,11 @@ func _physics_process(delta: float) -> void:
 	var ground := _hit(next + Vector3.UP * HEIGHT, next + Vector3.DOWN * (step * SLOPE + 0.2))
 	if ground:
 		next.y = ground.position.y
-	if next.y - global_position.y > step * SLOPE or _hit(global_position + Vector3.UP * HEIGHT, next + Vector3.UP * HEIGHT):
+	var wall := _hit(global_position + Vector3.UP * HEIGHT, next + Vector3.UP * HEIGHT)
+	if wall and wall.collider.has_method("cut"):
+		wall.collider.cut()
+		wall = {}
+	if next.y - global_position.y > step * SLOPE or wall:
 		_end()
 		return
 	global_position = next

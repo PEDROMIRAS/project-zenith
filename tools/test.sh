@@ -14,7 +14,7 @@ one() {
 		echo "bien  $1"
 	fi
 }
-saves="memory slash inn save quest player boss menu title"
+saves="memory slash gorge inn save quest player boss menu title"
 (for t in $saves; do one tests/test_$t.gd; done) &
 for t in tests/test_*.gd; do
 	n=${t#tests/test_}

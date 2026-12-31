@@ -16,6 +16,9 @@ func _initialize() -> void:
 		DirAccess.make_dir_recursive_absolute("res://" + folder)
 	if "textures" in OS.get_cmdline_user_args():
 		textures()
+	elif "thick_roots" in OS.get_cmdline_user_args():
+		materials()
+		thick_roots()
 	else:
 		materials()
 		nature()
@@ -233,6 +236,12 @@ func materials() -> void:
 	root.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	root.emission_energy_multiplier = 3.0
 	keep("dark_root", root)
+	# Those that close the gorge do not live on that light: almost black, with a trace of it deep in the bark.
+	var thick := root.duplicate()
+	thick.albedo_color = Color(0.17, 0.15, 0.17)
+	thick.uv1_scale = Vector3(1, 0.5, 1)
+	thick.emission_energy_multiplier = 0.25
+	keep("thick_root", thick)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color("2a2018")
 	glass.emission_enabled = true
@@ -502,6 +511,7 @@ func nature() -> void:
 	rng.state = 5726802100820305193
 	roots()
 	light_tree()
+	thick_roots()
 
 
 # A tree of bake_trees.py up close, a lighter one behind it and its photographs from afar; the slopes use the same three. A version that is
@@ -626,6 +636,77 @@ func roots() -> void:
 		fitted(b, mesh, 24)
 		seen(b, mesh)
 		save(b, "root%d" % (n + 1))
+
+
+# The thicket that closes the way out of the valley, 10 m wide, in two halves: what is below the cut of the slash and what is above.
+func thick_roots() -> void:
+	# With dice of its own, not to move the rest.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 77
+	var low := Pile.new()
+	var high := Pile.new()
+	var trunks := []
+	for k in 40:
+		var side := 1.0 if k % 2 else -1.0
+		var points := []
+		var radii := []
+		var r := 0.0
+		if k < 16:
+			# The great ones: from the foot of one wall to the other, or out of the ground and into the rock.
+			var crosses := k < 9
+			var from := Vector3(side * (5.8 if crosses else dice.randf_range(0.0, 3.6)), dice.randf_range(-0.4, 3.0) if crosses else -0.6, dice.randf_range(-0.6, 0.6))
+			var to := Vector3(-side * dice.randf_range(4.8, 6.0), dice.randf_range(0.0, 4.4), dice.randf_range(-0.5, 0.5))
+			var bow := dice.randf_range(-0.5, 1.8)
+			r = dice.randf_range(0.36, 0.66) if crosses else dice.randf_range(0.26, 0.48)
+			for i in 41:
+				var t := i / 40.0
+				points.append(from.lerp(to, t) + Vector3(sin(t * 6.0 + k) * 0.3, sin(t * PI) * bow + sin(t * 8.0 + k) * 0.35, sin(t * 7.0 + k * 2.0) * 0.4))
+				radii.append(r * (1.1 - t * 0.6) * (1.0 + 0.13 * sin(t * 23.0 + k) + 0.07 * sin(t * 61.0 + k * 3.0)))
+			trunks.append([points, radii])
+		else:
+			# The thin ones climb winding around them.
+			var trunk: Array = trunks[k % trunks.size()]
+			var turns := dice.randf_range(1.5, 4.0) * side
+			var start := dice.randf() * TAU
+			r = dice.randf_range(0.06, 0.16)
+			for i in 41:
+				var t := i / 40.0
+				var angle := start + t * turns * TAU
+				var away: float = trunk[1][i] + r * 0.6 + 0.25 * maxf(0.0, sin(t * 11.0 + k))
+				points.append(trunk[0][i] + Vector3(0, cos(angle), sin(angle)) * away)
+				radii.append(r * (1.1 - t * 0.7))
+		for i in range(4, 40, 9):
+			var thorn := Vector3(dice.randf_range(-1, 1), dice.randf_range(-0.2, 1), dice.randf_range(-1, 1)).normalized() * dice.randf_range(0.35, 0.8)
+			halves(low, high, [points[i], points[i] + thorn * 0.55, points[i] + thorn], [radii[i] * 0.4, radii[i] * 0.2, 0.004], 6)
+		halves(low, high, points, radii, 12 if k < 16 else 7)
+	commit("thick_roots_low", low)
+	commit("thick_roots_high", high)
+
+
+# A tube cut where the slash goes through, each part in its pile and with its ends closed.
+func halves(low: Pile, high: Pile, points: Array, radii: Array, sides: int) -> void:
+	var over := func(p: Vector3) -> float: return p.y - 0.85 - 0.1 * p.x
+	var part := [points[0]]
+	var wide := [radii[0]]
+	for i in range(1, points.size() + 1):
+		var ends: bool = i == points.size()
+		var here: float = over.call(points[i - 1])
+		if ends or here * over.call(points[i]) < 0.0:
+			var share: float = 0.0 if ends else here / (here - over.call(points[i]))
+			var edge: Vector3 = points[i - 1] if ends else points[i - 1].lerp(points[i], share)
+			var thick: float = radii[i - 1] if ends else lerpf(radii[i - 1], radii[i], share)
+			if not ends:
+				part.append(edge)
+				wide.append(thick)
+			if part.size() > 1:
+				var last: Vector3 = (part[-1] - part[-2]).normalized() * 0.02
+				var first: Vector3 = (part[1] - part[0]).normalized() * 0.02
+				tube(high if here > 0.0 else low, "thick_root", [part[0] - first] + part + [part[-1] + last], [0.002] + wide + [0.002], sides)
+			part = [edge]
+			wide = [thick]
+		if not ends:
+			part.append(points[i])
+			wide.append(radii[i])
 
 
 # The same ancient tree, four times larger: bare wood, and the leaves apart for when the light returns.

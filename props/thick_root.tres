@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/bark.webp" id="1_xkuaq"]
+[ext_resource type="Texture2D" path="res://models/textures/veins.webp" id="2_geds2"]
+[ext_resource type="Texture2D" path="res://models/textures/bark_normal.webp" id="3_utn1r"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.17, 0.15, 0.17, 1)
+albedo_texture = ExtResource("1_xkuaq")
+emission_enabled = true
+emission = Color(0.627451, 0.2509804, 0.8784314, 1)
+emission_energy_multiplier = 0.25
+emission_operator = 1
+emission_texture = ExtResource("2_geds2")
+normal_enabled = true
+normal_texture = ExtResource("3_utn1r")
+uv1_scale = Vector3(1, 0.5, 1)
+distance_fade_mode = 2
+distance_fade_min_distance = 0.6
+distance_fade_max_distance = 3.2

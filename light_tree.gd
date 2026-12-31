@@ -59,6 +59,7 @@ func _restore() -> void:
 	restored = true
 	Game.tree_restored = true
 	Game.save()
+	get_tree().call_group("packs", "wake")
 	Sound.play("bloom")
 	UI.victory("La luz ha vuelto")
 	$Canopy.show()

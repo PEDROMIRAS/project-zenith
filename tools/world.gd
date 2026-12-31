@@ -17,6 +17,10 @@ const HOMES := [
 ]
 const TAVERN := ["", "", 20, -14, -58, [Vector2(13.8, -8.2), Vector2(9.5, -3)]]
 const FIELD := Rect2(14, 13, 12, 12)
+# The way out of the valley, behind the tree: where it begins, where its roots stand and where the mist closes it.
+const GORGE := -302.0
+const GATE := -309.0
+const GORGE_END := -338.0
 var rng := RandomNumberGenerator.new()
 var n1 := FastNoiseLite.new()
 var n2 := FastNoiseLite.new()
@@ -54,7 +58,17 @@ func half_width(x: float, z: float) -> float:
 	return w + n1.get_noise_2d(signf(x) * 300.0, z * 1.6) * 16.0
 func outside(x: float, z: float) -> float:
 	return maxf(absf(x) - half_width(x, z), -304.0 - z + n1.get_noise_2d(x * 2.0, 900.0) * 6.0)
+# The middle of the gorge, which bends so that its end is not seen from its mouth.
+func gorge_x(z: float) -> float:
+	return 4.0 + 4.5 * sin(maxf(GORGE - z, 0.0) * PI / 30.0)
+# Metres to the middle of the gorge, uneven like its walls; far away anywhere else.
+func gorge(x: float, z: float) -> float:
+	return absf(x - gorge_x(z)) + n2.get_noise_2d(x * 1.5 + 40.0, z * 1.5) * 1.6 if z < GORGE + 6.0 and z > GORGE_END - 6.0 else INF
 func height(x: float, z: float) -> float:
+	var open := (1.0 - smoothstep(2.8, 6.6, gorge(x, z))) * smoothstep(GORGE_END - 5.0, GORGE_END, z)
+	return lerpf(uncut(x, z), lerpf(11.0, 9.4, smoothstep(GORGE - 4.0, -332.0, z)) + n2.get_noise_2d(x * 2.0, z * 2.0) * 0.25, open)
+# The valley without its way out.
+func uncut(x: float, z: float) -> float:
 	var wild := smoothstep(34.0, 60.0, Vector2(x, z).length()) * (1.0 - smoothstep(-225.0, -245.0, z))
 	var lake := smoothstep(27.0, 13.0, Vector2(x, z).distance_to(LAKE) + n2.get_noise_2d(x, z) * 5.0)
 	# Flat under the houses.
@@ -131,6 +145,8 @@ func _initialize() -> void:
 			var j := n2.get_noise_2d(x * 4.0, z * 4.0)
 			var path := 1.0 - smoothstep(1.4, 3.6, absf(x - path_x(z)) + j * 2.0)
 			path *= smoothstep(-250.0, -240.0, z) * (1.0 - smoothstep(36.0, 40.0, z))
+			var cleft := gorge(x, z)
+			path = maxf(path, 0.75 * (1.0 - smoothstep(0.9, 2.4, cleft + j)) * smoothstep(GORGE + 3.0, GORGE - 3.0, z))
 			path = maxf(path, 0.8 * (1.0 - smoothstep(20.0, 29.0, Vector2(x, z).distance_to(LAKE) + j * 3.0)))
 			for spot in YARDS:
 				path = maxf(path, 0.9 * (1.0 - smoothstep(spot.z * 0.7, spot.z, Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) + j * 2.5)))
@@ -144,7 +160,7 @@ func _initialize() -> void:
 			var forest := smoothstep(-105.0, -130.0, z) * (1.0 - smoothstep(-225.0, -240.0, z))
 			var over := [[2, rock], [4, maxf(plaza, temple)], [1, path]].filter(func(o): return o[1] > 0.12)
 			data.set_control_auto(p, false)
-			data.set_control_base_id(p, 3 if forest + j * 0.5 > 0.5 else 0)
+			data.set_control_base_id(p, 3 if forest + j * 0.5 > 0.5 or cleft < 7.0 and z < GORGE - 3.0 + j * 4.0 else 0)
 			data.set_control_overlay_id(p, over[0][0] if over else 1)
 			data.set_control_blend(p, clampf(over[0][1], 0.0, 1.0) if over else 0.0)
 	data.calc_height_range(true)
@@ -264,6 +280,27 @@ func layout() -> void:
 				put("Rock", "rock%d" % (1 + rng.randi() % 6), x, z, rng.randf() * 360, rng.randf_range(0.6, 1.3), 0.1, 2.0)
 			elif roll > 0.955 and z < -60.0 and free_at(x, z, 2.0):
 				put("Stump", ["stump", "log"][rng.randi() % 2], x, z, rng.randf() * 360, 1.0, 0.05, 2.0)
+	way_out()
+	# Three creatures each, in the way of whoever comes back with the light of the tree.
+	for z in [-145, -186]: put("Pack", "pack", path_x(z), z, 0, 1, 0, 0)
+
+# The gorge behind the tree, closed by the thick roots. With dice of its own, not to move the rest.
+func way_out() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 23
+	var turn := rad_to_deg(atan2(gorge_x(GATE - 1.0) - gorge_x(GATE + 1.0), -2.0))
+	put("ThickRoots", "thick_roots", gorge_x(GATE), GATE, turn + 180.0, 1.0, 0.2)
+	for k in 26:
+		var z := GORGE - 1.0 - k * 1.35
+		if absf(z - GATE) < 2.0: continue
+		# Fallen from the walls: where the ground begins to climb.
+		var side := 1.0 if k % 2 else -1.0
+		var x := gorge_x(z) + side * 2.2
+		var ground: float = data.get_height(Vector3(gorge_x(z), 0, z))
+		while data.get_height(Vector3(x, 0, z)) < ground + 0.5 and absf(x - gorge_x(z)) < 6.0:
+			x += side * 0.1
+		var s := dice.randf_range(0.35, 0.9)
+		put("Crag", "rock%d" % (1 + dice.randi() % 6), x, z, dice.randf() * 360.0, s, 0.4 * s, 1.0, "", ground - data.get_height(Vector3(x, 0, z)))
 
 func house(n: String, res: String, x: float, z: float, yaw: float) -> void:
 	put(n, res, x, z, yaw, 1.0, 0.0, 6.5)
@@ -357,13 +394,16 @@ func scatter(t: Node3D) -> void:
 		if d < 7.0 or d > 110.0 or rng.randf() < d / 130.0:
 			continue
 		var p := Vector3(x, 0, z)
-		var slope := absf(data.get_height(p + Vector3.RIGHT) - data.get_height(p)) + absf(data.get_height(p + Vector3.BACK) - data.get_height(p))
+		var slope := absf(before(p + Vector3.RIGHT) - before(p)) + absf(before(p + Vector3.BACK) - before(p))
 		if slope > 1.1:
 			continue
 		# Trees stay straight, and deeper the steeper it is.
 		var kind: int = 3 + [0, 0, 1, 1, 2][rng.randi() % 5]
 		var size := rng.randf_range(0.8, 1.4)
-		lists[kind].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(x, data.get_height(p) - slope * 0.45 * size, z)))
+		var turn := rng.randf() * TAU
+		if gorge(x, z) < 8.5:
+			continue
+		lists[kind].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(x, data.get_height(p) - slope * 0.45 * size, z)))
 	# Stones washed up along the shore, and loose ones on the paths and among the ruins. With dice of their own, not to move the rest.
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 41
@@ -379,11 +419,31 @@ func scatter(t: Node3D) -> void:
 		if dice.randf() < chance:
 			var s := dice.randf_range(0.5, 1.3)
 			lists[11].append(rooted(x, z, dice.randf() * TAU, s))
+	# In the gorge: ferns, nettles and loose stones by the walls, and a little grass where the light still falls.
+	dice.seed = 57
+	for k in 2600:
+		var z := dice.randf_range(GORGE_END, GORGE)
+		var x := gorge_x(z) + dice.randf_range(-5.0, 5.0)
+		var away := gorge(x, z)
+		var id: int = [2, 2, 0, 0, 0, 11, 11, 6][k % 8]
+		var spin := dice.randf() * TAU
+		var s := dice.randf_range(0.6, 1.2)
+		if away < (0.4 if id == 11 else 1.5) or away > 4.0 or absf(z - GATE) < 1.5 or dice.randf() > away / 3.4 or slope(x, z).length() > 0.7:
+			continue
+		lists[id].append(rooted(x, z, spin, s * (0.5 if id == 0 else 1.0)))
 	for id in lists.size():
 		var typed: Array[Transform3D] = []
 		typed.assign(lists[id])
 		t.instancer.add_transforms(id, typed)
 		counts["inst%d" % id] = typed.size()
+
+# The height without the gorge: what grows on the slopes was sown before it was dug.
+func before(p: Vector3) -> float:
+	if gorge(p.x, p.z) > 12.0:
+		return data.get_height(p)
+	var x := floorf(p.x)
+	var z := floorf(p.z)
+	return lerpf(lerpf(uncut(x, z), uncut(x + 1, z), p.x - x), lerpf(uncut(x, z + 1), uncut(x + 1, z + 1), p.x - x), p.z - z)
 
 # Whether the ground is free there: not the path, the plaza, the lake, a yard, the field, a lane, a house nor the temple. "room" keeps wide plants further.
 func grows(x: float, z: float, j: float, room := 0.0) -> bool:

@@ -3,7 +3,7 @@ extends Control
 
 const PICTURE := preload("res://terrain/map.webp")
 # What the picture shows: x and z of its corner, and its size, in metres.
-const LAND := Rect2(-105, -330, 210, 420)
+const LAND := Rect2(-105, -435, 210, 525)
 const RADIUS := 86.0
 # Metres from the player to the rim.
 const REACH := 45.0

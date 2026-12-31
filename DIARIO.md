@@ -16,11 +16,11 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
-**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está aprobado (30 de diciembre de 2026). Va en tres partes: **1, el tajo y su carga, y 2, tocar el árbol y el recuerdo, hechas** (31 de diciembre de 2026) y pendientes de que las pruebe quien dirige el juego; 3, el desfiladero y los grupos.
+**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está aprobado (30 de diciembre de 2026). Va en tres partes: **1, el tajo y su carga; 2, tocar el árbol y el recuerdo; y 3, el desfiladero y los grupos: hechas las tres** (31 de diciembre de 2026) y pendientes de que las pruebe quien dirige el juego.
 
 **Siguiente, propuesto y sin empezar:**
 
-- Salida hacia el bosque profundo (segunda región)
+- El Bosque Profundo (segunda región), al otro lado de la niebla del desfiladero
 - Segundo tipo de enemigo
 - Música
 - Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
@@ -140,6 +140,16 @@ Hecho el 31 de diciembre de 2026 ([plan](docs/superpowers/plans/2026-12-31-tajo-
 - **El tirón del primer tajo:** el recuerdo dibuja uno detrás del destello. Con la caché de sombreadores vacía, la peor imagen baja de 11,0 a 8,6 ms (`first_slash.gd`); los 37 ms de la parte 1 no se han vuelto a ver, ni con recuerdo ni sin él.
 - **Para probarlo** sin vencer a la bestia: `godot --path . --script ../project-zenith-recursos/scripts/try_memory.gd`. Capturas: `memory.gd`, en la misma carpeta. Lo comprueba `test_memory.gd`.
 
+### El tajo de luz, parte 3: el desfiladero y los grupos
+
+Hecho el 31 de diciembre de 2026. Lo comprueba `test_gorge.gd`.
+
+- **El desfiladero:** sale por detrás del templo, unos 35 m en curva entre paredes de roca, y termina en niebla espesa con el nombre «Bosque Profundo». No se sale de él ni saltando (`climb_gorge.gd`).
+- **Las raíces gruesas** (`thick_roots.gd`) no mueren con la luz del árbol. La espada rebota y un aviso lo dice; el tajo las corta: lo de arriba cae y todo se hunde en segundo y medio. Queda guardado en la partida (`gorge_open`).
+- **Los grupos** (`pack.gd`): con el árbol sano, dos grupos de tres criaturas en el camino del bosque.
+- **Minimapa** 65 m más al norte.
+- **Coste** a 2560x1440 (`packs_cost.gd`, imagen típica / 99 % por debajo de, en ms): bosque con un grupo delante 11,7 / 15,1; desfiladero 6,4 / 9,4; niebla del final 6,9 / 11,6, con una sola imagen de 44 ms al llegar.
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -216,7 +226,8 @@ Reglas que valen para todo lo que se haga:
 | `148419f` | Muchas menos partículas |
 | `d7af6c3`, `f08004a` | Diseño del primer poder; el tajo de luz y su carga |
 | `acc9bad` | README al día, con capturas en `docs/images` |
-| El siguiente a `c10cc88` | Tocar el árbol, el recuerdo y la entrega del tajo |
+| `fd0056b` | Tocar el árbol, el recuerdo y la entrega del tajo |
+| El siguiente a `fd0056b` | El desfiladero, las raíces gruesas y los grupos de enemigos |
 
 ## Cómo se trabaja
 

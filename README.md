@@ -4,7 +4,7 @@ RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mu
 
 ![Pantalla de título, con la aldea al atardecer](docs/images/titulo.jpg)
 
-**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz; falta el camino que abre.
+**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero por el que se saldrá hacia la segunda región.
 
 ## El valle de Alba
 
@@ -24,6 +24,10 @@ Alrededor del árbol enfermo la tierra está marchita. Al derrotar a la bestia q
 Al tocar el árbol sanado vuelve un recuerdo de quién era el protagonista, y con él su primer poder:
 
 ![El protagonista, de guardián, alza la espada encendida ante el árbol](docs/images/recuerdo.jpg)
+
+Detrás del templo, unas raíces que el acero no corta cierran la salida del valle. El tajo de luz las abre:
+
+![Raíces negras que cierran el paso entre dos paredes de roca](docs/images/desfiladero.jpg)
 
 ## Combate y conversaciones
 
@@ -76,7 +80,7 @@ En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar
 
 En el templo duerme la bestia. A ella no se la interrumpe a golpes. Tiene tres ataques: un zarpazo, una embestida si te alejas y un golpe al suelo cuya onda se cruza rodando o se salta. Con media vida se enfurece: es más rápida y golpea el suelo dos veces. Si huyes, vuelve a dormirse y se cura.
 
-Con la bestia vencida, acércate al árbol y tócalo: te da el tajo de luz, que atraviesa a los enemigos hasta 15 m. Tres golpes acertados cargan uno, y se guardan dos. Descansar los rellena.
+Con la bestia vencida, acércate al árbol y tócalo: te da el tajo de luz, que atraviesa a los enemigos hasta 15 m. Tres golpes acertados cargan uno, y se guardan dos. Descansar los rellena. También corta las raíces que cierran el desfiladero, detrás del templo. A la vuelta, el bosque estará más vigilado: hay dos grupos de tres criaturas en el camino.
 
 `models/`, `sounds/`, `props/`, `terrain/` y `main.tscn` se generan con `tools/build.sh` a partir de los paquetes descargados. Lo que cambies a mano en `main.tscn` se pierde al regenerarlo: la distribución del valle está en `tools/world.gd`.
 
@@ -97,11 +101,11 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
 - [x] Minimapa, uso rápido de objetos y vida en porcentaje
 - [x] Bosque, luz y niebla nuevos; reflejos en el lago y color propio en cada zona
 - [x] Salto, zoom con la rueda y partículas
-- [ ] Primer poder del árbol, el [tajo de luz](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md):
+- [x] Primer poder del árbol, el [tajo de luz](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md):
   - [x] El tajo y su carga
   - [x] Tocar el árbol para conseguirlo, y el recuerdo que despierta
-  - [ ] El desfiladero y los grupos de enemigos
-- [ ] Camino hacia la segunda región
+  - [x] El desfiladero y los grupos de enemigos
+- [ ] Segunda región: el Bosque Profundo, al otro lado del desfiladero
 - [ ] Segundo tipo de enemigo
 - [ ] Música
 - [ ] Versión web
