@@ -87,6 +87,10 @@ inventory={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":73), Object(InputEventKey,"physical_keycode":4194306)]
 }
+map={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":77)]
+}
 camera_left={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":81)]

@@ -227,6 +227,16 @@ Hecho el 1 de enero de 2027. Quien dirige el juego pidió seguir; **el pueblo, l
 - **De paso:** con la espalda contra una pared, la cámara veía la cabeza del prota por dentro, también en las casas de la aldea. Ahora, tan cerca, no se dibuja (`HIDE` en `camera_rig.gd`).
 - Lo comprueban `test_raigal.gd`, `test_village.gd` y `test_world.gd`. Capturas: `raigal.gd` y `lineup.gd`.
 
+### El mapa grande
+
+Hecho el 1 de enero de 2027. Quien dirige el juego pidió que el mapa fuera «ampliable y recorrible con el ratón o teclas».
+
+- **Cómo va:** se abre con M o desde la pausa, centrado en el protagonista, con el norte arriba y el juego parado. Se recorre arrastrando o con WASD y las flechas, y se amplía con la rueda (hacia el puntero) o con Q y R. Se cierra con M, Tab o Esc.
+- **Qué enseña:** lo mismo que el minimapa más los nombres de los sitios. La misión, si cae fuera, se queda en el borde.
+- **Decidido sin que se pidiera:** no salen los enemigos, y el Bosque Profundo no aparece hasta abrir el desfiladero.
+- **Dónde está:** `world_map.gd`, sobre `minimap.gd`; arriba del todo, los nombres (`PLACES`) y los límites (`FARTHEST`, `NEAREST`). Lo abre `world_map()` en `ui.gd`.
+- Lo comprueba `test_map.gd`, con ratón y teclas simulados; falta probarlo a mano. Capturas: `map_look.gd`, en `project-zenith-recursos/scripts`.
+
 ## Revisión del 27 de diciembre de 2026
 
 Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa. Los marcados se arreglaron el 29 de diciembre (`7619964`). Los números de línea son los del día 27.
@@ -314,7 +324,8 @@ Reglas que valen para todo lo que se haga:
 | `c5876ee` | El Bosque Profundo, parte 2: el ciervo marchito |
 | `f3cf4d4` | El editor ya no cambia el formato de las texturas del suelo |
 | `4622b63` | La pesca |
-| siguiente | El Bosque Profundo, parte 3: Raigal y Hedra |
+| `6f45c24` | El Bosque Profundo, parte 3: Raigal y Hedra |
+| siguiente | Mapa grande |
 
 ## Cómo se trabaja
 

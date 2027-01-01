@@ -501,9 +501,12 @@ func _type(text: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("inventory"):
+	if event.is_action_pressed("inventory") or event.is_action_pressed("map"):
 		if not in_menu and not in_dialogue and not full_screen and is_instance_valid(player) and player.health > 0:
-			inventory()
+			if event.is_action("map"):
+				world_map()
+			else:
+				inventory()
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if in_dialogue:
@@ -660,6 +663,14 @@ func inventory(back := close_menu) -> void:
 	_focus_slot()
 
 
+# The land from above, as large as the window allows.
+func world_map(back := close_menu) -> void:
+	_open_bag("Mapa", back, "Arrastra, WASD o flechas: recorrerlo   ·   Rueda, Q y R: ampliar y reducir   ·   M, Tab o Esc: cerrar")
+	var map := preload("res://world_map.gd").new()
+	map.custom_minimum_size = menu.size - Vector2(160, 240)
+	bag_body.add_child(map)
+
+
 # A chest: each click takes one thing across, and with Shift all of them.
 func chest() -> void:
 	_open_bag("Cofre", close_menu, "Clic o Intro: pasar uno   ·   con Mayús: pasar todos   ·   Tab: cerrar")
@@ -809,6 +820,7 @@ func pause_menu() -> void:
 	_page("Pausa")
 	_button(menu_box, "Continuar", close_menu)
 	_button(menu_box, "Inventario", inventory.bind(pause_menu))
+	_button(menu_box, "Mapa", world_map.bind(pause_menu))
 	_button(menu_box, "Ajustes", settings_menu.bind(pause_menu))
 	_button(menu_box, "Controles", controls_menu.bind(pause_menu))
 	_button(menu_box, "Guardar y volver al título", func() -> void:
@@ -856,7 +868,7 @@ func controls_menu(back: Callable) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 36)
 	menu_box.add_child(grid)
-	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["E", "Hablar, abrir, pescar y continuar"], ["Esc", "Pausa"]]:
+	for row in [["WASD o flechas", "Moverse"], ["Ratón, Q y R", "Girar la cámara"], ["Rueda del ratón", "Acercar o alejar la cámara"], ["Clic izquierdo o J", "Atacar; encadena tres golpes"]] + ([["Clic derecho o K", "Mantener y soltar: tajo de luz"]] if Game.has_slash else []) + [["Espacio", "Saltar"], ["Mayús", "Rodar"], ["F", "Beber del frasco"], ["1 a 4", "Usar un objeto"], ["I o Tab", "Inventario"], ["M", "Mapa"], ["E", "Hablar, abrir, pescar y continuar"], ["Esc", "Pausa"]]:
 		_label(grid, row[0], 21, GOLD)
 		_label(grid, row[1], 21)
 	_button(menu_box, "Atrás", back)
@@ -987,7 +999,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and not in_menu and not in_dialogue and not full_screen:
 		_point()
 	# Here, before the buttons: they would take Tab to move between them.
-	elif event.is_action_pressed("inventory") and in_menu and bag.visible:
+	elif (event.is_action_pressed("inventory") or event.is_action_pressed("map")) and in_menu and bag.visible:
 		close_menu()
 		get_viewport().set_input_as_handled()
 

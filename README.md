@@ -89,6 +89,7 @@ Probado en Windows con una RTX 3070 Ti: unas 60 imágenes por segundo o más a 2
 | F | Beber del frasco |
 | 1 a 4 | Usar manzana, guiso, aceite o ámbar sin abrir el inventario |
 | I o Tab | Inventario |
+| M | Mapa: se arrastra o se recorre con WASD o las flechas, y se amplía con la rueda o con Q y R |
 | E | Hablar, recoger, abrir y cerrar puertas, abrir cofres, pescar y continuar |
 | Esc | Pausa, ajustes y controles |
 
@@ -109,7 +110,7 @@ En los pueblos se gasta la luz:
 
 Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta la vida máxima hasta que caigas. Desde entonces despiertas allí, hasta que descanses en otro sitio.
 
-El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada.
+El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada. El mapa grande (M) enseña lo mismo con el norte arriba, salvo a los enemigos; el Bosque Profundo no aparece en él hasta abrir el desfiladero.
 
 En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento, y puedes seguir corriendo mientras tanto: si te golpean antes, no se gasta, pero tampoco hace efecto.
 

@@ -54,13 +54,21 @@ func _draw() -> void:
 	draw_circle(north, 10.0, Color(UI.INK, 1.0), true, -1.0, true)
 	draw_string(UI.BOLD_FONT, north + Vector2(-10, 5), "N", HORIZONTAL_ALIGNMENT_CENTER, 20, 15, UI.GOLD)
 	if is_instance_valid(goal):
-		var at := spot(goal.global_position).limit_length(RADIUS)
-		for size: float in [9.0, 6.5]:
-			draw_colored_polygon([at + Vector2(0, -size), at + Vector2(size, 0), at + Vector2(0, size), at + Vector2(-size, 0)], UI.GOLD if size < 9.0 else Color.BLACK)
+		_rhombus(spot(goal.global_position).limit_length(RADIUS))
+	_arrow(Vector2.ZERO, turn)
 
+
+# Where the quest leads.
+func _rhombus(at: Vector2) -> void:
+	for size: float in [9.0, 6.5]:
+		draw_colored_polygon([at + Vector2(0, -size), at + Vector2(size, 0), at + Vector2(0, size), at + Vector2(-size, 0)], UI.GOLD if size < 9.0 else Color.BLACK)
+
+
+# The player, looking ahead.
+func _arrow(at: Vector2, turn: float) -> void:
 	var ahead := Vector2(UI.player.facing.x, UI.player.facing.z).rotated(turn).normalized()
 	for size: float in [11.0, 8.0]:
-		draw_colored_polygon([ahead * size, (ahead * -0.7 + ahead.orthogonal() * 0.75) * size, ahead * -0.3 * size, (ahead * -0.7 - ahead.orthogonal() * 0.75) * size], Color.WHITE if size < 11.0 else Color.BLACK)
+		draw_colored_polygon([at + ahead * size, at + (ahead * -0.7 + ahead.orthogonal() * 0.75) * size, at + ahead * -0.3 * size, at + (ahead * -0.7 - ahead.orthogonal() * 0.75) * size], Color.WHITE if size < 11.0 else Color.BLACK)
 
 
 # A dot, if it is near; what must always be found stays at the rim.
@@ -70,6 +78,10 @@ func _mark(place: Vector3, color: Color, always := false) -> void:
 		if not always:
 			return
 		at = at.limit_length(RADIUS)
+	_dot(at, color)
+
+
+func _dot(at: Vector2, color: Color) -> void:
 	draw_circle(at, 5.0, Color.BLACK, true, -1.0, true)
 	draw_circle(at, 3.5, color, true, -1.0, true)
 
