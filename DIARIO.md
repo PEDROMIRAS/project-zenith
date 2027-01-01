@@ -8,7 +8,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (1 de enero de 2027) hasta el ciervo marchito (`c5876ee`) y esta nota. Lo posterior está solo en este PC.
+**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (1 de enero de 2027) hasta el mapa grande (`737a1bb`) y esta nota. Lo posterior está solo en este PC.
 
 **Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
 
@@ -325,7 +325,7 @@ Reglas que valen para todo lo que se haga:
 | `f3cf4d4` | El editor ya no cambia el formato de las texturas del suelo |
 | `4622b63` | La pesca |
 | `6f45c24` | El Bosque Profundo, parte 3: Raigal y Hedra |
-| siguiente | Mapa grande |
+| `737a1bb` | Mapa grande |
 
 ## Cómo se trabaja
 
