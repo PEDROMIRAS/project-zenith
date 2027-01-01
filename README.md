@@ -112,6 +112,8 @@ Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta 
 
 El minimapa gira con la cámara. Marca con un rombo dorado adónde lleva la misión, en claro a los vecinos, en rojo a los enemigos y en azul la luz que perdiste al caer; la tierra marchita se ve morada. El mapa grande (M) enseña lo mismo con el norte arriba, salvo a los enemigos; el Bosque Profundo no aparece en él hasta abrir el desfiladero.
 
+![Mapa grande abierto sobre la aldea, con los vecinos y el nombre del sitio](docs/images/mapa.jpg)
+
 En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar uno lleva un momento, y puedes seguir corriendo mientras tanto: si te golpean antes, no se gasta, pero tampoco hace efecto.
 
 Para pescar, acércate a la orilla del lago o de la poza y pulsa E. Cuando salga «!», tira con E, clic o Espacio antes de un segundo. Luego mantén pulsado para que suba el recuadro dorado y suelta para que baje: mientras el pez esté dentro, la barra de la derecha se llena; si se vacía, se suelta. Con un enemigo cerca no se puede, y un golpe lo corta. De momento, el pez solo se guarda.
@@ -153,7 +155,9 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
 - [x] Bosque Profundo, parte 1: la tierra, con criaturas, animales y cosas que encontrar
 - [x] Bosque Profundo, parte 2: el ciervo marchito, segundo tipo de enemigo
 - [x] Bosque Profundo, parte 3: Raigal y su guardiana
-- [ ] Bosque Profundo, parte 4: árbol de luz, jefe y poder
+- [x] Pesca
+- [x] Mapa grande, que se amplía y se recorre
+- [ ] Bosque Profundo, [parte 4](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md#parte-4-lo-decidido): un antiguo guardián como jefe, el árbol en una caverna bajo las ruinas y el Impulso, segundo poder
 - [ ] Música
 - [ ] Versión web
 

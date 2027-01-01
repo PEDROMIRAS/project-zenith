@@ -8,19 +8,19 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 ## Dónde estamos
 
-**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (1 de enero de 2027) hasta el mapa grande (`737a1bb`) y esta nota. Lo posterior está solo en este PC.
+**Rama:** `valle-de-alba`, juntada con `main` y subidas las dos a GitHub (1 de enero de 2027) hasta el mapa grande (`737a1bb`) y las decisiones de la parte 4 del Bosque Profundo. Lo posterior está solo en este PC.
 
-**Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque y templo con su jefe.
+**Hecho:** la primera región se juega de principio a fin: aldea con vecinos, tiendas y casas en las que se entra, taberna, lago, bosque, templo con su jefe y el primer poder, el tajo de luz ([diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md)). De la segunda, el Bosque Profundo, la tierra, el ciervo marchito y Raigal con Hedra. Además, pesca y mapa grande.
 
-**En curso:** terminar la zona 1, puliendo detalles y con los mejores gráficos posibles: «que parezca un bosque real, empieza por las plantas». Las plantas están hechas y corregidas tras probarlas (29 de diciembre de 2026); falta que quien dirige el juego dé el visto bueno. La luz y la niebla están hechas (29 de diciembre de 2026), también a falta de su visto bueno. El lago, el templo, la taberna y el color de cada zona están hechos (30 de diciembre de 2026) y hay que verlos jugando: ver [Reflejos, resplandor y color](#reflejos-resplandor-y-color).
+**Lo próximo:** la parte 4 del Bosque Profundo: jefe, caverna con el árbol, Impulso y recuerdo. Lo principal [está decidido](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md#parte-4-lo-decidido) (1 de enero de 2027) y no se ha empezado.
+
+**A falta del visto bueno de quien dirige el juego,** jugándolo: las plantas, la luz y la niebla de la zona 1 («que parezca un bosque real, empieza por las plantas»), los [reflejos y el color de cada zona](#reflejos-resplandor-y-color), el tajo de luz, el ciervo marchito, la pesca, Raigal y el mapa grande.
 
 **Para seguir:** de la [revisión](#revisión-del-27-de-diciembre-de-2026) quedan el 10, que tiene que decidir quien dirige el juego, y el 14. Falta mirar jugando que el puntero desaparece al empezar (punto 4).
 
-**Lo próximo:** el primer poder, un tajo de luz a distancia que se carga peleando. El [diseño](docs/superpowers/specs/2026-12-30-tajo-de-luz-design.md) está aprobado (30 de diciembre de 2026). Va en tres partes: **1, el tajo y su carga; 2, tocar el árbol y el recuerdo; y 3, el desfiladero y los grupos: hechas las tres** (31 de diciembre de 2026) y pendientes de que las pruebe quien dirige el juego.
+**Pendiente:**
 
-**Siguiente, propuesto y sin empezar:**
-
-- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **hechas la 1, la tierra; la 2, el ciervo marchito, y la 3, el pueblo y su guardiana**, ver [parte 1](#el-bosque-profundo-parte-1-la-tierra), [parte 2](#el-bosque-profundo-parte-2-el-ciervo-marchito) y [parte 3](#el-bosque-profundo-parte-3-raigal-y-hedra). La 4 (árbol, jefe y poder) necesita decisiones de quien dirige el juego
+- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **hechas la 1, la tierra; la 2, el ciervo marchito, y la 3, el pueblo y su guardiana**, ver [parte 1](#el-bosque-profundo-parte-1-la-tierra), [parte 2](#el-bosque-profundo-parte-2-el-ciervo-marchito) y [parte 3](#el-bosque-profundo-parte-3-raigal-y-hedra). Falta la 4, árbol, jefe y poder
 - Música
 - Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
 - Versión web. Probado el 27 de diciembre de 2026 en el PC con el motor gráfico de los navegadores (`--rendering-method gl_compatibility`), todavía no en un navegador:
@@ -220,7 +220,7 @@ Hecho el 1 de enero de 2027. Quien dirige el juego pidió seguir; **el pueblo, l
 - **Hedra** (`hedra.gd`, `hedra.tscn`): hace lo mismo que Alba, con el mismo código (`_offer()` en `npc.gd`). Si se descansa con ella, allí se despierta al caer o al abrir la partida (`at_raigal` y `rest_place()` en `game.gd`).
 - **Cómo se llega:** con el desfiladero abierto, el objetivo es «Busca a la guardiana del Bosque Profundo» y el rombo del minimapa la señala, hasta hablar con ella (`met_hedra`).
 - **Vecinos:** Roi, leñador; Antía, resinera (aceite); Maruxa, cocinera (guiso y manzanas); Brais, vigía, que cuenta cómo se vence al ciervo; Fiz, que recuerda a los que velaban los árboles, y Noa, rastreadora, hermana de Roi. En `villager.gd`, con `raigal = true`: el árbol del valle no les cambia las frases. Las de cuando sane el suyo ya están escritas, para la parte 4.
-- **Lo que queda abierto a propósito:** el árbol está hundido bajo las ruinas y Hedra aún no sabe cómo se llega. Es el enganche para la parte 4.
+- **Lo que queda abierto a propósito:** el árbol está hundido bajo las ruinas y Hedra aún no sabe cómo se llega. Es el enganche para la parte 4, donde se sabrá que lo hundió el protagonista.
 - **Se movieron** dos ciervos, un grupo de criaturas y un aceite para que nada alcance el pueblo. En el primer valle no ha cambiado nada.
 - **Cómo se genera:** `RAIGAL` y `raigal_village()` en `tools/world.gd`; casas y muebles, con `props.gd -- homes`; las personas, con `raigal.sh`, en `project-zenith-recursos/scripts`, que solo toca a esas siete. `characters.gd` sin nombres rehace a todos, y el `hero.glb` de `people/` es más viejo que el prota actual.
 - **Coste** a 2560x1440 (típica / 99 %, en ms): entrada 9,9 / 12,0; fuego 8,6 / 11,0; salida 12,1 / 13,7. La plaza de la aldea da 10,4 / 11,9 en la misma medida.
