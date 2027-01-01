@@ -92,6 +92,46 @@ const PEOPLE := {
 		after = ["¡Prueba el agua! Dulce. ¡Dulce!"],
 		barks = ["¡Paso, que pesa!", "Un viaje más."], after_barks = ["¡Agua dulce!"],
 	},
+	# Those of Raigal have a tree of their own: that of the valley changes nothing for them.
+	roi = {
+		name = "Roi", role = "el leñador", mood = "stern", clip = "chop", tool = "axe", raigal = true,
+		lines = ["Aquí solo cortamos lo que ya ha caído. Lo que está en pie, está mirando.", "Los abetos grandes son más viejos que el pueblo. A esos se les pide permiso hasta para pasar.", "Si vas a las ruinas, no pises el barranco de noche. Yo lo bajé una vez, y subí con el pelo de este color."],
+		after = ["He plantado tres abetos. No los veré grandes. Me da igual."],
+		barks = ["Madera buena. Seca.", "¡Ojo, que salta!", "Otro más para el fuego."], after_barks = ["¡Hoy planto, no corto!"],
+	},
+	antia = {
+		name = "Antía", role = "la resinera", mood = "stern", goods = ["oil"], clip = "idle", raigal = true,
+		greet = "Resina de abeto viejo. Arde en la espada como un candil, y huele mejor que el de la botica de abajo.",
+		lines = ["Sangro los abetos en luna nueva. Ya no dan ámbar: dan algo más oscuro.", "¿Alba sigue sin dormir? Cuando éramos niñas le pasaba igual. Dile que Antía pregunta por ella."],
+		after = ["Mira esta gota. Mírala a contraluz. Dorada."],
+		barks = ["Que no toque el fuego…", "Despacio. Gota a gota."], after_barks = ["¡Resina clara!"],
+	},
+	maruxa = {
+		name = "Maruxa", role = "la cocinera", mood = "joy", goods = ["stew", "apple"], clip = "idle", raigal = true,
+		greet = "Setas, raíces y paciencia. ¿Te sirvo, o vienes a mirar?",
+		lines = ["Hace treinta años que no sube nadie del valle. Y te pones a mi lado del caldero como si supieras dónde está el cucharón.", "Hedra no come con nosotros. Dice que no tiene hambre. Le dejo el plato igual, y por la mañana está limpio."],
+		after = ["¡Hoy hay para repetir! No sé de dónde han salido tantas setas."],
+		barks = ["¡Quien tenga hambre, que venga!", "Le falta sal.", "No metas el dedo."], after_barks = ["¡A la mesa todos!"],
+	},
+	brais = {
+		name = "Brais", role = "el vigía", mood = "stern", clip = "arms", armed = true, raigal = true,
+		lines = ["Más allá no hay vallas. Hay ciervos que ya no son ciervos.", "Cuando el ciervo baje la cabeza, ponte delante de un abeto. Y luego, quítate.", "Embiste recto y no sabe parar. Un tronco le duele más que tu espada."],
+		after = ["Anoche pasó un ciervo por aquí. De los de verdad. Bajé la lanza."],
+		barks = ["Algo se mueve ahí.", "No te alejes del fuego.", "Recto. Siempre embisten recto."], after_barks = ["Hoy no se mueve nada malo."],
+	},
+	fiz = {
+		name = "Fiz", role = "el que recuerda", mood = "sorrow", clip = "sit", raigal = true,
+		lines = ["Cinco árboles, cinco guardianas… y cinco que los velaban. De esos ya no habla nadie. Yo tampoco debería.", "Mi abuelo vio hundirse el árbol. Decía que uno de los que velaban bajó con él, abrazado al tronco.", "Tienes las manos de alguien que ha sostenido algo muy pesado."],
+		after = ["Ya lo sé. No hace falta que digas nada. Siéntate un rato."],
+		barks = ["Calla. ¿No lo oyes respirar?", "Acércate, que la lumbre es larga."], after_barks = ["Ya no respira: canta."],
+	},
+	noa = {
+		name = "Noa", role = "la rastreadora", mood = "joy", clip = "idle", raigal = true,
+		path = [Vector2(-6.5, -419), Vector2(-16, -420.5), Vector2(-20, -421.5), Vector2(-25, -428), Vector2(-20.5, -437), Vector2(-9, -438), Vector2(-3, -427)],
+		lines = ["¿Has venido por el desfiladero? ¿Y las raíces? … ¿Las has cortado? ¡Roi, que las ha cortado!", "Mi hermano dice que no me aleje. Pero entre los abetos grandes hay ámbar, y él no lo ha visto.", "El barranco se cruza por el camino. Si te caes, sigue el fondo hasta la cuesta."],
+		after = ["¡He llegado hasta el valle! ¡Hay un lago! ¡Nadie me había dicho lo del lago!"],
+		barks = ["Huellas nuevas…", "¿Cómo es el valle?"], after_barks = ["¡Mañana vuelvo al lago!"],
+	},
 }
 const PACE := 1.35
 const BARK_DISTANCE := 7.0
@@ -140,7 +180,12 @@ func _sit() -> void:
 
 # The awakening of the tree changes every face.
 func _cheer() -> void:
-	model.feel("joy" if Game.tree_restored else person.mood)
+	model.feel("joy" if _relieved() else person.mood)
+
+
+# Whether their tree is awake.
+func _relieved() -> bool:
+	return Game.tree_restored and not person.has("raigal")
 
 
 func _carry(path: String, bone: String, where: Transform3D) -> void:
@@ -181,11 +226,11 @@ func _stroll(offset: Vector3, near: bool, delta: float) -> void:
 		model.loop(person.get("stride", "walk"), PACE / 1.5)
 
 
-# The anvil rings when the hammer comes down.
+# The anvil rings when the hammer comes down, and the wood under the axe.
 func _hammer() -> void:
 	var beat := model.animation.current_animation_position
 	if beat >= 0.5 and last_beat < 0.5:
-		Sound.play("hammer", global_position)
+		Sound.play("hammer" if person.tool == "hammer" else "wood", global_position)
 		if person.tool == "hammer":
 			Game.sparks(global_transform * (model.basis.z * 0.95 + Vector3.UP * 1.05), Color("ffb050"), 12, 4.0, 0.3)
 	last_beat = beat
@@ -196,7 +241,7 @@ func _bark(distance: float, delta: float) -> void:
 	if until_bark > 0.0 or distance > BARK_DISTANCE:
 		return
 	until_bark = randf_range(9.0, 18.0)
-	$Bark.text = person.after_barks.pick_random() if Game.tree_restored else person.barks.pick_random()
+	$Bark.text = person.after_barks.pick_random() if _relieved() else person.barks.pick_random()
 	_cheer()
 	model.speak($Bark.text)
 	var tween := create_tween()
@@ -263,6 +308,6 @@ func _sell_item(item: String) -> void:
 
 # One thing at a time, so that coming back is worth it.
 func _talk() -> void:
-	var lines: Array = person.after if Game.tree_restored else person.lines
+	var lines: Array = person.after if _relieved() else person.lines
 	await UI.say(person.name, [lines[next_line % lines.size()]])
 	next_line += 1

@@ -26,19 +26,19 @@ const TALLER := {
 
 
 func _initialize() -> void:
-	if "stag" in OS.get_cmdline_user_args():
-		stag()
-		quit()
-		return
+	# Names: only those.
+	var only := OS.get_cmdline_user_args()
 	rng.seed = 7
-	animations()
-	var sword: MeshInstance3D = read(packs + "x_fantasy-props-megakit/Exports/glTF/Sword_Bronze.gltf").find_children("*", "MeshInstance3D")[0]
-	sword.name = "sword"
-	keep("hero", sword, "steel")
+	if only.is_empty():
+		animations()
+		var sword: MeshInstance3D = read(packs + "x_fantasy-props-megakit/Exports/glTF/Sword_Bronze.gltf").find_children("*", "MeshInstance3D")[0]
+		sword.name = "sword"
+		keep("hero", sword, "steel")
 	for file in DirAccess.get_files_at(people):
-		if file.ends_with(".glb"):
+		if file.ends_with(".glb") and (only.is_empty() or file.get_basename() in only):
 			person(file.get_basename())
-	stag()
+	if only.is_empty() or "stag" in only:
+		stag()
 	quit()
 
 

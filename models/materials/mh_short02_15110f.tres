@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/mh_short02.webp" id="1_117vc"]
+
+[resource]
+transparency = 4
+cull_mode = 2
+albedo_color = Color(0.11745147, 0.097756796, 0.08790945, 1)
+albedo_texture = ExtResource("1_117vc")
+metallic_specular = 0.3
+roughness = 0.55

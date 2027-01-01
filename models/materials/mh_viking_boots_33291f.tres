@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/mh_viking_boots.webp" id="1_fsp3d"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.26516145, 0.21592481, 0.16668811, 1)
+albedo_texture = ExtResource("1_fsp3d")
+roughness = 0.92

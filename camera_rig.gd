@@ -13,6 +13,8 @@ const SNAP_DISTANCE := 12.0
 const NEAREST := 2.2
 const FARTHEST := 9.5
 const NOTCH := 0.7
+# Closer than this the player is not drawn.
+const HIDE := 0.9
 # From the face of the one who talks to the camera.
 const CLOSE := 1.3
 
@@ -76,6 +78,9 @@ func _physics_process(delta: float) -> void:
 		global_position = target
 	else:
 		global_position = global_position.lerp(target, 1.0 - exp(-FOLLOW * delta))
+	# With the back to a wall it would see the head from inside.
+	if $Camera3D.current:
+		player.model.visible = get_hit_length() > HIDE
 
 
 # Goes to the face of someone, from the side where the player stands, and stays with it. Called on every frame

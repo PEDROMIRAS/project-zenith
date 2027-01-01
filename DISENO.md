@@ -23,7 +23,10 @@ Un guardián sin memoria recorre un mundo abierto para devolver la vida a los á
 
 ### Las guardianas
 
-Cada pueblo tiene una guardiana unida al árbol de luz de su región, inspirada en las guardianas de Dark Souls. Nacieron del árbol y son parte de él: si se marchita, ellas también. Alba es la primera.
+Cada pueblo tiene una guardiana unida al árbol de luz de su región, inspirada en las guardianas de Dark Souls. Nacieron del árbol y son parte de él: si se marchita, ellas también. Alba es la primera; la segunda es Hedra.
+
+- **Alba**, de la aldea: joven, dulce, no duerme.
+- **Hedra**, de Raigal *(propuesta)*: más vieja, severa y orgullosa. Nunca se la ve comer. Recibe al protagonista con «Llegas tarde» y se le escapa un «otra vez». Su árbol no se marchitó en pie: se hundió bajo las ruinas.
 
 Funciones (las dos primeras ya están en el juego; el resto es *propuesta*):
 
@@ -41,7 +44,7 @@ Orden y poderes *(propuesta)*:
 | Región | Árbol y pueblo | Poder | Qué abre |
 |---|---|---|---|
 | Prado (inicio) | Alba | Destello: golpe de luz | Quema raíces oscuras que cortan el paso |
-| Bosque profundo (la tierra, hecha) | Por definir | Impulso: esquiva más larga | Cruza huecos |
+| Bosque profundo (la tierra y el pueblo, hechos) | Árbol hundido bajo las ruinas *(propuesta)*. Raigal, de leñadores, con Hedra | Impulso: esquiva más larga | Cruza huecos |
 | Costa y pantano | Por definir | Raíz: gancho de luz | Alcanza sitios elevados |
 | Desierto con ruinas | Por definir | Escudo de luz | Atraviesa tormentas de arena |
 | Montaña nevada | Por definir | Llama: luz permanente | Resiste el frío y la oscuridad |
@@ -106,7 +109,7 @@ El objetivo es superar las 10 horas. Es mucho contenido para un mundo abierto, a
 ## Por decidir
 
 - Nombres del protagonista, del dios olvidado y del mundo.
-- Las otras cuatro guardianas y sus pueblos.
+- Las otras tres guardianas y sus pueblos.
 - Cuántos finales hay y qué decide el jugador.
 - Música. Los efectos y el ambiente ya están, con grabaciones reales.
 - Versión web: el navegador obliga a gráficos más ligeros.

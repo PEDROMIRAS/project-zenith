@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://models/textures/fabric_leather.webp" id="1_x4ns5"]
+[ext_resource type="Texture2D" path="res://models/textures/fabric_leather_normal.webp" id="2_o0wyi"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.3242455, 0.24546683, 0.2011538, 1)
+albedo_texture = ExtResource("1_x4ns5")
+roughness = 0.6
+normal_enabled = true
+normal_texture = ExtResource("2_o0wyi")
+uv1_scale = Vector3(2.106046, 2.106046, 2.106046)

@@ -4,7 +4,7 @@ RPG de acción en 3D hecho con Godot 4.8. Un guardián sin memoria recorre el mu
 
 ![Pantalla de título, con la aldea al atardecer](docs/images/titulo.jpg)
 
-**Estado (31 de diciembre de 2026):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero hacia la segunda región, el Bosque Profundo. De ella están hechos la tierra, que se puede recorrer entera, y un enemigo propio; aún no tiene pueblo, árbol ni jefe.
+**Estado (1 de enero de 2027):** la primera región, el valle de Alba, se juega de principio a fin: aldea, lago, bosque y templo con su jefe. Al sanar el árbol se consigue el primer poder, un tajo de luz, que abre el desfiladero hacia la segunda región, el Bosque Profundo. De ella están hechos la tierra, que se puede recorrer entera, un enemigo propio y el pueblo con su guardiana; aún no tiene árbol ni jefe.
 
 ## El valle de Alba
 
@@ -45,13 +45,19 @@ Detrás del templo, unas raíces que el acero no corta cierran la salida del val
 
 ## El Bosque Profundo
 
-Al otro lado del desfiladero, sin cortes, empieza un bosque mucho más viejo y oscuro. El camino pasa junto a un campamento encendido y sin nadie, cruza un barranco y termina en unas ruinas:
+Al otro lado del desfiladero, sin cortes, empieza un bosque mucho más viejo y oscuro. El camino pasa por Raigal, el pueblo de los leñadores, cruza un barranco y termina en unas ruinas:
 
 | | |
 |---|---|
 | ![El camino entra en un bosque con bruma, al pie de una pared de roca](docs/images/bosque_profundo.jpg) | ![Columnas en ruinas en un claro lleno de helechos](docs/images/ruinas.jpg) |
 
-Allí vive el ciervo marchito, que embiste con la cornamenta por delante:
+En Raigal viven siete personas alrededor de un fuego que nunca se ha apagado. Lo guarda Hedra, más vieja que Alba y bastante menos amable:
+
+| | |
+|---|---|
+| ![Casas de piedra con tejados de musgo y luz en las ventanas, entre abetos](docs/images/raigal.jpg) | ![Hedra, de verde oscuro y pelo gris, junto al fuego](docs/images/hedra.jpg) |
+
+Entre los abetos vive el ciervo marchito, que embiste con la cornamenta por delante:
 
 ![El protagonista ante un ciervo enorme con el cráneo al aire y raíces en el lomo](docs/images/ciervo.jpg)
 
@@ -86,9 +92,9 @@ Probado en Windows con una RTX 3070 Ti: unas 60 imágenes por segundo o más a 2
 | E | Hablar, recoger, abrir y cerrar puertas, abrir cofres, pescar y continuar |
 | Esc | Pausa, ajustes y controles |
 
-Los enemigos brillan en dorado justo antes de golpear: rueda, o golpéalos antes para interrumpirlos. Al caer dejan luz, que sirve para mejorar. Descansar junto a Alba te cura, rellena los frascos y guarda la partida, pero las criaturas vuelven. Al cerrar la ventana también se guarda. Si caes, despiertas junto a Alba y tu luz se queda donde caíste: si vuelves a caer antes de recogerla, la pierdes.
+Los enemigos brillan en dorado justo antes de golpear: rueda, o golpéalos antes para interrumpirlos. Al caer dejan luz, que sirve para mejorar. Descansar junto a Alba te cura, rellena los frascos y guarda la partida, pero las criaturas vuelven. Al cerrar la ventana también se guarda. Junto a Hedra, en Raigal, es igual. Si caes, despiertas donde descansaste por última vez y tu luz se queda donde caíste: si vuelves a caer antes de recogerla, la pierdes.
 
-En la aldea se gasta la luz:
+En los pueblos se gasta la luz:
 
 | Vecino | Dónde | Mejora |
 |---|---|---|
@@ -97,6 +103,9 @@ En la aldea se gasta la luz:
 | Nerea | Botica | Frasco de savia: un trago más. Vende aceite para la espada |
 | Iria | Carro del mercado | Amuleto: las criaturas sueltan más luz. Vende manzanas |
 | Bruna | Taberna El Rescoldo | Vende guiso y alquila la cama |
+| Hedra | Raigal, junto al fuego | Vigor, como Alba |
+| Antía | Raigal, la mesa de la resina | Vende aceite para la espada |
+| Maruxa | Raigal, el caldero | Vende guiso y manzanas |
 
 Dormir en la taberna cura y guarda como el descanso con Alba, y además aumenta la vida máxima hasta que caigas. Desde entonces despiertas allí, hasta que descanses en otro sitio.
 
@@ -106,7 +115,7 @@ En el valle hay objetos escondidos, y las criaturas sueltan alguno a veces. Usar
 
 Para pescar, acércate a la orilla del lago o de la poza y pulsa E. Cuando salga «!», tira con E, clic o Espacio antes de un segundo. Luego mantén pulsado para que suba el recuadro dorado y suelta para que baje: mientras el pez esté dentro, la barra de la derecha se llena; si se vacía, se suelta. Con un enemigo cerca no se puede, y un golpe lo corta. De momento, el pez solo se guarda.
 
-En la bolsa caben cinco de cada cosa. Lo demás se guarda en un cofre: hay uno en la plaza y otro en el cuarto de la taberna, y los dos dan a las mismas cosas.
+En la bolsa caben cinco de cada cosa. Lo demás se guarda en un cofre: hay uno en la plaza, otro en el cuarto de la taberna y otro en Raigal, y los tres dan a las mismas cosas.
 
 ![Pantalla del cofre, con la bolsa a un lado y lo guardado al otro](docs/images/cofre.jpg)
 
@@ -142,7 +151,8 @@ El diseño completo del juego está en [DISENO.md](DISENO.md), y lo hecho, lo pe
 - [x] Animales, puertas que se abren y se cierran, cofres e inventario nuevo
 - [x] Bosque Profundo, parte 1: la tierra, con criaturas, animales y cosas que encontrar
 - [x] Bosque Profundo, parte 2: el ciervo marchito, segundo tipo de enemigo
-- [ ] Bosque Profundo: pueblo con su guardiana, árbol de luz, jefe y poder
+- [x] Bosque Profundo, parte 3: Raigal y su guardiana
+- [ ] Bosque Profundo, parte 4: árbol de luz, jefe y poder
 - [ ] Música
 - [ ] Versión web
 

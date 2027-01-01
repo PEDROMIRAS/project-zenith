@@ -15,15 +15,23 @@ const HOMES := [
 	["iria", "low", -33, 13, 113, [Vector2(-24, 13.2), Vector2(-16, 15.5), Vector2(-7, 15.2), Vector2(0, 17)]],
 	["elio", "tall", 34, 21, -123, [Vector2(28.2, 15), Vector2(24, 11), Vector2(17, 9.9), Vector2(8, 9), Vector2(0, 10)]],
 ]
+# Raigal, the village of the deep forest: the same, but each way ends by its fire.
+const RAIGAL := [
+	["hedra", "tall_deep", -35, -432, 79, [Vector2(-24, -430), Vector2(-15, -426)]],
+	["roi", "low_deep", -28, -410, 145, [Vector2(-21, -419), Vector2(-15, -425)]],
+	["antia", "low_deep", -6, -405, 190, [Vector2(-7, -414), Vector2(-10, -423)]],
+	["maruxa", "tall_deep", 9, -437, -75, [Vector2(0, -434), Vector2(-9, -428)]],
+	["brais", "low_deep", -1.5, -448.5, -35, [Vector2(-7, -440), Vector2(-11, -432)]],
+]
 const TAVERN := ["", "", 20, -14, -58, [Vector2(13.8, -8.2), Vector2(9.5, -3)]]
 const FIELD := Rect2(14, 13, 12, 12)
 # The way out of the valley, behind the tree: where it begins, where its roots stand and where it opens to the deep forest.
 const GORGE := -302.0
 const GATE := -309.0
 const GORGE_END := -347.0
-# The deep forest on the other side: where it ends, its two clearings (x, z and radius) and the gully that crosses it.
+# The deep forest on the other side: where it ends, its two clearings (x, z and radius; the first is that of Raigal) and the gully that crosses it.
 const DEEP_END := -606.0
-const GLADES: Array[Vector3] = [Vector3(-13, -428, 16), Vector3(4, -574, 23)]
+const GLADES: Array[Vector3] = [Vector3(-13, -428, 30), Vector3(4, -574, 23)]
 const GULLY := -494.0
 # The waterfall behind the village: the foot of its cliff, where it looks (into the morning sun), its pool and the height of the water.
 const FALL := Vector2(-30, 83)
@@ -44,7 +52,7 @@ var taken: Array[Vector3] = []
 var data: Object
 # Scenes used by the layout, by name.
 var used := {}
-# From every door to the street, as in HOMES.
+# From every door to the street, as in HOMES, or to the fire of Raigal.
 var lanes: Array[PackedVector2Array] = []
 
 # Where a mark of a house stands in the valley.
@@ -53,7 +61,7 @@ func mark(res: String, n: String, x: float, z: float, yaw: float) -> Vector3:
 # Metres to the nearest way of a house.
 func lane(x: float, z: float) -> float:
 	var near := INF
-	if z > -36.0 and absf(x) < 40.0:
+	if z > -36.0 and absf(x) < 40.0 or raigal(x, z) < 0.0:
 		var here := Vector2(x, z)
 		for way in lanes:
 			for i in way.size() - 1:
@@ -110,12 +118,16 @@ func gully(x: float, z: float) -> float:
 # Metres beyond the edge of the nearest clearing; negative inside.
 func glade(x: float, z: float) -> float:
 	return minf(Vector2(x - GLADES[0].x, z - GLADES[0].y).length() - GLADES[0].z, Vector2(x - GLADES[1].x, z - GLADES[1].y).length() - GLADES[1].z)
+# The same, only for that of Raigal.
+func raigal(x: float, z: float) -> float:
+	return Vector2(x - GLADES[0].x, z - GLADES[0].y).length() - GLADES[0].z
 func deep_land(x: float, z: float) -> float:
 	var d := deep(x, z)
 	var fine := n2.get_noise_2d(x * 1.2, z * 1.2) * 5.0
-	var calm := smoothstep(-4.0, 12.0, glade(x, z)) * smoothstep(GORGE_END - 4.0, -380.0, z)
-	var h := lerpf(9.4, 4.5, smoothstep(-352.0, -425.0, z)) + 6.0 * smoothstep(-505.0, -560.0, z)
-	h += (n1.get_noise_2d(x, z) * 9.0 + n2.get_noise_2d(x, z) * 0.9) * calm + n2.get_noise_2d(x * 2.0, z * 2.0) * 0.25
+	# Flat as far as the houses reach.
+	var calm := minf(smoothstep(-4.0, 12.0, glade(x, z)), smoothstep(0.0, 12.0, raigal(x, z))) * smoothstep(GORGE_END - 4.0, -380.0, z)
+	var h := lerpf(9.4, 4.5, smoothstep(-352.0, -400.0, z)) + 6.0 * smoothstep(-505.0, -560.0, z)
+	h += (n1.get_noise_2d(x, z) * 9.0 + n2.get_noise_2d(x, z) * 0.9) * calm + n2.get_noise_2d(x * 2.0, z * 2.0) * 0.25 * smoothstep(0.0, 6.0, raigal(x, z))
 	# Steep everywhere but where the way goes down to it.
 	var bank := lerpf(21.0, 9.0, smoothstep(3.0, 11.0, deep_path(x, z)))
 	h -= 6.0 * (1.0 - smoothstep(2.0, bank, gully(x, z))) * (1.0 - smoothstep(-3.0, 6.0, d))
@@ -207,7 +219,7 @@ func _initialize() -> void:
 	root.add_child(t)
 	await process_frame
 	data = t.data
-	for h in HOMES + [TAVERN]:
+	for h in HOMES + [TAVERN] + RAIGAL:
 		var door := mark("house_" + h[1] if h[1] else "tavern", "Doorstep", h[2], h[3], h[4])
 		lanes.append(PackedVector2Array([Vector2(door.x, door.z)] + h[5]))
 	for rx in [-1, 0]:
@@ -237,9 +249,10 @@ func _initialize() -> void:
 			path = maxf(path, 1.0 - smoothstep(1.0, 2.4, trail(x, z) + j))
 			path = maxf(path, 0.9 * (1.0 - smoothstep(1.0, 2.6, deep_path(x, z) + j * 1.4)) * smoothstep(GORGE_END + 2.0, GORGE_END - 3.0, z))
 			var past := deep(x, z) if z < GORGE_END else INF
-			# Trodden, and worn among the ruins.
-			if past < 0.0:
-				path = maxf(path, (0.75 if z > GULLY else 0.4 + j * 0.5) * (1.0 - smoothstep(-9.0, -2.0, glade(x, z) + j * 5.0)))
+			# Trodden around the fire of Raigal, and worn among the ruins.
+			if past < 0.0 and z < GULLY:
+				path = maxf(path, (0.4 + j * 0.5) * (1.0 - smoothstep(-9.0, -2.0, glade(x, z) + j * 5.0)))
+			path = maxf(path, 0.85 * (1.0 - smoothstep(9.0, 13.0, raigal(x, z) + GLADES[0].z + j * 4.0)))
 			var plaza := 1.0 - smoothstep(9.5, 12.5, Vector2(x, z + 1).length() + j * 2.0)
 			# The way from the wall to the plaza and out to the north is paved too.
 			plaza = maxf(plaza, (1.0 - smoothstep(1.5, 2.6, absf(x - path_x(z)) + j)) * smoothstep(-34.0, -28.0, z) * (1.0 - smoothstep(34.0, 39.0, z)))
@@ -285,7 +298,7 @@ func put(n: String, res: String, x: float, z: float, yaw := 0.0, s := 1.0, sink 
 		sink += steep.length() * 0.45 * s
 	var y: float = data.get_height(Vector3(x, 0, z)) - sink + above
 	var v := [b.x.x, b.y.x, b.z.x, b.x.y, b.y.y, b.z.y, b.x.z, b.y.z, b.z.z, x, y, z]
-	var name := n if n in ["Player", "NPC", "LightTree", "Boss", "Well", "Tavern", "Forge"] or n.begins_with("Villager") else n + str(counts[n])
+	var name := n if n in ["Player", "NPC", "Hedra", "LightTree", "Boss", "Well", "Tavern", "Forge"] or n.begins_with("Villager") else n + str(counts[n])
 	out += "\n[node name=\"%s\" parent=\".\" instance=ExtResource(\"%s\")]\ntransform = Transform3D(%s)\n%s" % [name, res, ", ".join(v.map(func(f): return str(snappedf(f, 0.001)))), extra]
 
 # Like put, but at an exact place instead of on the ground.
@@ -405,16 +418,37 @@ func woods() -> void:
 		if beyond(at.x, at.y) < 0.5 and trail(at.x, at.y) > 3.0:
 			put("Boulder", "rock%d" % (1 + dice.randi() % 6), at.x, at.y, dice.randf() * 360.0, dice.randf_range(0.7, 1.6), 0.3, 1.0)
 
-# The deep forest: old firs, a camp with nobody in it, the ruins at the end, and what lives there. With dice of its own, not to move the rest.
+# The village of the deep forest: five houses around a fire, what they live on and who lives there.
+func raigal_village() -> void:
+	var c := GLADES[0]
+	for h in RAIGAL:
+		house("House", "house_" + h[1], h[2], h[3], h[4])
+		put("Home", "home_" + h[0], h[2], h[3], h[4], 1, 0, 0, "", preload("res://tools/props.gd").FLOOR)
+	put("FirePit", "props/fire_pit", c.x, c.y, 20, 1, 0, 2)
+	put("Fire", "fire", c.x, c.y, 0, 1, 0, 0, "", 0.25)
+	put("Hedra", "hedra", c.x + 0.8, c.y - 3.2, 64, 1, 0, 1.0)
+	put("Chest", "chest", c.x - 4.6, c.y - 3.4, 50, 1, 0, 1.2)
+	for p in [
+		["bench", -15.8, -429.4, 62], ["bench", -11.4, -425.2, 210], ["log", -16.6, -425.4, 130],
+		["woodpile", -21.2, -411.6, 55], ["woodpile", -33.4, -414.6, 145], ["stump", -20.6, -415.6, 0], ["log", -24.6, -417.4, 40],
+		["table", -11.6, -410.6, 190], ["shelf", -11.6, -410.6, 190, 0.81], ["cabinet", -10.9, -407.6, 190], ["bag", -13.2, -409.0, 40], ["barrel", -1.0, -409.6, 0],
+		["cauldron", 2.6, -429.6, 20], ["table", 5.0, -430.4, 15], ["crate_carrots", 3.2, -432.2, 100], ["apples", 6.6, -431.6, 0], ["crate", 12.2, -431.6, 20],
+		["weapons", -9.4, -446.2, 145], ["dummy", -11.6, -444.2, 160], ["barrel", 4.2, -445.6, 0], ["barrel", 3.5, -444.8, 50], ["bucket", -24.6, -435.6, 0], ["crate", -30.6, -438.0, 15], ["wagon", 3.4, -412.4, 62],
+	]:
+		put(p[0].to_pascal_case(), "props/" + p[0], p[1], p[2], p[3], 1, 0, 1.2, "", p[4] if p.size() > 4 else 0.0)
+	for l in [[5.4, -415.6, 200], [-23.8, -421.4, 90], [-18.0, -441.0, 0], [-1.6, -430.6, 250]]: put("Lamp", "lamp", l[0], l[1], l[2], 1, 0, 1.5)
+	var neighbours := {
+		"roi": [-20.0, -416.4, -37], "antia": [-11.45, -409.7, 190], "maruxa": [2.3, -430.6, 17], "brais": [-15.6, -446.4, 200], "fiz": [-15.74, -429.37, 62], "noa": [-7, -419, 0],
+	}
+	for who in neighbours:
+		var at: Array = neighbours[who]
+		put("Villager" + who.capitalize(), "villager", at[0], at[1], at[2], 1, 0, 1.0, "who = \"%s\"\n" % who)
+
+# The deep forest: old firs, Raigal, the ruins at the end, and what lives there. With dice of its own, not to move the rest.
 func deep_forest() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 117
-	var camp := GLADES[0]
-	put("FirePit", "props/fire_pit", camp.x, camp.y, 20, 1, 0, 2)
-	put("Fire", "fire", camp.x, camp.y, 0, 1, 0, 0, "", 0.25)
-	for c in [["log", 2.6, 0.6, 80], ["log", -1.4, -2.4, -25], ["crate", -4.6, 2.2, 15], ["crate", -5.2, 1.0, 60], ["barrel", -4.2, 3.6, 0], ["bag", -3.4, 2.6, 30], ["bucket", 1.6, 2.8, 0]]:
-		put("Camp" + c[0].to_pascal_case(), "props/" + c[0], camp.x + c[1], camp.y + c[2], c[3], 1, 0, 1.2)
-	put("Chest", "chest", camp.x - 3.4, camp.y - 3.6, 40, 1, 0, 1.2)
+	raigal_village()
 	var ruins := GLADES[1]
 	for k in 10:
 		var angle := TAU * (k + 0.5) / 10.0 + PI / 2
@@ -424,10 +458,11 @@ func deep_forest() -> void:
 		put("Fallen", "column_fallen", ruins.x + c[0], ruins.y + c[1], c[2], 1, 0, 3.5)
 	for c in [[-6, -19, 8], [0, -20, 0], [6, -19, -8], [-19, -5, 80], [19, -3, -82]]:
 		put("RuinWall", "ruin_wall", ruins.x + c[0], ruins.y + c[1], c[2], 1, 0.4, 3.5)
-	for t in [["apple", 24, -391], ["oil", -34, -407], ["amber", 38, -446], ["apple", -44, -462], ["amber", -19, -493], ["oil", 33, -520], ["apple", -30, -548], ["amber", 4, -589]]:
+	for t in [["apple", 24, -391], ["oil", -47, -402], ["amber", 38, -446], ["apple", -44, -462], ["amber", -19, -493], ["oil", 33, -520], ["apple", -30, -548], ["amber", 4, -589]]:
 		put("Pickup", "pickup", t[1], t[2], 0, 1, 0, 1.5, "item = \"%s\"\nid = \"%s_%d\"\n" % [t[0], t[0], int(-t[2])])
-	for e in [[31, -398], [-32, -443], [-14, -474], [34, -508], [12, -586]]: put("Stag", "withered_stag", e[0], e[1])
-	for z in [-456, -526, -570]: put("Lair", "pack", deep_x(z), z, 0, 1, 0, 0)
+	for e in [[31, -398], [30, -462], [-2, -474], [34, -508], [12, -586]]: put("Stag", "withered_stag", e[0], e[1])
+	# Far enough from the houses.
+	for z in [-470, -526, -570]: put("Lair", "pack", deep_x(z), z, 0, 1, 0, 0)
 	# The giants, first: the rest grows where they leave room.
 	for k in 420:
 		var x := dice.randf_range(-76, 76)
@@ -458,7 +493,7 @@ func deep_forest() -> void:
 				put("Rock", "rock%d" % (kind + 3 * (gx & 1)), x, z, turn, 0.8 + 1.3 * s, 0.25, 2.2)
 			elif roll < 0.88 and free_at(x, z, 2.2):
 				put("Stump", ["stump", "log"][kind % 2], x, z, turn, 1.0 + 0.6 * s, 0.08, 2.2)
-	for a in [["stag", 44, -420], ["doe", 40, -424], ["doe", 47, -426], ["stag", -42, -520], ["doe", -38, -525], ["rabbit", 14, -372], ["rabbit", -26, -430], ["rabbit", 20, -545], ["raven", 9, -566], ["raven", -5, -580], ["raven", 0, -574, 16, "aloft = true\n"]]:
+	for a in [["stag", 44, -420], ["doe", 40, -424], ["doe", 47, -426], ["stag", -42, -520], ["doe", -38, -525], ["rabbit", 14, -372], ["rabbit", -46, -424], ["rabbit", 20, -545], ["raven", 9, -566], ["raven", -5, -580], ["raven", 0, -574, 16, "aloft = true\n"]]:
 		put("Animal", "animal", a[1], a[2], 0, 1, 0, 0, "kind = \"%s\"\n%s" % [a[0], a[4] if a.size() > 4 else ""], a[3] if a.size() > 3 else 0.0)
 
 # Animals: kind, x, z, how far above the ground and what else. The deer stay by the waterfall until the tree is healed.
@@ -689,7 +724,7 @@ func deep_floor(lists: Array) -> void:
 		var j := n2.get_noise_2d(x * 0.9 + 40, z * 0.9)
 		var way := deep_path(x, z)
 		var open := glade(x, z)
-		if deep(x, z) > -0.3 or way < 1.8 + j or open < -7.0 + j * 5.0 and (z > GULLY or j < -0.1) or slope(x, z).length() > 1.0:
+		if deep(x, z) > -0.3 or way < 1.8 + j or open < -7.0 + j * 5.0 and z < GULLY and j < -0.1 or raigal(x, z) + GLADES[0].z < 11.0 + j * 4.0 or lane(x, z) < 1.35 + j * 0.5 or indoors(x, z) or slope(x, z).length() > 1.0:
 			continue
 		# Seas of fern, nettles in the hollows, grass where some light comes in, and dead branches everywhere.
 		var id := -1
@@ -731,9 +766,9 @@ func grows(x: float, z: float, j: float, room := 0.0) -> bool:
 
 
 func indoors(x: float, z: float) -> bool:
-	return HOMES.any(func(h: Array) -> bool:
+	return (HOMES + RAIGAL).any(func(h: Array) -> bool:
 		var at := Vector2(x - h[2], z - h[3]).rotated(deg_to_rad(h[4]))
-		return absf(at.x) < (4.3 if h[1] == "low" else 3.3) and absf(at.y) < 3.3)
+		return absf(at.x) < (4.3 if h[1].begins_with("low") else 3.3) and absf(at.y) < 3.3)
 func add_to(list: Array, x: float, z: float, s: float) -> void:
 	list.append(rooted(x, z, rng.randf() * TAU, s))
 

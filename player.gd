@@ -99,7 +99,7 @@ func _ready() -> void:
 	model.hold(sheathed, "spine_03", on_back())
 	$Trail.sword = sword
 	if Game.rested:
-		position = Game.BED_PLACE if Game.at_inn else Game.REST_PLACE
+		position = Game.rest_place()
 		facing = Vector3.BACK if Game.at_inn else Vector3(-0.6, 0, -1).normalized()
 	model.face(facing)
 	if Game.lost_light > 0:

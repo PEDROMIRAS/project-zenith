@@ -1,6 +1,6 @@
 extends SceneTree
 # Builds props/ (trees, rocks, houses, temple, market) and the textures of the world from the downloaded packs.
-# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants, "fish" the one of the bag and "homes" the houses, their doors, the chest and the inside of the tavern.
+# PACKS as in build.sh; CARDS is the output of bake_plants.py and bake_trees.py. Pass "textures" to write only the textures, then import, then run again; "nature" makes only the plants, "fish" the one of the bag and "homes" the houses, their doors and furniture, the chest and the inside of the tavern.
 var packs := OS.get_environment("PACKS") + "/"
 var cards := OS.get_environment("CARDS") + "/"
 var village := packs + "x_medieval-village-megakit/Medieval Village MegaKit[Standard]/glTF/"
@@ -27,6 +27,8 @@ func _initialize() -> void:
 		materials()
 		houses()
 		tavern_inside()
+		homes()
+		woodpile()
 	else:
 		materials()
 		nature()
@@ -176,6 +178,8 @@ func materials() -> void:
 		pbr(n, n)
 	for n in ["wood_trim", "round_tiles", "plaster"]:
 		pbr(n, n)
+	# The roofs of Raigal, where the sun never dries them.
+	pbr("mossy_tiles", "round_tiles", 0.9, Color(0.5, 0.8, 0.34))
 	pbr("ornaments", "ornaments").metallic = 0.6
 	pbr("light_wood", "island_wood", 0.8, Color(1.25, 1.2, 1.1))
 	pbr("light_twigs", "island_twigs", 0.8, Color(1.25, 1.2, 1.1))
@@ -869,7 +873,7 @@ func kit(pile: Pile, piece: String, x: float, y: float, z: float, turn: float) -
 # The ridge runs along X and the door looks to +Z. The letters of each floor are its front walls:
 # D door, O open door, W window with shutters, w small window, . plain. Those with an open door have a floor and a hearth;
 # with two floors, also a loft: see homes() for what is inside.
-func house(n: String, span: int, fronts: Array, lower: String, upper: String, chimney: float) -> void:
+func house(n: String, span: int, fronts: Array, lower: String, upper: String, chimney: float, tiles := "round_tiles") -> void:
 	var pile := Pile.new()
 	var long: int = fronts[0].length() * 2
 	var half := long / 2.0
@@ -924,6 +928,9 @@ func house(n: String, span: int, fronts: Array, lower: String, upper: String, ch
 			loft(b, pile)
 	else:
 		shape(b, block(Vector3(long, top, 0.35)), Vector3(0, top / 2, deep - 0.08))
+	if tiles != "round_tiles":
+		pile.tools[tiles] = pile.tools.round_tiles
+		pile.tools.erase("round_tiles")
 	seen(b, lasting(n, pile))
 	for mark in [["Smoke", flue + Vector3(0, 3.1, 0)], ["Doorstep", Vector3(door, 0, deep + 1.1)]]:
 		var marker := Marker3D.new()
@@ -1010,6 +1017,9 @@ func houses() -> void:
 	commit("chest_lid", chest[1])
 	house("house_low", 6, ["WOW."], "Plaster", "Plaster", 0.6)
 	house("house_tall", 6, ["wOW", "W.W"], "UnevenBrick", "Plaster", -0.55)
+	# Those of the deep forest: all stone, under moss.
+	house("house_low_deep", 6, ["wOW."], "UnevenBrick", "UnevenBrick", 0.6, "mossy_tiles")
+	house("house_tall_deep", 6, ["WOw", "w.w"], "UnevenBrick", "UnevenBrick", -0.55, "mossy_tiles")
 
 
 func buildings() -> void:
@@ -1160,6 +1170,7 @@ func market() -> void:
 	goods("fire_pit", pit, true)
 	tavern_inside()
 	homes()
+	woodpile()
 	items()
 
 
@@ -1298,6 +1309,12 @@ func homes() -> void:
 		aldara = tall + [["Bookcase_2", -0.3, 3, -2.58, 0], ["BookGroup_Medium_1", -0.3, 3.76, -2.55, 0], ["BookGroup_Medium_2", -0.3, 4.16, -2.55, 0], ["BookGroup_Medium_3", -0.3, 4.54, -2.55, 0], ["Scroll_2", -0.4, 4.94, -2.55, 0], ["BookGroup_Small_1", -0.3, 3.16, -2.55, 0], ["BookGroup_Small_2", -2.65, 1.84, 2.1, 90], ["BookStand", 0.35, 3, 0.0, -160], ["Book_Stack_1", -2.1, table, 1.95, 30], ["Book_7", -1.7, table, 1.95, 80], ["CandleStick_Stand", -2.45, 0, 2.45, 0], ["Chair_1", -0.75, 0, -1.2, -120], ["Vase_4", 0.7, 0.7, -2.4, 0], ["Shelf_Arch", -2.79, 1.7, 2.0, 90]],
 		lia = tall + [["Nightstand_Shelf", -0.45, 3, -2.55, 0], ["Cage_Small", 0.75, 0.72, -2.35, 30], ["Rope_2", 0.4, 0, -1.4, 0], ["Shield_Wooden", -2.79, 1.9, 2.0, 90], ["Barrel", -2.4, 0, 2.45, 0], ["Bag", 0.5, 3, -0.1, 40], ["Rope_1", 0.45, 3, -2.3, 0]],
 		elio = tall + [["Nightstand_Shelf", -0.45, 3, -2.55, 0], ["FarmCrate_Carrot", 0.6, 0.7, -2.35, 0], ["Bag", 0.55, 0, -1.4, 60], ["Bag", -0.1, 0, -1.55, 10], ["Pickaxe_Bronze", 2.6, 0.55, 2.55, 40], ["Barrel_Apples", -2.4, 0, 2.45, 0], ["Vase_2", 0.45, 3, -0.1, 0], ["FarmCrate_Empty", 0.45, 3, -2.4, 90], ["Shelf_Simple", -2.79, 1.7, 2.0, 90], ["Vase_4", -2.62, 1.8, 2.1, 0]],
+		# Raigal.
+		hedra = tall + [["Bookcase_2", -0.3, 3, -2.58, 0], ["BookGroup_Medium_2", -0.3, 3.76, -2.55, 0], ["BookGroup_Small_3", -0.3, 4.16, -2.55, 0], ["Scroll_1", -0.4, 4.54, -2.55, 0], ["CandleStick_Stand", -2.45, 0, 2.45, 0], ["Banner_2", -2.72, 2.5, 1.2, 90], ["Chair_1", -0.75, 0, -1.2, -120], ["Shield_Wooden", -2.79, 1.9, -0.2, 90], ["Vase_2", 0.7, 0.7, -2.4, 0], ["Cauldron", 0.55, 0, -1.35, 30]],
+		roi = low + [["Workbench", 3.15, 0, 1.55, -90], ["Axe_Bronze", 3.1, 1.0, 1.5, 30], ["Whetstone", 0.1, 0, -2.2, 90], ["Crate_Wooden", 2.6, 0, 2.4, 12], ["Rope_2", 3.3, 0, 0.2, 0], ["Barrel", 3.3, 0, -0.5, 0], ["Peg_Rack", 3.0, 1.8, 2.79, 180], ["Stool", 2.25, 0, 0.7, 0], ["Bucket_Wooden_1", 0.7, 0, -1.6, 0]],
+		antia = low + [["Cabinet", 3.55, 0, 1.5, -90], ["Shelf_Arch", 3.79, 1.7, 0, -90], ["Shelf_Small_Bottles", 3.0, 1.5, 2.79, 180], ["Cauldron", 0.6, 0, -2.1, 20], ["Barrel", 3.3, 0, 0.0, 0], ["Vase_4", 3.3, 0, -0.7, 0], ["Book_Stack_2", 1.55, table, 1.75, 30], ["Potion_2", 1.2, table, 1.7, 0], ["SmallBottles_1", 3.5, 1.0, 1.7, 40], ["Stool", 2.25, 0, 0.7, 0], ["Bag", 2.5, 0, 2.4, 30]],
+		maruxa = tall + [["Nightstand_Shelf", -0.45, 3, -2.55, 0], ["Cauldron", 0.55, 0, -1.35, 30], ["Barrel_Apples", -2.4, 0, 2.45, 0], ["Shelf_Simple", -2.79, 1.7, 2.0, 90], ["Pot_1", -2.62, 1.8, 2.1, 0], ["Vase_4", -2.62, 1.8, 1.7, 0], ["FarmCrate_Carrot", 0.6, 0.7, -2.35, 0], ["Bag", 0.5, 3, -0.1, 40], ["Chair_1", -0.75, 0, -1.2, -120]],
+		brais = low + [["WeaponStand", 3.1, 0, 1.5, -90], ["Shield_Wooden", 3.79, 1.9, 0, -90], ["Banner_2", -0.4, 2.55, -2.72, 0], ["Crate_Metal", 2.7, 0, 2.4, 8], ["Barrel", 3.3, 0, 0.1, 0], ["Rope_1", 0.6, 0, -2.2, 0], ["Stool", 2.25, 0, 0.5, 0], ["Chain_Coil", 3.3, 0, -0.6, 0]],
 	}
 	for who in own:
 		var pile := Pile.new()
@@ -1311,6 +1328,26 @@ func homes() -> void:
 		candle.position = Vector3(1.35, 1.25, 0.6) if own[who][0][0] == "Bed_Twin1" else Vector3(-2.3, 3.9, -1.7)
 		add(b, candle, "Candle")
 		save(b, "home_" + who)
+
+
+# What Roi has cut, and what he cuts it with.
+func woodpile() -> void:
+	var pile := Pile.new()
+	for row in 5:
+		for i in 9 - row % 2:
+			var at := Vector3((i - (8 - row % 2) / 2.0) * 0.27, 0.13 + row * 0.235, 0.05 * sin(i * 2.3 + row))
+			tube(pile, "fir_bark", [at - Vector3(0, 0, 0.55), at + Vector3(0, 0, 0.55)], [0.13, 0.135], 8)
+			# Where the saw went through.
+			for end in [-1, 1]:
+				tube(pile, "planks", [at + Vector3(0, 0, 0.55 * end), at + Vector3(0, 0, 0.556 * end)], [0.125, 0.001], 8)
+	for x in [-1.3, 1.3]:
+		for z in [-0.4, 0.4]:
+			box(pile, "planks", Vector3(0.1, 1.5, 0.1), Vector3(x, 0.7, z))
+	goods("woodpile", pile, true)
+	var axe := Pile.new()
+	put(axe, fantasy + "Axe_Bronze.gltf", Transform3D.IDENTITY, { "": "steel" })
+	commit("axe", axe)
+	print("axe ", load("res://props/meshes/axe.res").get_aabb())
 
 
 func inner_wall(pile: Pile, kind: String, x: float, z: float, turn: float, y := 0.0) -> void:

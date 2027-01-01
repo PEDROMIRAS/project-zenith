@@ -7,6 +7,8 @@ const TITLE := "res://title.tscn"
 const WORLD := "res://main.tscn"
 # By the brazier where Alba watches: where the game resumes and the fallen come back.
 const REST_PLACE := Vector3(-2.6, 0.1, -4.6)
+# By the fire of Raigal, where Hedra watches.
+const DEEP_REST_PLACE := Vector3(-10.4, 4.6, -430.0)
 # By the bed of the inn, whose rooms are below the valley (see INSIDE in tools/world.gd).
 const BED_PLACE := Vector3(12.8, -59.9, -15.6)
 const UNDERGROUND := -30.0
@@ -21,7 +23,7 @@ const POOL_RADIUS := 10.5
 # What rises from each kind of ground.
 const EARTH := Color(0.5, 0.4, 0.28)
 const STONE := Color(0.55, 0.52, 0.48)
-# What each level costs; whoever sells it is written in villager.gd and npc.gd.
+# What each level costs; whoever sells it is written in villager.gd, npc.gd and hedra.gd.
 const UPGRADES := {
 	life = { title = "Vigor", effect = "Más vida máxima", costs = [60, 120, 200] },
 	sword = { title = "Filo de la espada", effect = "Cada golpe hace más daño", costs = [80, 200] },
@@ -50,7 +52,7 @@ const DREAMS := [
 ]
 const NO_DREAM := ["Duermes sin soñar. No sabías cuánto lo necesitabas."]
 # From the village to the way out behind the temple, by how far north they end.
-const AREAS := [[-34.0, "Aldea de Alba"], [-225.0, "Bosque del Susurro"], [-318.0, "Templo Marchito"], [-INF, "Bosque Profundo"]]
+const AREAS := [[-34.0, "Aldea de Alba"], [-225.0, "Bosque del Susurro"], [-318.0, "Templo Marchito"], [-397.0, "Bosque Profundo"], [-458.0, "Raigal"], [-INF, "Bosque Profundo"]]
 
 var save_path := "user://partida.json"
 var settings_path := "user://ajustes.cfg"
@@ -64,10 +66,13 @@ var has_slash := false
 var gorge_open := false
 var lost_light := 0
 var lost_place := Vector3.ZERO
-# Whether the player appears by the brazier instead of at the entrance of the village.
+# Whether the guardian of the deep forest has spoken to the player.
+var met_hedra := false
+# Whether the player appears where they last rested instead of at the entrance of the village.
 var rested := false
-# Where the last rest was: the bed of the inn or the brazier.
+# Where the last rest was: the bed of the inn, the fire of Raigal or, with neither, the brazier.
 var at_inn := false
+var at_raigal := false
 # One more point of life after sleeping in a bed, until the next fall.
 var comfort := false
 var dreams := 0
@@ -87,8 +92,10 @@ var freeze: SceneTreeTimer
 func _ready() -> void:
 	# Tests run with --script and must never touch the real game.
 	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
-		save_path = "user://prueba.json"
-		settings_path = "user://prueba.cfg"
+		# One for each script, so that they can run at once.
+		var script := "_".join(Array(OS.get_cmdline_args()).filter(func(a: String) -> bool: return a.ends_with(".gd")).map(func(a: String) -> String: return a.get_file().get_basename()))
+		save_path = "user://prueba_%s.json" % script
+		settings_path = "user://prueba_%s.cfg" % script
 	load_settings()
 
 
@@ -184,13 +191,19 @@ func area_at(place: Vector3) -> String:
 
 # --- resting, falling and saving
 
-func rest() -> void:
+func rest(raigal := false) -> void:
 	at_inn = false
+	at_raigal = raigal
 	_wake()
+
+
+func rest_place() -> Vector3:
+	return BED_PLACE if at_inn else DEEP_REST_PLACE if at_raigal else REST_PLACE
 
 
 func sleep() -> void:
 	at_inn = true
+	at_raigal = false
 	comfort = true
 	dreams += 1
 	_wake()
@@ -223,9 +236,11 @@ func new_game() -> void:
 	tree_restored = false
 	has_slash = false
 	gorge_open = false
+	met_hedra = false
 	lost_light = 0
 	rested = false
 	at_inn = false
+	at_raigal = false
 	comfort = false
 	dreams = 0
 	items = {}
@@ -239,9 +254,9 @@ func has_save() -> bool:
 
 func save() -> void:
 	var data := {
-		light = light, levels = levels, quest = quest, tree_restored = tree_restored, has_slash = has_slash, gorge_open = gorge_open,
+		light = light, levels = levels, quest = quest, tree_restored = tree_restored, has_slash = has_slash, gorge_open = gorge_open, met_hedra = met_hedra,
 		lost_light = lost_light, lost_place = [lost_place.x, lost_place.y, lost_place.z],
-		at_inn = at_inn, comfort = comfort, dreams = dreams, items = items, taken = taken, stored = stored,
+		at_inn = at_inn, at_raigal = at_raigal, comfort = comfort, dreams = dreams, items = items, taken = taken, stored = stored,
 	}
 	# Written apart first, so that a cut in the middle never ruins the previous save.
 	var file := FileAccess.open(save_path + ".new", FileAccess.WRITE)
@@ -269,11 +284,13 @@ func load_save() -> bool:
 	tree_restored = bool(data.get("tree_restored", false))
 	has_slash = bool(data.get("has_slash", false))
 	gorge_open = bool(data.get("gorge_open", false))
+	met_hedra = bool(data.get("met_hedra", false))
 	lost_light = maxi(0, int(data.get("lost_light", 0)))
 	var place: Array = data.get("lost_place", [])
 	if place.size() == 3:
 		lost_place = Vector3(place[0], place[1], place[2])
 	at_inn = bool(data.get("at_inn", false))
+	at_raigal = bool(data.get("at_raigal", false))
 	comfort = bool(data.get("comfort", false))
 	dreams = maxi(0, int(data.get("dreams", 0)))
 	for item in ITEMS:

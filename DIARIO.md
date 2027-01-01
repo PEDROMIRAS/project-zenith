@@ -20,7 +20,7 @@ Para cerrar una sesión y seguir otro día sin perder nada. Lo primero que hay q
 
 **Siguiente, propuesto y sin empezar:**
 
-- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **hechas la 1, la tierra, y la 2, el ciervo marchito**, ver [parte 1](#el-bosque-profundo-parte-1-la-tierra) y [parte 2](#el-bosque-profundo-parte-2-el-ciervo-marchito). Las partes 3 (pueblo y guardiana) y 4 (árbol, jefe y poder) necesitan decisiones de quien dirige el juego
+- El Bosque Profundo (segunda región). Va en cuatro partes ([diseño](docs/superpowers/specs/2026-12-31-bosque-profundo-design.md)): **hechas la 1, la tierra; la 2, el ciervo marchito, y la 3, el pueblo y su guardiana**, ver [parte 1](#el-bosque-profundo-parte-1-la-tierra), [parte 2](#el-bosque-profundo-parte-2-el-ciervo-marchito) y [parte 3](#el-bosque-profundo-parte-3-raigal-y-hedra). La 4 (árbol, jefe y poder) necesita decisiones de quien dirige el juego
 - Música
 - Que el personaje se pueda hacer una casa. Idea de quien dirige el juego, aplazada; saldría de las mismas piezas que las casas de la aldea
 - Versión web. Probado el 27 de diciembre de 2026 en el PC con el motor gráfico de los navegadores (`--rendering-method gl_compatibility`), todavía no en un navegador:
@@ -123,7 +123,7 @@ Hecho el 30 de diciembre de 2026 ([plan](docs/superpowers/plans/2026-12-30-tajo-
 
 - **Cómo va:** se mantiene el botón derecho o la K; la espada se enciende del todo a los 0,6 s y al soltar sale `light_slash.tscn`. Un golpe, rodar, saltar o abrir un menú lo cancelan sin gastarlo.
 - **Carga:** tres golpes acertados dan uno, dos como mucho; las marcas están bajo la vida.
-- **Para probarlo** sin tener que conseguirlo: `godot --path . --script ../project-zenith-recursos/scripts/try_slash.gd`, que usa la partida de las pruebas. No va a la vez que `tools/test.sh`.
+- **Para probarlo** sin tener que conseguirlo: `godot --path . --script ../project-zenith-recursos/scripts/try_slash.gd`, que usa la partida de las pruebas.
 - **Coste** en el bosque a 2560x1440: menos de 1 ms. La primera vez que se lanzaba había un tirón de una imagen (37 ms): ver la parte 2.
 - Lo comprueba `test_slash.gd`. Captura: `despues/tajo.jpg`.
 
@@ -186,7 +186,7 @@ Hecho el 31 de diciembre de 2026, a falta de que lo pruebe quien dirige el juego
 - **Color:** `DEEP` en `grading.gd`, más frío y con menos luz de relleno.
 - **Coste** a 2560x1440 (`deep_cost.gd`, imagen típica / 99 % por debajo de, en ms): camino 10,2 / 13,5; campamento 10,1 / 13,4; ruinas 9,9 / 11,9. El Bosque del Susurro da 13,0 / 15,4 en la misma medida. Al mirar desde las ruinas hacia el sur salió una sola imagen de 65 ms.
 - **De paso:** los ciervos asustados podían subir por la pared de la cascada y quedarse allí clavados, o meterse en un tronco. Corregido en `animal.gd`.
-- **Falta:** nadie menciona todavía este bosque y, si se muere aquí, se vuelve donde se descansó, en la aldea.
+- El campamento sin nadie pasó a ser Raigal en la parte 3.
 
 ### El Bosque Profundo, parte 2: el ciervo marchito
 
@@ -211,6 +211,21 @@ Hecha el 1 de enero de 2027. Pedida por quien dirige el juego: «un pequeño min
 - **De paso:** Mateo ya no dice que los peces no pican, sino que pican poco.
 - **Propuesto, sin que se pidiera:** también en la poza, tener que tirar cuando pica, y que la caña aparezca solo al pescar.
 - El chapoteo (`splash`) está hecho con el río y una burbuja; nadie lo ha oído todavía. Lo comprueba `test_fishing.gd`. Capturas: `fishing.gd`, en `project-zenith-recursos/scripts`.
+
+### El Bosque Profundo, parte 3: Raigal y Hedra
+
+Hecho el 1 de enero de 2027. Quien dirige el juego pidió seguir; **el pueblo, los nombres, las frases y el carácter de Hedra son propuesta mía**, a falta de su visto bueno.
+
+- **Raigal:** cinco casas de piedra con musgo en el tejado, alrededor del fuego que ya había. En las cinco se entra y cada una está amueblada según quién vive en ella. Cofre, mesa de resina, caldero, leñera y armero.
+- **Hedra** (`hedra.gd`, `hedra.tscn`): hace lo mismo que Alba, con el mismo código (`_offer()` en `npc.gd`). Si se descansa con ella, allí se despierta al caer o al abrir la partida (`at_raigal` y `rest_place()` en `game.gd`).
+- **Cómo se llega:** con el desfiladero abierto, el objetivo es «Busca a la guardiana del Bosque Profundo» y el rombo del minimapa la señala, hasta hablar con ella (`met_hedra`).
+- **Vecinos:** Roi, leñador; Antía, resinera (aceite); Maruxa, cocinera (guiso y manzanas); Brais, vigía, que cuenta cómo se vence al ciervo; Fiz, que recuerda a los que velaban los árboles, y Noa, rastreadora, hermana de Roi. En `villager.gd`, con `raigal = true`: el árbol del valle no les cambia las frases. Las de cuando sane el suyo ya están escritas, para la parte 4.
+- **Lo que queda abierto a propósito:** el árbol está hundido bajo las ruinas y Hedra aún no sabe cómo se llega. Es el enganche para la parte 4.
+- **Se movieron** dos ciervos, un grupo de criaturas y un aceite para que nada alcance el pueblo. En el primer valle no ha cambiado nada.
+- **Cómo se genera:** `RAIGAL` y `raigal_village()` en `tools/world.gd`; casas y muebles, con `props.gd -- homes`; las personas, con `raigal.sh`, en `project-zenith-recursos/scripts`, que solo toca a esas siete. `characters.gd` sin nombres rehace a todos, y el `hero.glb` de `people/` es más viejo que el prota actual.
+- **Coste** a 2560x1440 (típica / 99 %, en ms): entrada 9,9 / 12,0; fuego 8,6 / 11,0; salida 12,1 / 13,7. La plaza de la aldea da 10,4 / 11,9 en la misma medida.
+- **De paso:** con la espalda contra una pared, la cámara veía la cabeza del prota por dentro, también en las casas de la aldea. Ahora, tan cerca, no se dibuja (`HIDE` en `camera_rig.gd`).
+- Lo comprueban `test_raigal.gd`, `test_village.gd` y `test_world.gd`. Capturas: `raigal.gd` y `lineup.gd`.
 
 ## Revisión del 27 de diciembre de 2026
 
@@ -241,7 +256,7 @@ Los fallos se comprobaron con el juego en marcha, salvo donde se dice otra cosa.
 
 **Detalles menores:** no se recuerda la pantalla completa; Esc no hace nada en «¿Empezar de nuevo?»; dormir dos veces seguidas dice que la vida máxima aumenta y no lo hace; los colores de los botones están escritos dos veces en `_theme()`; 69 KB de recursos sin usar en `props/` (estandarte, taburete, hiedra y algunos materiales).
 
-**Para repetirlo:** `audit.gd` (1 a 3, 5, 6, 11 y 13) y `audit_title.gd` (4 y 12), en `project-zenith-recursos/scripts`. Usan la partida de prueba, y al principio de cada uno pone qué debe salir; el 29 de diciembre salió todo. No van a la vez que `tools/test.sh`.
+**Para repetirlo:** `audit.gd` (1 a 3, 5, 6, 11 y 13) y `audit_title.gd` (4 y 12), en `project-zenith-recursos/scripts`. Usan la partida de prueba, y al principio de cada uno pone qué debe salir; el 29 de diciembre salió todo.
 
 ```sh
 godot --headless --fixed-fps 60 --path . --script ../project-zenith-recursos/scripts/audit.gd
@@ -298,13 +313,14 @@ Reglas que valen para todo lo que se haga:
 | `2675024` | El Bosque Profundo, parte 1: la tierra |
 | `c5876ee` | El Bosque Profundo, parte 2: el ciervo marchito |
 | `f3cf4d4` | El editor ya no cambia el formato de las texturas del suelo |
-| siguiente | La pesca |
+| `4622b63` | La pesca |
+| siguiente | El Bosque Profundo, parte 3: Raigal y Hedra |
 
 ## Cómo se trabaja
 
 **Jugar:** abrir `project.godot` con Godot 4.8 y pulsar F5.
 
-**Pruebas:** `sh tools/test.sh` (cerca de un minuto). Usan su propia partida (`prueba.json`) y nunca tocan la de verdad.
+**Pruebas:** `sh tools/test.sh` (cerca de un minuto). Cada una usa su propia partida (`prueba_….json`) y nunca tocan la de verdad.
 
 **Texturas del suelo:** todas deben tener el mismo formato o el terreno falla. Sus `*_normal.webp.import` llevan `compress/normal_map=2` (sin detección): con `0`, el editor cambia el formato por su cuenta al abrir el proyecto.
 
@@ -313,19 +329,19 @@ Reglas que valen para todo lo que se haga:
 | Para cambiar… | Se edita | Y se ejecuta |
 |---|---|---|
 | Dónde está cada cosa en el valle | `tools/world.gd` | `world.gd` y `map.gd` |
-| Quién vive en cada casa y su camino | `HOMES` en `tools/world.gd` | `world.gd` y `map.gd` |
+| Quién vive en cada casa y su camino | `HOMES` y `RAIGAL` en `tools/world.gd` | `world.gd` y `map.gd` |
 | Forma y fotos de árboles y plantas | `tools/bake_trees.py` (Blender) | `bake_trees.py` con su nombre, `props.gd -- textures`, importar y `props.gd -- nature` |
 | Color, tamaño y distancia de las plantas del suelo | `UNDERGROWTH` en `tools/props.gd` | `props.gd -- nature`; si cambia la distancia, también `world.gd` |
 | Cuántas plantas hay y dónde | `scatter()` en `tools/world.gd` | `world.gd` y `map.gd` |
 | Luz, niebla y cielo | `tools/world_head.txt`; el color de la niebla, en `light_tree.gd` | `world.gd` |
 | Color de cada zona | `grading.gd` | Nada |
 | Casas, muebles, objetos, colores de las plantas | `tools/props.gd` (muebles de cada vecino: `homes()`) | `props.gd`; `world.gd` si cambian sitios |
-| Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` con su nombre y `characters.gd` |
+| Cuerpo, cara y ropa de alguien | `tools/cast.py` | `people.py` y `characters.gd` con su nombre |
 | Animaciones y postura | `tools/characters.gd` | `characters.gd` |
 | El ciervo marchito | `stag()` y `STAG_MOVES` en `tools/characters.gd` (cuerpo), `withered_stag.gd` (conducta) | `characters.gd -- stag` |
 | Animales | `tools/animals.py` (modelos), `animal.gd` (conducta), `animals()` en `tools/world.gd` (sitios) | `animals.py`; `world.gd` si cambian sitios |
 | Sonidos | `tools/sounds.py` | `sounds.py` |
-| Frases, precios, misión | `villager.gd`, `npc.gd`, `game.gd` | Nada |
+| Frases, precios, misión | `villager.gd`, `npc.gd`, `hedra.gd`, `game.gd` | Nada |
 
 Las órdenes exactas están en `tools/build.sh`.
 
@@ -351,7 +367,7 @@ En `project-zenith-recursos/scripts` están los programas sueltos para hacer cap
 - MSAA apagado; se usa SMAA.
 - Los interiores de la taberna están 60 m bajo el valle (`Game.UNDERGROUND`).
 - Borrar al jefe en una prueba sana el árbol: se guarda la partida y llegan los grupos del bosque, que matan al jugador una de cada diez veces. `test_world.gd` lo deja quieto.
-- Las pruebas que guardan partida no pueden ir a la vez: comparten archivo. `tools/test.sh` ya las pone en fila.
+- Cada prueba guarda en un archivo con su nombre, así que van varias a la vez. La misma dos veces a la vez, no.
 - Un error de programa en Godot no cambia el código de salida: hay que buscar `SCRIPT ERROR` en el registro.
 - Se mide la fluidez con el juego cerrado; con otra ventana abierta el dato no vale. Referencia: aldea 4,6 ms, dentro de una casa 3,9 ms y taberna 3,5 ms por imagen.
 - Fluidez por zonas a 1920x1080 (27 de diciembre de 2026, media / peor imagen en ms; el límite para 60 imágenes por segundo es 16,6): pueblo 4,4 / 11,3; mercado 4,4 / 6,5; lago 4,6 / 29,9; bosque 6,6 / 8,8; templo 4,4 / 6,2; combate 4,5 / 7,1. Se repite con `load.gd`, en `project-zenith-recursos/scripts`.

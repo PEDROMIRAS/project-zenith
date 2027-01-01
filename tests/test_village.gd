@@ -107,10 +107,12 @@ func _initialize() -> void:
 	ui.chosen.emit(3)
 	await _frames(3)
 
-	# What they say changes once the tree is healed.
+	# What they say changes once the tree is healed; in Raigal, where theirs is still withered, it does not.
 	var changes := true
+	game.tree_restored = true
 	for one in neighbours:
-		changes = changes and not one.person.after.is_empty() and not one.person.after_barks.is_empty()
+		changes = changes and not one.person.after.is_empty() and not one.person.after_barks.is_empty() and one._relieved() != (one.position.z < -300.0)
+	game.tree_restored = false
 
 	var checks := { everyone = everyone, upright = upright, grounded = grounded, clear = clear, seated = seated, strolls = strolls, waits = waits, sold = sold, provisions = provisions, blocked = blocked, changes = changes }
 	print(checks)

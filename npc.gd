@@ -49,17 +49,18 @@ func interact() -> void:
 		Game.quest = Game.Quest.ACTIVE
 		Game.save()
 	else:
-		await _offer()
+		await _offer(NAME, "El fuego está encendido. ¿Qué necesitas?", AFTER if Game.quest == Game.Quest.COMPLETED else REMINDER, Game.rest)
 	model.loop("idle", 1.0, 0.3)
 
 
-func _offer() -> void:
+# What every guardian does for the traveller.
+func _offer(who: String, question: String, lines: Array, rest: Callable) -> void:
 	var cost := Game.price("life")
 	var strengthen := "Fortalecer el vigor   ✦ %d" % cost if cost > 0 else "Fortalecer el vigor   (al máximo)"
-	match await UI.choose(NAME, "El fuego está encendido. ¿Qué necesitas?", ["Descansar", strengthen, "Hablar", "Seguir mi camino"], [1] if cost < 0 or Game.light < cost else []):
+	match await UI.choose(who, question, ["Descansar", strengthen, "Hablar", "Seguir mi camino"], [1] if cost < 0 or Game.light < cost else []):
 		0:
 			# Heals, refills the flasks and saves; the creatures come back.
-			await UI.resting(Game.rest)
+			await UI.resting(rest)
 		1:
 			Game.buy("life")
 			player.health = Game.max_health()
@@ -67,4 +68,4 @@ func _offer() -> void:
 			Game.sparks(player.global_position + Vector3.UP, Color("ffc860"), 40, 4.0)
 			UI.toast("Vigor aumentado")
 		2:
-			await UI.say(NAME, AFTER if Game.quest == Game.Quest.COMPLETED else REMINDER)
+			await UI.say(who, lines)

@@ -356,6 +356,9 @@ func _process(delta: float) -> void:
 	if Game.tree_restored and not Game.has_slash:
 		objective.text = "Toca el árbol de luz"
 		minimap.goal = player.get_node_or_null("../LightTree")
+	elif Game.gorge_open and not Game.met_hedra:
+		objective.text = "Busca a la guardiana del Bosque Profundo"
+		minimap.goal = player.get_node_or_null("../Hedra")
 
 	talker = null if in_dialogue else player.fishing if player.fishing.state else _nearest_talker()
 	prompt_text.text = talker.invitation() if talker else ""
